@@ -348,6 +348,11 @@
         font: 14px/1.55 var(--mono);
         tab-size: 2;
       }
+      textarea.code {
+        tab-size: 4;
+        white-space: pre;
+        overflow-x: auto;
+      }
       input.search {
         font: inherit;
       }
@@ -596,6 +601,14 @@
             dir: "cours/SQL_Avancé",
             files: ["cours.js", "jour1.js", "jour2.js", "jour3.js", "jour4.js", "jour5.js"],
           },
+          {
+            dir: "cours/Réseaux",
+            files: ["cours.js", "jour1.js", "jour2.js", "jour3.js", "jour4.js", "jour5.js", "jour6.js"],
+          },
+          {
+            dir: "cours/Python",
+            files: ["cours.js", "jour1.js", "jour2.js", "jour3.js", "jour4.js", "jour5.js", "jour6.js", "jour7.js", "jour8.js", "jour9.js"],
+          },
         ];
         // PostgreSQL 18 compilé en WebAssembly, chargé à la demande ; version épinglée.
         // Plusieurs CDN : certains réseaux (école, box) en bloquent un.
@@ -603,6 +616,8 @@
           "https://unpkg.com/@electric-sql/pglite@0.5.8/dist/index.js",
           "https://cdn.jsdelivr.net/npm/@electric-sql/pglite@0.5.8/dist/index.js",
         ];
+        // Python 3.12 (Pyodide) pour les cours qui déclarent lang: "python" ; même version que outils/.
+        const PYODIDE_URLS = ["https://cdn.jsdelivr.net/pyodide/v0.26.4/full/", "https://cdn.jsdelivr.net/npm/pyodide@0.26.4/"];
         // Jours d'attente avant la révision suivante, selon la boîte (1 à 5).
         const INTERVALS = [0, 1, 3, 7, 16, 35];
         const MASTERED = 4;
@@ -914,6 +929,177 @@ END $$;
         }
         const norm = (s) => s.replace(/\s+/g, " ").trim().toUpperCase();
 
+        /* ---------- Moteur Python : Pyodide dans un Worker ----------
+           Le code de l'étudiant tourne hors de la page : une boucle infinie est coupée au bout de
+           quelques secondes (le Worker est tué puis relancé). Le même harnais sert à
+           outils/valider-cours.mjs, qui le lit dans ce fichier. */
+        const PY_HARNESS = String.raw`
+import sys, io, traceback, linecache, builtins
+
+def _lc_fmt(e, name):
+    te = traceback.TracebackException.from_exception(e)
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == name])
+    lines = list(te.format())
+    if not te.stack:
+        lines = [l for l in lines if not l.startswith("Traceback")]
+    return "".join(lines).rstrip()
+
+def _lc_run(code, tests="", stdin=""):
+    name = "<ton code>"
+    linecache.cache[name] = (len(code), None, code.splitlines(True), name)
+    buf = io.StringIO()
+    ns = {"__name__": "__main__", "__builtins__": builtins}
+    saved = (sys.stdout, sys.stderr, sys.stdin)
+    sys.stdout = sys.stderr = buf
+    sys.stdin = io.StringIO(stdin)
+    res = {"err": "", "errType": "", "test": "", "out": ""}
+    try:
+        try:
+            exec(compile(code, name, "exec"), ns)
+        except SystemExit:
+            pass
+        except BaseException as e:
+            res["err"] = _lc_fmt(e, name)
+            res["errType"] = type(e).__name__
+        res["out"] = buf.getvalue()
+        if not res["err"] and tests:
+            ns["__out__"] = res["out"]
+            try:
+                exec(compile(tests, "<tests>", "exec"), ns)
+            except AssertionError as e:
+                res["test"] = str(e) or "Un test n'est pas passé."
+            except BaseException as e:
+                res["test"] = "Erreur pendant la vérification : " + type(e).__name__ + " : " + str(e)
+    finally:
+        sys.stdout, sys.stderr, sys.stdin = saved
+    return res
+`;
+        const PY_WORKER = `
+let py = null;
+async function boot(urls, harness) {
+  let last;
+  for (const u of urls) {
+    try {
+      importScripts(u + "pyodide.js");
+      py = await loadPyodide({ indexURL: u });
+      py.runPython(harness);
+      return;
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.boot) { await boot(m.urls, m.harness); postMessage({ id: m.id, ready: true }); return; }
+    const f = py.globals.get("_lc_run");
+    const r = f(m.code, m.tests || "", m.stdin || "");
+    const o = r.toJs({ dict_converter: Object.fromEntries });
+    r.destroy();
+    f.destroy();
+    postMessage(Object.assign({ id: m.id }, o));
+  } catch (err) {
+    postMessage({ id: m.id, fatal: String((err && err.message) || err) });
+  }
+};`;
+        const PY = { w: null, ready: null, up: false, seq: 0, wait: new Map(), lock: Promise.resolve() };
+        function pyKill() {
+          if (PY.w) PY.w.terminate();
+          PY.w = null;
+          PY.ready = null;
+          PY.up = false;
+          const waiting = [...PY.wait.values()];
+          PY.wait.clear();
+          waiting.forEach((done) => done({ fatal: "Python a été redémarré." }));
+        }
+        function pyWorker() {
+          if (PY.ready) return PY.ready;
+          const w = new Worker(URL.createObjectURL(new Blob([PY_WORKER], { type: "text/javascript" })));
+          PY.w = w;
+          w.onmessage = (e) => {
+            const done = PY.wait.get(e.data.id);
+            if (done) {
+              PY.wait.delete(e.data.id);
+              done(e.data);
+            }
+          };
+          PY.ready = new Promise((ok, ko) => {
+            const id = ++PY.seq;
+            PY.wait.set(id, (m) => (m.ready ? ok(w) : ko(new Error(m.fatal))));
+            w.onerror = (e) => ko(new Error(e.message || "erreur du Worker"));
+            w.postMessage({ id, boot: true, urls: PYODIDE_URLS, harness: PY_HARNESS });
+          })
+            .then((x) => {
+              PY.up = true;
+              return x;
+            })
+            .catch((e) => {
+              pyKill();
+              throw new Error("Python n'a pas pu démarrer (connexion internet requise la première fois). " + e.message);
+            });
+          return PY.ready;
+        }
+        // Exécute du code dans un espace de noms neuf ; tests = assertions lancées après, stdin = texte lu par input().
+        function pyRun(code, opts = {}) {
+          const job = async () => {
+            const w = await pyWorker();
+            return new Promise((ok) => {
+              const id = ++PY.seq;
+              const limit = opts.timeout || 5000;
+              const t = setTimeout(() => {
+                PY.wait.delete(id);
+                pyKill();
+                ok({ timeout: limit });
+              }, limit);
+              PY.wait.set(id, (m) => {
+                clearTimeout(t);
+                ok(m);
+              });
+              w.postMessage({ id, code, tests: opts.tests || "", stdin: opts.stdin || "" });
+            });
+          };
+          const p = PY.lock.then(job, job);
+          PY.lock = p.catch(() => {});
+          return p;
+        }
+        const pyStart = () => (PY.up ? "Exécution…" : "Démarrage de Python dans le navigateur (quelques secondes, une seule fois)…");
+        // Sortie comparée sans les espaces de fin de ligne ni les lignes vides finales.
+        const outNorm = (s) =>
+          String(s || "")
+            .replace(/\r/g, "")
+            .split("\n")
+            .map((l) => l.trimEnd())
+            .join("\n")
+            .replace(/\n+$/, "");
+        function pyResultView(r, label) {
+          if (r.fatal) return el("pre", { class: "err" }, r.fatal);
+          if (r.timeout) return el("pre", { class: "err" }, "Arrêt au bout de " + r.timeout / 1000 + " s : ton code ne se termine pas (boucle infinie ?). Python a été redémarré.");
+          return [
+            el("p", { class: "eyebrow" }, label || "Sortie"),
+            r.out || !r.err ? el("pre", {}, r.out || "(rien n'a été affiché)") : null,
+            r.err ? el("pre", { class: "err" }, r.err) : null,
+          ].filter(Boolean);
+        }
+        // Éditeur de code : Tab = 4 espaces, Entrée garde l'indentation (et l'augmente après « : »).
+        function pyEditor(ta, onSubmit) {
+          ta.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault();
+              onSubmit();
+            } else if (e.key === "Tab" && !e.shiftKey) {
+              e.preventDefault();
+              ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end");
+            } else if (e.key === "Enter" && !e.shiftKey) {
+              const before = ta.value.slice(0, ta.selectionStart);
+              const line = before.slice(before.lastIndexOf("\n") + 1);
+              let indent = line.match(/^ */)[0];
+              if (/:\s*$/.test(line)) indent += "    ";
+              e.preventDefault();
+              ta.setRangeText("\n" + indent, ta.selectionStart, ta.selectionEnd, "end");
+            }
+          });
+        }
+
         /* ---------- Routes ---------- */
         const app = document.getElementById("app");
         let session = null;
@@ -935,7 +1121,8 @@ END $$;
           } else {
             session = null;
             if (sub === "lex") view = lexView(c);
-            else if (sub === "sql") view = sandboxView(c);
+            else if (sub === "sql" && c.seed) view = sandboxView(c);
+            else if (sub === "py" && c.lang === "python") view = pySandboxView(c);
             else view = courseView(c);
           }
           app.replaceChildren(view);
@@ -1082,6 +1269,7 @@ END $$;
               { class: "row start" },
               el("a", { class: "btn ghost sm", href: "#/c/" + c.id + "/lex" }, "Lexique"),
               c.seed ? el("a", { class: "btn ghost sm", href: "#/c/" + c.id + "/sql" }, "Bac à sable SQL") : null,
+              c.lang === "python" ? el("a", { class: "btn ghost sm", href: "#/c/" + c.id + "/py" }, "Bac à sable Python") : null,
             ),
             c.days.map((d) => dayCard(c, d, nb)),
             el("p", { class: "small muted" }, c.note),
@@ -1224,12 +1412,13 @@ END $$;
         function codeRunner(c, b, code) {
           const out = el("div", { class: "out" });
           const btn = el("button", { class: "btn ghost sm", type: "button" }, "▶ Exécuter l'exemple");
+          const isPy = c.lang === "python";
           btn.onclick = async () => {
             btn.disabled = true;
-            busy(out, startText(b.bench));
+            busy(out, isPy ? pyStart() : startText(b.bench));
             try {
-              const r = await evaluate(c, b.bench, code);
-              out.replaceChildren(...[resultView(r)].flat());
+              if (isPy) out.replaceChildren(...[pyResultView(await pyRun(code, { stdin: b.stdin }))].flat());
+              else out.replaceChildren(...[resultView(await evaluate(c, b.bench, code))].flat());
             } catch (e) {
               out.replaceChildren(el("pre", { class: "err" }, e.message));
             }
@@ -1238,14 +1427,14 @@ END $$;
           return el(
             "section",
             { class: "card" },
-            el("div", { class: "row" }, el("p", { class: "eyebrow" }, "Exemple"), c.seed ? btn : null),
+            el("div", { class: "row" }, el("p", { class: "eyebrow" }, "Exemple"), c.seed || isPy ? btn : null),
             el("pre", {}, code),
             out,
           );
         }
 
         /* ----- Exercices ----- */
-        const KIND = { qcm: "Question", fill: "Complète", sql: "Écris la requête" };
+        const KIND = { qcm: "Question", fill: "Complète", sql: "Écris la requête", py: "Écris le code" };
         function exView(item) {
           const ex = item.ex;
           const head = [
@@ -1253,7 +1442,7 @@ END $$;
             el("p", { class: "prompt" }, rich(ex.q)),
             ex.code ? el("pre", {}, ex.code) : null,
           ];
-          const body = ex.t === "qcm" ? qcmView(item) : ex.t === "fill" ? fillView(item) : sqlView(item);
+          const body = ex.t === "qcm" ? qcmView(item) : ex.t === "fill" ? fillView(item) : ex.t === "py" ? pyView(item) : sqlView(item);
           return el("section", { class: "view" }, head, body);
         }
         function feedback(ok, ex, extra) {
@@ -1423,6 +1612,88 @@ END $$;
           );
         }
 
+        // Exercice Python : noté par les tests (assert) et/ou par la sortie attendue (out).
+        function pyView(item) {
+          const ex = item.ex;
+          const ta = el("textarea", { class: "text code", spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": "Ton code Python" });
+          ta.value = ex.start || "";
+          const out = el("div", { class: "out" });
+          const zone = el("div", { class: "out" });
+          const run = el("button", { class: "btn ghost sm", type: "button" }, "▶ Exécuter");
+          const check = el("button", { class: "btn", id: "primary", type: "button" }, "Valider");
+          const giveUp = el("button", { class: "link", type: "button" }, "Voir la solution");
+          let tries = 0;
+          let done = false;
+          pyEditor(ta, () => check.click());
+          const bad = (...kids) => zone.replaceChildren(el("div", { class: "feedback bad" }, ...kids));
+          run.onclick = async () => {
+            if (!ta.value.trim()) return ta.focus();
+            run.disabled = true;
+            busy(out, pyStart());
+            try {
+              out.replaceChildren(...[pyResultView(await pyRun(ta.value, { stdin: ex.stdin }), "Ta sortie")].flat());
+            } catch (e) {
+              out.replaceChildren(el("pre", { class: "err" }, e.message));
+            }
+            run.disabled = false;
+          };
+          function finish(ok, message) {
+            done = true;
+            ta.readOnly = true;
+            run.remove();
+            check.remove();
+            giveUp.remove();
+            record(item, ok && tries === 1, !ok);
+            zone.replaceChildren(
+              feedback(ok, ex, [message ? el("p", {}, message) : null, el("p", {}, ok ? "Une solution de référence :" : "Une solution :"), el("pre", {}, ex.sol)]),
+              continueBtn(),
+            );
+            document.getElementById("primary").focus();
+          }
+          giveUp.onclick = () => {
+            if (done) return;
+            tries = Math.max(tries, 1);
+            finish(false);
+          };
+          check.onclick = async () => {
+            if (done) return;
+            const code = ta.value;
+            if (!code.trim()) return ta.focus();
+            const missing = (ex.need || []).filter((k) => !code.includes(k));
+            const banned = (ex.ban || []).filter((k) => code.includes(k));
+            if (missing.length || banned.length)
+              return bad(el("p", {}, missing.length ? "Cet exercice demande d'utiliser : " : "Cet exercice se fait sans : ", el("code", {}, (missing.length ? missing : banned).join(", "))));
+            tries++;
+            check.disabled = true;
+            busy(out, pyStart());
+            try {
+              const r = await pyRun(code, { tests: ex.tests, stdin: ex.stdin });
+              out.replaceChildren(...[pyResultView(r, "Ta sortie")].flat());
+              check.disabled = false;
+              if (r.fatal || r.timeout) return bad(el("p", {}, "Ton code n'a pas pu aller au bout : corrige et revalide."));
+              if (r.err) return bad(el("p", {}, "Ton code produit une erreur : lis la dernière ligne du message ci-dessus, corrige et revalide."));
+              if (r.test) return bad(el("p", {}, r.test), ex.hint ? el("p", {}, rich("Indice : " + ex.hint)) : null);
+              if (ex.out != null && outNorm(r.out) !== outNorm(ex.out))
+                return bad(el("p", {}, "La sortie ne correspond pas. Sortie attendue :"), el("pre", {}, outNorm(ex.out)), ex.hint ? el("p", {}, rich("Indice : " + ex.hint)) : null);
+              finish(true, tries > 1 ? "Réussi en " + plural(tries, "essai") + " : la brique sera revue plus tôt." : null);
+            } catch (e) {
+              check.disabled = false;
+              out.replaceChildren(el("pre", { class: "err" }, e.message));
+            }
+          };
+          setTimeout(() => ta.focus(), 0);
+          return el(
+            "div",
+            { class: "view" },
+            ex.stdin ? el("p", { class: "small muted" }, "Texte fourni à input(), une ligne par appel : ", el("code", {}, ex.stdin.replace(/\n/g, " ⏎ "))) : null,
+            ta,
+            el("div", { class: "row" }, el("div", { class: "row start" }, run, giveUp), check),
+            el("p", { class: "small muted" }, "Ctrl + Entrée pour valider · Tab = 4 espaces"),
+            out,
+            zone,
+          );
+        }
+
         /* ----- Fin de série ----- */
         function endView() {
           const s = session;
@@ -1585,6 +1856,52 @@ END $$;
             ta,
             el("div", { class: "row" }, el("div", { class: "row start" }, resetBtn, benchBtn), run),
             el("p", { class: "small muted" }, "Ctrl + Entrée pour exécuter"),
+            out,
+            signature(),
+          );
+        }
+
+        /* ---------- Bac à sable Python ---------- */
+        function pySandboxView(c) {
+          document.title = "Bac à sable · " + c.title;
+          const ta = el("textarea", { class: "text code", spellcheck: "false", autocapitalize: "off", autocomplete: "off", "aria-label": "Code Python", style: "min-height:220px" });
+          ta.value = state.sandbox[c.id] || 'nom = "Python"\nprint("Bonjour,", nom)\n';
+          const stdin = el("textarea", { class: "text code", spellcheck: "false", "aria-label": "Texte lu par input()", style: "min-height:60px", placeholder: "Texte lu par input(), une ligne par appel (facultatif)" });
+          stdin.value = state.sandbox[c.id + ":stdin"] || "";
+          const out = el("div", { class: "out" });
+          const run = el("button", { class: "btn", type: "button" }, "▶ Exécuter");
+          const keep = () => {
+            state.sandbox[c.id] = ta.value;
+            state.sandbox[c.id + ":stdin"] = stdin.value;
+            save();
+          };
+          ta.addEventListener("input", keep);
+          stdin.addEventListener("input", keep);
+          pyEditor(ta, () => run.click());
+          run.onclick = async () => {
+            if (!ta.value.trim()) return ta.focus();
+            run.disabled = true;
+            busy(out, pyStart());
+            try {
+              out.replaceChildren(...[pyResultView(await pyRun(ta.value, { stdin: stdin.value, timeout: 10000 }))].flat());
+            } catch (e) {
+              out.replaceChildren(el("pre", { class: "err" }, e.message));
+            }
+            run.disabled = false;
+          };
+          return el(
+            "main",
+            { class: "view" },
+            el(
+              "header",
+              { class: "row" },
+              el("div", { class: "grow" }, el("p", { class: "eyebrow" }, c.title), el("h1", {}, "Bac à sable Python")),
+              el("a", { class: "btn ghost sm", href: "#/c/" + c.id }, "← Le cours"),
+            ),
+            el("p", { class: "small muted" }, "Un vrai Python 3.12 tourne dans ton navigateur. Ton code est gardé sur cet appareil. Au-delà de 10 s, l'exécution est coupée."),
+            ta,
+            el("details", {}, el("summary", { class: "small" }, "Entrées pour input()"), stdin),
+            el("div", { class: "row" }, el("span", { class: "small muted" }, "Ctrl + Entrée pour exécuter · Tab = 4 espaces"), run),
             out,
             signature(),
           );

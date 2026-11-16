@@ -125,6 +125,42 @@ if (c.seed) {
   };
 }
 
+// Python (Pyodide) seulement si le cours déclare lang: "python" ; même harnais que cours.html.
+let pyRun = null;
+if (c.lang === "python") {
+  let loadPyodide;
+  try {
+    ({ loadPyodide } = await import("pyodide"));
+  } catch {
+    console.error("Pyodide manquant. Lance d'abord : npm install --prefix outils");
+    process.exit(2);
+  }
+  const harness = html.match(/const PY_HARNESS = String\.raw`([\s\S]*?)`;/);
+  if (!harness) {
+    console.error("PY_HARNESS introuvable dans cours.html");
+    process.exit(2);
+  }
+  const py = await loadPyodide();
+  py.runPython(harness[1]);
+  const f = py.globals.get("_lc_run");
+  pyRun = (code, tests, stdin) => {
+    const r = f(code, tests || "", stdin || "");
+    const o = r.toJs({ dict_converter: Object.fromEntries });
+    r.destroy();
+    return o;
+  };
+}
+const outNorm = (s) =>
+  String(s || "")
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .join("\n")
+    .replace(/\n+$/, "");
+const optNorm = (s) => outNorm(String(s).replace(/`/g, "")).trim();
+const short = (s) => JSON.stringify(outNorm(s)).slice(0, 110);
+let toReview = 0;
+
 const ids = new Set();
 const dayIds = new Set();
 let nb = 0;
@@ -149,6 +185,11 @@ for (const d of c.days) {
         bad(b.id + " code", e.message);
       }
     }
+    if (b.code && pyRun) {
+      const r = pyRun(b.code, "", b.stdin);
+      if (r.err && !b.codeErr) bad(b.id + " code", "l'exemple lève une erreur : " + r.err.split("\n").pop());
+      else if (!r.err && b.codeErr) bad(b.id + " code", "codeErr:true mais l'exemple ne lève aucune erreur");
+    }
     for (const [i, ex] of (b.ex || []).entries()) {
       nex++;
       const w = b.id + " ex" + (i + 1) + " (" + ex.t + ")";
@@ -158,6 +199,17 @@ for (const d of c.days) {
         else {
           if (!(Number.isInteger(ex.a) && ex.a >= 0 && ex.a < ex.o.length)) bad(w, "index a invalide");
           if (new Set(ex.o).size !== ex.o.length) bad(w, "options en double");
+          // Prédis : la sortie réelle (ou le nom de l'erreur) doit désigner la bonne option.
+          if (ex.code && pyRun && Number.isInteger(ex.a)) {
+            const r = pyRun(ex.code, "", ex.stdin);
+            const o = ex.o.map(optNorm);
+            const hit = r.err ? o.findIndex((x) => x.includes(r.errType)) : o.indexOf(optNorm(r.out));
+            if (hit >= 0 && hit !== ex.a) bad(w, "Prédis : le code donne " + (r.err ? r.errType : short(r.out)) + ", soit l'option " + hit + ", mais a = " + ex.a);
+            else if (hit < 0) {
+              toReview++;
+              console.log("  ? " + w + " à relire — sortie réelle : " + (r.err ? r.err.split("\n").pop() : short(r.out)) + " | bonne option : " + JSON.stringify(ex.o[ex.a]));
+            }
+          }
         }
       } else if (ex.t === "fill") {
         if (!Array.isArray(ex.a) || !ex.a.length) bad(w, "a doit être une liste de réponses acceptées");
@@ -182,9 +234,32 @@ for (const d of c.days) {
         } catch (e) {
           bad(w, e.message);
         }
-      } else bad(w, "type inconnu (qcm, fill ou sql)");
+      } else if (ex.t === "py") {
+        if (!pyRun) {
+          bad(w, 'exercice py dans un cours sans lang: "python"');
+          continue;
+        }
+        if (!ex.sol) {
+          bad(w, "pas de solution sol");
+          continue;
+        }
+        if (!ex.tests && ex.out == null) bad(w, "rien à vérifier : ajoute tests ou out");
+        for (const k of ex.need || []) if (!ex.sol.includes(k)) bad(w, "la solution n'utilise pas " + k);
+        for (const k of ex.ban || []) if (ex.sol.includes(k)) bad(w, "la solution utilise " + k);
+        const passes = (code) => {
+          const r = pyRun(code, ex.tests, ex.stdin);
+          if (r.err) return { ok: false, why: "erreur : " + r.err.split("\n").pop() };
+          if (r.test) return { ok: false, why: "test : " + r.test };
+          if (ex.out != null && outNorm(r.out) !== outNorm(ex.out)) return { ok: false, why: "sortie " + short(r.out) + " ≠ attendu " + short(ex.out) };
+          return { ok: true, out: r.out };
+        };
+        const s = passes(ex.sol);
+        if (!s.ok) bad(w, "la solution ne passe pas — " + s.why);
+        else console.log("  ✓", w, "sortie : " + short(s.out));
+        if (ex.start && passes(ex.start).ok) bad(w, "le code de départ (start) passe déjà la vérification");
+      } else bad(w, "type inconnu (qcm, fill, sql ou py)");
     }
   }
 }
-console.log(`\n${c.title} : ${c.days.length} jour(s), ${nb} briques, ${nex} exercices, ${problems} problème(s)`);
+console.log(`\n${c.title} : ${c.days.length} jour(s), ${nb} briques, ${nex} exercices, ${problems} problème(s)` + (toReview ? `, ${toReview} « Prédis » à relire à la main` : ""));
 finish();
