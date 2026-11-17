@@ -185,7 +185,7 @@ for (const d of c.days) {
         bad(b.id + " code", e.message);
       }
     }
-    if (b.code && pyRun) {
+    if (b.code && pyRun && !b.brut) {
       const r = pyRun(b.code, "", b.stdin);
       if (r.err && !b.codeErr) bad(b.id + " code", "l'exemple lève une erreur : " + r.err.split("\n").pop());
       else if (!r.err && b.codeErr) bad(b.id + " code", "codeErr:true mais l'exemple ne lève aucune erreur");

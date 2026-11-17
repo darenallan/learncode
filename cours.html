@@ -609,6 +609,10 @@
             dir: "cours/Python",
             files: ["cours.js", "jour1.js", "jour2.js", "jour3.js", "jour4.js", "jour5.js", "jour6.js", "jour7.js", "jour8.js", "jour9.js"],
           },
+          {
+            dir: "cours/Programmation Orienté Objet",
+            files: ["cours.js", "jour1a.js", "jour1b.js", "jour2a.js", "jour2b.js"],
+          },
         ];
         // PostgreSQL 18 compilé en WebAssembly, chargé à la demande ; version épinglée.
         // Plusieurs CDN : certains réseaux (école, box) en bloquent un.
@@ -1427,7 +1431,8 @@ onmessage = async (e) => {
           return el(
             "section",
             { class: "card" },
-            el("div", { class: "row" }, el("p", { class: "eyebrow" }, "Exemple"), c.seed || isPy ? btn : null),
+            // brut: true = exemple à lire seulement (diagramme, sortie attendue, terminal).
+            el("div", { class: "row" }, el("p", { class: "eyebrow" }, "Exemple"), (c.seed || isPy) && !b.brut ? btn : null),
             el("pre", {}, code),
             out,
           );
