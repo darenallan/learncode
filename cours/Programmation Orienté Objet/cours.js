@@ -1,5 +1,11 @@
 /* Cours « Conception POO & Design Patterns » (B2), construit à partir des supports de ce dossier.
    - Jour1.pptx (Les objets en Python) → jours j1a et j1b (support trop long pour un seul jour).
+   - Jour_2_Heritage_polymorphisme_abstraction.pptx → j2a et j2b.
+   - Jour 3 - Code propre, SOLID et refactoring.pptx → j3a et j3b.
+   - Jour 4 - Patterns de création.pptx → j4a et j4b.
+   - Jour 5 - Patterns structurels.pptx → j5a et j5b.
+   - Jour 6 - Patterns comportementauxx.pptx → j6a et j6b.
+   - TP guidé - La Guilde des Aventuriers.pdf → tpa et tpb.
    Fil rouge du prof : PyQuest, un jeu de rôle en ligne de commande. Les exemples reprennent
    ses classes (Hero, Monstre, Arme, Potion, Inventaire) et ses entraînements. */
 COURS.add({
@@ -10,5 +16,5 @@ COURS.add({
   summary:
     "Concevoir avec des objets : classes, encapsulation, méthodes spéciales, dataclasses et diagrammes UML, puis héritage, SOLID et design patterns, en faisant évoluer le jeu PyQuest.",
   note:
-    "Le module compte 6 journées ; les jours s'ajoutent ici au fur et à mesure des supports. Les entraînements reprennent les sorties attendues des diapositives ; quand l'énoncé complet n'était pas dans le support (fichiers exercices/), les règles manquantes sont précisées dans l'exercice.",
+    "Les 6 journées du module sont couvertes, plus le TP guidé « La Guilde des Aventuriers ». Les entraînements reprennent les sorties attendues des diapositives ; quand l'énoncé complet n'était pas dans le support (fichiers exercices/), les règles manquantes sont précisées dans l'exercice.",
 });

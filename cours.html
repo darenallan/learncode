@@ -611,7 +611,7 @@
           },
           {
             dir: "cours/Programmation Orienté Objet",
-            files: ["cours.js", "jour1a.js", "jour1b.js", "jour2a.js", "jour2b.js"],
+            files: ["cours.js", "jour1a.js", "jour1b.js", "jour2a.js", "jour2b.js", "jour3a.js", "jour3b.js", "jour4a.js", "jour4b.js", "jour5a.js", "jour5b.js", "jour6a.js", "jour6b.js", "tpa.js", "tpb.js"],
           },
         ];
         // PostgreSQL 18 compilé en WebAssembly, chargé à la demande ; version épinglée.
@@ -1486,13 +1486,34 @@ onmessage = async (e) => {
           const input = el("input", { class: "text", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "Ta réponse" });
           const check = el("button", { class: "btn", id: "primary", type: "button" }, "Valider");
           const clean = (s) => norm(s).replace(/;$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "");
+          // Distance d'édition : nombre minimal d'insertions / suppressions / substitutions.
+          const lev = (s, t) => {
+            let prev = Array.from({ length: t.length + 1 }, (_, j) => j);
+            for (let i = 1; i <= s.length; i++) {
+              const cur = [i];
+              for (let j = 1; j <= t.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1));
+              prev = cur;
+            }
+            return prev[t.length];
+          };
+          // Faute de frappe tolérée seulement sur des mots (pas de chiffres ni de symboles :
+          // une adresse IP ou un bout de code doivent rester exacts). 5-8 lettres : 1 faute, 9+ : 2.
+          const close = (a, v) => {
+            if (!/^[A-Z' -]+$/.test(a) || !/^[A-Z' -]+$/.test(v)) return false;
+            const max = a.length >= 9 ? 2 : a.length >= 5 ? 1 : 0;
+            return max > 0 && lev(a, v) <= max;
+          };
           check.onclick = () => {
             if (!input.value.trim()) return input.focus();
-            const ok = ex.a.some((a) => clean(a) === clean(input.value));
+            const v = clean(input.value);
+            const exact = ex.a.some((a) => clean(a) === v);
+            const near = exact ? null : ex.a.find((a) => close(clean(a), v));
+            const ok = exact || !!near;
             input.disabled = true;
             check.remove();
             record(item, ok, true);
-            zone.replaceChildren(feedback(ok, ex, ok ? null : el("p", {}, "Réponse attendue : ", el("code", {}, ex.a[0]))), continueBtn());
+            const extra = exact ? null : near ? el("p", {}, "Accepté — orthographe exacte : ", el("code", {}, near)) : el("p", {}, "Réponse attendue : ", el("code", {}, ex.a[0]));
+            zone.replaceChildren(feedback(ok, ex, extra), continueBtn());
             document.getElementById("primary").focus();
           };
           input.addEventListener("keydown", (e) => {
