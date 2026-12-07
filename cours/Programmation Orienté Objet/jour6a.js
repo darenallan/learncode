@@ -12,9 +12,9 @@ COURS.day("poo", {
       id: "j6a-familles",
       title: "Trois familles, trois questions",
       learn: [
-        "Jour 4 · **Création** : qui fabrique les objets ? (Factory, Builder, Prototype, Singleton…). Jour 5 · **Structure** : comment assembler les objets ? (Adapter, Decorator, Composite, Facade…). Aujourd'hui · **Comportement** : **qui fait quoi, et qui prévient qui ?** (Strategy, State, Observer, Command…).",
-        "Un pattern comportemental **répartit le travail** entre plusieurs objets : chacun garde **une seule responsabilité** (SRP, jour 3), et le pattern organise la façon dont ils collaborent.",
-        "**4 à maîtriser** (savoir les coder) : Strategy, State, Observer, Command. **3 à reconnaître** (les identifier dans un extrait et justifier en une phrase) : Template Method, Iterator, Chain of Responsibility. Chaque pattern suit la même recette : le problème, l'idée, le code en deux étapes, la fiche, puis un entraînement.",
+        "Trois familles, trois questions. Jour 4, **création** : qui fabrique les objets ? Jour 5, **structure** : comment les assembler ? Aujourd'hui, **comportement** : **qui fait quoi, et qui prévient qui ?**",
+        "Un pattern de comportement **répartit le travail** entre plusieurs objets, comme une équipe où chacun a son rôle. Chacun garde **une seule responsabilité** (le S du jour 3).",
+        "**4 à savoir coder** : Strategy, State, Observer, Command. **3 à savoir reconnaître** dans un extrait de code : Template Method, Iterator, Chain of Responsibility.",
       ],
       retiens: "Comportement = qui fait quoi, qui prévient qui. À maîtriser : Strategy, State, Observer, Command ; à reconnaître : Template Method, Iterator, Chain.",
       ex: [
@@ -28,9 +28,9 @@ COURS.day("poo", {
       id: "j6a-strategy-probleme",
       title: "Strategy : un if par style",
       learn: [
-        "Aria peut se battre à l'épée, à l'arc ou à la magie, et **changer de style en plein combat**. Première idée : un attribut texte `self.style = \"épée\"` et des `if self.style == \"épée\": … elif \"arc\": … elif \"magie\": …` dans `attaquer()`.",
-        "Ce qui coince : **1.** un nouveau style (lance, poings…) oblige à **rouvrir `Heros`** et rallonger le if ; **2.** `Heros` fait **deux métiers** : être un héros et connaître toutes les techniques de combat ; **3.** une faute de frappe (`\"epee\"` sans accent) et le programme plante, **loin de l'erreur**.",
-        "Ce code fonctionne : le problème n'est pas un bug, c'est ce qui arrivera quand le jeu grandira. C'est le **principe ouvert/fermé** du jour 3 : ajouter un style ne devrait pas obliger à modifier `Heros`.",
+        "Aria se bat à l'épée, à l'arc ou à la magie, et peut **changer de style en plein combat**. Première idée : un texte `self.style = \"épée\"` et des `if … elif …` dans `attaquer()`.",
+        "Ce qui coince : **1.** un nouveau style (lance, poings) oblige à **rouvrir** `Heros` ; **2.** `Heros` fait deux métiers (être un héros ET connaître toutes les techniques) ; **3.** une faute de frappe (`\"epee\"` sans accent) fait planter le programme **loin de l'erreur**.",
+        "Le code marche aujourd'hui ; le problème arrivera quand le jeu grandira. Ajouter un style ne devrait pas obliger à modifier `Heros` (ouvert/fermé, jour 3).",
       ],
       code: `class Heros:
     def __init__(self, nom, style):
@@ -57,9 +57,10 @@ Heros("Aria", "epee").attaquer()   # faute de frappe…`,
       id: "j6a-strategy-code",
       title: "Strategy : une classe par style, le héros délègue",
       learn: [
-        "Analogie : **le GPS**. Même destination, mais vous choisissez le mode (voiture, vélo, à pied) ; chaque mode calcule le trajet à sa façon. Le GPS ne contient aucun « si vélo… » : il demande juste « calcule-moi le trajet » au mode choisi.",
-        "**1. Une classe par style** (`Epee`, `Arc`, `Magie`), toutes avec la **même méthode `degats()`** : c'est le contrat commun. Pas besoin d'héritage en Python (duck typing) ; une classe mère abstraite `Style` est possible mais facultative. Ajouter la lance = une 4e classe, rien d'autre ne bouge.",
-        "**2. Le héros délègue** : il **reçoit un objet-style**, `attaquer()` appelle `self.style.degats()` (plus aucun if), et **changer de style = changer un attribut** : `aria.style = Magie()`. Point clé : **c'est le code extérieur qui choisit la stratégie** (la grande différence avec State).",
+        "**Pense au GPS** : même destination, mais tu choisis le mode (voiture, vélo, à pied). Chaque mode calcule le trajet à sa façon ; le GPS, lui, ne contient aucun « si vélo… ». Il demande juste : « calcule-moi le trajet ».",
+        "**1. Une classe par style** (`Epee`, `Arc`, `Magie`), avec **la même méthode** `degats()`. C'est le contrat commun. Ajouter la lance = une 4e classe, rien d'autre ne bouge.",
+        "**2. Le héros délègue** : il **reçoit** un objet-style et `attaquer()` appelle `self.style.degats()`. Plus aucun if. Changer de style = changer un attribut : `aria.style = Magie()`.",
+        "**Le point clé** : c'est **le code extérieur** (le joueur) qui choisit la stratégie. Retiens-le : c'est ce qui la distingue de State.",
       ],
       code: `class Epee:                  # (1) une classe par style
     def degats(self):        # (2) la même méthode partout
@@ -97,9 +98,9 @@ aria.attaquer()`,
       id: "j6a-strategy-fiche",
       title: "Fiche · Strategy",
       learn: [
-        "**En une phrase** : rendre un algorithme interchangeable ; on le met dans un objet à part, et l'objet principal lui délègue. **Quand ?** Une même action peut se faire de plusieurs façons, et on veut choisir (ou changer) la façon. **Le reconnaître** : un attribut qui contient « une façon de faire » et une méthode qui l'appelle : `self.style.degats()`.",
-        "**Attention** : deux cas qui ne bougeront jamais ? Un simple if suffit ; le pattern se mérite (YAGNI). **Déjà dans Python** : `sorted(heros, key=lambda h: h.pv)` : `key` est une stratégie ! Une simple fonction peut jouer ce rôle.",
-        "**Les rôles** : **Contexte** (`Heros`, utilise une stratégie) ; **Stratégie** (le contrat : `degats()`) ; **Concrètes** (`Epee`, `Arc`, `Magie`). En UML : `Heros` → «interface» `Style` (+ `degats()`) ← `Epee · Arc · Magie`.",
+        "**En une phrase** : une façon de faire devient un petit objet interchangeable ; l'objet principal lui passe le travail. **Quand ?** Une action peut se faire de plusieurs façons, et on veut choisir ou changer. **Le reconnaître** : `self.style.degats()`.",
+        "**Attention** : deux cas qui ne bougeront jamais ? Un simple if suffit (YAGNI). **En Python**, une simple fonction peut être une stratégie : dans `sorted(heros, key=lambda h: h.pv)`, `key` est une stratégie !",
+        "**Les rôles** : le **contexte** (`Heros`, qui utilise la stratégie), la **stratégie** (le contrat, `degats()`), les **stratégies concrètes** (`Epee`, `Arc`, `Magie`).",
       ],
       retiens: "Strategy : contexte + contrat + stratégies concrètes ; en Python, une simple fonction (key=) peut être une stratégie.",
       keys: [["Contexte (Strategy)", "L'objet qui utilise une stratégie et lui délègue le travail (Heros, Poste)."]],
@@ -113,9 +114,9 @@ aria.attaquer()`,
       id: "j6a-poste",
       title: "Entraînement 1 · Strategy : la poste du royaume",
       learn: [
-        "Entraînement ★☆☆ (`exercices/ex1_strategy_poste.py`). Trois modes de livraison : **Pigeon** (2 + 0,5 par kg, **refuse au-delà de 1 kg**), **Cheval** (5 + 0,1 par km), **Dragon** (50, accepte tout). Indice : `Poste` = `Heros`, un mode de livraison = un style ; chaque mode a `accepte(colis)` et `prix(colis)`.",
-        "`Poste(strategie)` : `envoyer(colis)` affiche le prix (`\"Lettre : 2.10 pièces\"`) ; `changer_mode(strategie)` change de mode. `le_moins_cher(colis, modes)` : le **nom** du mode le moins cher qui **ACCEPTE** le colis. Bonus : une simple fonction doit aussi pouvoir servir de stratégie.",
-        "Résultat attendu pour `Colis(\"Lettre\", 0.2, 30)` : `Lettre : 2.10 pièces` au pigeon, `Lettre : 8.00 pièces` à cheval. Le message d'un refus n'est pas dans le support ; on fixe `\"<nom> : refusé par <mode>\"`.",
+        "Entraînement ★☆☆ (`exercices/ex1_strategy_poste.py`). Trois modes de livraison : **Pigeon** (2 + 0,5 par kg, refuse au-delà de 1 kg), **Cheval** (5 + 0,1 par km), **Dragon** (50, accepte tout). Chaque mode a `accepte(colis)` et `prix(colis)`.",
+        "`Poste(strategie)` : `envoyer(colis)` donne le prix (`\"Lettre : 2.10 pièces\"`) ; `changer_mode(strategie)` change de mode. `le_moins_cher(colis, modes)` donne le **nom** du mode le moins cher **qui accepte** le colis. Bonus : une simple fonction peut aussi servir de stratégie.",
+        "Résultat attendu pour une lettre de 0,2 kg sur 30 km : `2.10` au pigeon, `8.00` à cheval. Message de refus fixé ici : `\"<nom> : refusé par <mode>\"`.",
       ],
       code: `lettre = Colis("Lettre", 0.2, 30)
 poste = Poste(Pigeon())
@@ -133,9 +134,9 @@ print(poste.envoyer(lettre))     # Lettre : 8.00 pièces`,
       id: "j6a-state-probleme",
       title: "State : des if sur l'état",
       learn: [
-        "Un sort peut **endormir** Aria (elle passe son tour, puis se réveille) ou l'**empoisonner** (−3 PV par tour). Ce qu'elle fait dépend de son **état du moment**. Version naïve : `self.etat = \"normal\"` et `if self.etat == \"normal\": … elif \"empoisonné\": … elif \"endormi\": … self.etat = \"normal\"`.",
-        "Ce qui coince : **1.** le même if revient dans `attaquer()`, `afficher()`, `se_soigner()`… **un nouvel état (« gelé ») = modifier toutes ces méthodes** ; **2.** les **règles de passage** (« endormi → normal ») sont cachées au milieu des if ; **3.** les **données d'un état** (tours de poison restants…) s'entassent dans `Heros`.",
-        "Dans le code, State ressemble beaucoup à Strategy. Gardez la question en tête : **quelle est la différence ?**",
+        "Un sort peut **endormir** Aria (elle passe son tour, puis se réveille) ou l'**empoisonner** (−3 PV par tour). Ce qu'elle fait dépend de son **état du moment**. Version naïve : `self.etat = \"normal\"` et des `if self.etat == …`.",
+        "Ce qui coince : **1.** le même if revient dans `attaquer()`, `afficher()`, `se_soigner()`… un nouvel état (« gelé ») oblige à toutes les modifier ; **2.** les **règles de passage** (« endormi → normal ») sont cachées dans les if ; **3.** les données d'un état (tours de poison restants) s'entassent dans `Heros`.",
+        "Garde une question en tête : State ressemble beaucoup à Strategy… **quelle est la différence ?**",
       ],
       code: `class Heros:
     def __init__(self, nom):
@@ -166,9 +167,10 @@ aria.debut_de_tour()`,
       id: "j6a-state-code",
       title: "State : une classe par état, l'état choisit la suite",
       learn: [
-        "Analogie : **le téléphone**. Verrouillé, le bouton affiche l'écran de code ; déverrouillé, il ouvre l'appli : même bouton, effet différent. Et personne ne lui dit de se verrouiller : au bout de 30 s, **il change d'état tout seul**.",
-        "**1. Une classe par état** (`Normal`, `Empoisonne`, `Endormi`), toutes avec la même méthode `debut_de_tour(heros)` ; l'état **reçoit le héros** pour agir sur lui (retirer des PV, changer son état). **La transition est dans l'état** : `Endormi` fait `heros.etat = Normal()` ; les états se connaissent entre eux.",
-        "**2. Le héros délègue à son état** : il démarre en `Normal()`, et `debut_de_tour()` fait `self.etat.debut_de_tour(self)` (plus un seul if ; il se passe lui-même). Personne n'a remis l'état à Normal à la main : c'est `Endormi` qui l'a fait.",
+        "**Pense à ton téléphone** : verrouillé, le bouton affiche l'écran de code ; déverrouillé, il ouvre l'appli. Même bouton, effet différent. Et personne ne lui dit de se verrouiller : **il change d'état tout seul**.",
+        "**1. Une classe par état** (`Normal`, `Empoisonne`, `Endormi`), avec la même méthode `debut_de_tour(heros)`. L'état **reçoit le héros** pour agir sur lui. Et **c'est l'état qui décide du suivant** : `Endormi` écrit `heros.etat = Normal()`.",
+        "**2. Le héros passe la main à son état** : `self.etat.debut_de_tour(self)`. Plus aucun if.",
+        "Personne n'a remis Aria en état normal à la main : c'est `Endormi` qui l'a fait.",
       ],
       code: `class Normal:
     def debut_de_tour(self, heros):        # même méthode partout
@@ -208,9 +210,10 @@ aria.debut_de_tour()                       # déjà réveillée`,
       id: "j6a-strategy-ou-state",
       title: "Strategy ou State ? Presque le même code",
       learn: [
-        "**Strategy** : `aria.style = Magie()` ; **qui décide du changement ?** le **code extérieur** qui utilise l'objet. Les classes se connaissent ? **Non** : `Epee` ignore `Magie`. Exemples : critère de tri (`key=`), mode de paiement, IA d'un monstre.",
-        "**State** : `heros.etat = Normal()` écrit **dans** `Endormi` ; **qui décide ?** **l'objet lui-même**, via son état. Les classes se connaissent ? **Oui** : `Endormi` connaît `Normal`. Exemples : feu tricolore, commande en ligne (payée → expédiée → livrée).",
-        "**Même schéma UML, deux intentions.** La question à se poser, au contrôle aussi : **« qui décide du changement ? »** Le code extérieur → Strategy. L'objet lui-même → State. Pour s'entraîner : « un personnage à pied, à cheval ou à la nage, avec des règles de passage » → State ; « le joueur choisit le niveau de difficulté de l'IA » → Strategy.",
+        "Les deux se codent presque pareil. **La question qui tranche : « qui décide du changement ? »**",
+        "**Strategy** : c'est **le code extérieur** qui choisit (`aria.style = Magie()`). Les stratégies ne se connaissent pas entre elles. Exemples : un critère de tri, un mode de paiement, l'IA choisie par le joueur.",
+        "**State** : c'est **l'objet lui-même**, via son état, qui change (`heros.etat = Normal()` écrit dans `Endormi`). Les états se connaissent. Exemples : un feu tricolore, une commande (payée → expédiée → livrée).",
+        "Entraîne-toi : « à pied, à cheval ou à la nage, selon le terrain, avec des règles de passage » → State ; « le joueur choisit la difficulté de l'IA » → Strategy.",
       ],
       retiens: "Même UML ; la question décisive : qui décide du changement ? Le code extérieur → Strategy ; l'objet lui-même (ses états) → State.",
       ex: [
@@ -224,9 +227,9 @@ aria.debut_de_tour()                       # déjà réveillée`,
       id: "j6a-state-fiche",
       title: "Fiche · State",
       learn: [
-        "**En une phrase** : un objet change de comportement quand son état change ; une classe par état, et l'objet délègue à son état courant. **Quand ?** Un objet traverse des **états nommables** (normal, endormi…) avec des **règles de passage**, et ses méthodes se remplissent de `if self.etat == …`. **Le reconnaître** : un attribut `etat` qui contient un objet, et des états qui se remplacent eux-mêmes : `heros.etat = Normal()`.",
-        "**Attention** : créer un nouvel objet état à chaque transition, ou partager un même objet entre héros ? **S'il a des données (tours restants), jamais de partage.** **Déjà dans Python** : pas de version toute faite, mais c'est partout : connexion réseau, lecteur audio (lecture / pause / arrêt), statut de commande.",
-        "**Les rôles** : **Contexte** (`Heros`, délègue à son état) ; **État** (le contrat : `debut_de_tour()`) ; **Concrets** (`Normal`, `Endormi`, `Empoisonne`). Comparez avec la fiche Strategy : **c'est le même UML !** La différence est dans « Comment le reconnaître ? » : les états se remplacent eux-mêmes.",
+        "**En une phrase** : un objet change de comportement quand son état change ; une classe par état, et l'objet passe la main à son état du moment. **Quand ?** L'objet a des états qu'on peut nommer, avec des règles de passage, et ses méthodes se remplissent de `if self.etat == …`.",
+        "**Le reconnaître** : un attribut `etat` qui contient un objet, et des états qui se remplacent eux-mêmes (`heros.etat = Normal()`). C'est le même dessin UML que Strategy ; la différence est là.",
+        "**Attention** : si un état garde des données (les tours de poison restants), **ne le partage jamais** entre deux héros : crée un nouvel objet état. On retrouve State partout : un lecteur audio (lecture, pause, arrêt), une connexion réseau, une commande en ligne.",
       ],
       retiens: "State : attribut etat qui contient un objet, états qui se remplacent eux-mêmes ; un état qui a des données ne se partage jamais.",
       ex: [
@@ -239,9 +242,9 @@ aria.debut_de_tour()                       # déjà réveillée`,
       id: "j6a-feu",
       title: "Entraînement 2 · State : le feu tricolore",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex2_state_feu.py`), le cas d'école de State : un cycle fixe, plus un état spécial (la panne) qui casse le cycle. Une classe par couleur : `Vert`, `Orange`, `Rouge`, chacune avec `couleur`, `suivant(feu)` et `peut_passer()`. **Vert → Orange → Rouge → Vert** ; on ne passe qu'au vert.",
-        "`Clignotant` (panne) : on peut passer (prudemment), et `suivant()` ne change rien. `Feu` : `suivant`, `peut_passer`, `panne`, `reparer`, `couleur` ; **AUCUN if sur l'état**. Indice : `Feu` = `Heros`, une couleur = un état ; `Vert.suivant(feu)` fait `feu.etat = Orange()`.",
-        "Résultat attendu : `vert True`, puis `orange clignotant` (la couleur d'un feu en panne : un orange qui clignote). Le support ne dit pas où revient le feu réparé ; on fixe : **au rouge**.",
+        "Entraînement ★★☆ (`exercices/ex2_state_feu.py`), l'exemple classique. Une classe par couleur : `Vert`, `Orange`, `Rouge`, chacune avec `couleur`, `suivant(feu)` et `peut_passer()`. Le cycle : **vert → orange → rouge → vert**. On ne passe qu'au vert.",
+        "`Clignotant` (la panne) : on peut passer prudemment, et `suivant()` ne change rien. `Feu` a `suivant`, `peut_passer`, `panne`, `reparer`, `couleur`, **sans aucun if**. Astuce : `Vert.suivant(feu)` fait `feu.etat = Orange()`.",
+        "Résultat attendu : `vert True`, puis `orange clignotant` (la couleur d'un feu en panne). Règle fixée ici : un feu réparé repart au rouge.",
       ],
       code: `feu = Feu()            # démarre au rouge
 feu.suivant()
@@ -260,9 +263,8 @@ print(feu.couleur)                       # orange clignotant`,
       id: "j6a-observer-probleme",
       title: "Observer : la chaîne qui sait tout",
       learn: [
-        "Une chaîne vidéo veut prévenir ses abonnés à chaque nouvelle vidéo : un e-mail pour Léa, une notification pour Tom… et demain, d'autres abonnés. Version naïve : `publier()` appelle elle-même `envoyer_email(\"lea@mail.fr\", titre)` et `notifier_telephone(\"Tom\", titre)`.",
-        "Ce qui coince : **1.** `Chaine` **connaît chaque abonné** et chaque façon de le prévenir : elle dépend de tout ; **2.** un abonné de plus ou de moins = **rouvrir `publier()`** ; **3.** **impossible de tester** `publier()` sans envoyer de vrais e-mails.",
-        "Lien avec le jour 3 : responsabilité unique et principe ouvert/fermé. Observer est partout : interfaces graphiques, frameworks web, notifications… et succès dans les jeux vidéo.",
+        "Une chaîne vidéo veut prévenir ses abonnés à chaque nouvelle vidéo : un e-mail pour Léa, une notification pour Tom… Version naïve : `publier()` appelle elle-même `envoyer_email(...)` et `notifier_telephone(...)`.",
+        "Ce qui coince : **1.** la chaîne **connaît chaque abonné** et sa façon d'être prévenu ; **2.** un abonné de plus ou de moins oblige à **rouvrir** `publier()` ; **3.** impossible de tester `publier()` sans envoyer de vrais e-mails.",
       ],
       code: `class Chaine:
     def __init__(self, nom):
@@ -284,9 +286,10 @@ print(feu.couleur)                       # orange clignotant`,
       id: "j6a-observer-code",
       title: "Observer : le sujet et ses abonnés",
       learn: [
-        "Analogie : vous vous abonnez à une chaîne ; à chaque nouvelle vidéo, tous les abonnés sont prévenus. La chaîne ne vous connaît pas personnellement : **elle a juste une liste d'abonnés**, et on peut s'y inscrire ou s'en retirer. Vocabulaire : **le sujet** (la chaîne) et **les observateurs** (les abonnés).",
-        "**1. Le sujet et sa liste** : `self.abonnes = []`, `abonner(abonne)` et `desabonner(abonne)` (on entre et on sort pendant que le programme tourne), et `publier(titre)` qui appelle `abonne.notifier(self.nom, titre)` sur chacun. Le seul contrat : avoir une méthode `notifier(chaine, titre)`.",
-        "**2. Les abonnés** : un abonné n'a besoin que de `notifier()` ; ce qu'il en fait le regarde. Un autre genre d'abonné (un compteur de vidéos, un journal) ? **Une classe avec `notifier()`, et c'est tout** : `Chaine` ne change pas d'une ligne. C'est du polymorphisme (jour 2).",
+        "**Pense à une chaîne YouTube** : tu t'abonnes, et à chaque vidéo tous les abonnés sont prévenus. La chaîne ne te connaît pas personnellement : **elle a juste une liste d'abonnés**.",
+        "**Le sujet** (la chaîne) garde `self.abonnes = []`, avec `abonner()` et `desabonner()`. `publier(titre)` fait une boucle et appelle `abonne.notifier(self.nom, titre)` sur chacun.",
+        "**Les observateurs** (les abonnés) n'ont besoin que d'une méthode : `notifier(chaine, titre)`. Ce qu'ils en font les regarde.",
+        "Un nouveau genre d'abonné (un compteur de vidéos, un journal) ? **Une classe avec** `notifier()`**, et c'est tout** : la chaîne ne change pas.",
       ],
       code: `class Chaine:
     def __init__(self, nom):
@@ -329,9 +332,9 @@ cuisine.publier("Pâte à pizza")`,
       id: "j6a-observer-fiche",
       title: "Fiche · Observer",
       learn: [
-        "**En une phrase** : quand un objet change, il prévient automatiquement tous ses abonnés, sans savoir qui ils sont. **Quand ?** Un événement (nouvelle vidéo, message, clic, victoire…) doit déclencher **plusieurs réactions**, et **la liste des intéressés change**. **Le reconnaître** : une liste d'abonnés, `abonner()` / `desabonner()`, et une boucle qui appelle la même méthode sur chacun : `for a in self.abonnes: a.notifier(…)`.",
-        "**Attention** : un abonné qui se désabonne **pendant la boucle** fait sauter le suivant ; **parcourez une copie** : `for a in list(self.abonnes)`. **Déjà dans Python** : un abonné peut aussi être une **simple fonction** (callback) : `command=` en Tkinter, `addEventListener` en JavaScript, signaux Django.",
-        "**Les rôles** : **Sujet** (`Chaine`, tient la liste et prévient) ; **Observateur** (le contrat : `notifier(chaine, titre)`) ; **Concrets** (`Abonne`, `Compteur`…).",
+        "**En une phrase** : quand quelque chose arrive, le sujet prévient tous ses abonnés, sans savoir qui ils sont. **Quand ?** Un événement (une vidéo, un clic, une victoire) doit déclencher **plusieurs réactions**, et la liste des intéressés change. **Le reconnaître** : une liste d'abonnés et `for a in self.abonnes: a.notifier(…)`.",
+        "**Le piège** : si un abonné se désabonne **pendant la boucle**, l'abonné suivant est sauté (la liste glisse sous la boucle). La parade : **parcourir une copie**, `for a in list(self.abonnes)`.",
+        "En Python, un abonné peut aussi être **une simple fonction** (on parle de *callback*). C'est ce que font les boutons d'interface, les événements JavaScript, les signaux Django.",
       ],
       code: `class Sujet:
     def __init__(self):
@@ -363,9 +366,9 @@ print(a.recues, b.recues)                     # B a été sauté !`,
       id: "j6a-crieur",
       title: "Entraînement 3 · Observer : le crieur public",
       learn: [
-        "Entraînement ★☆☆ (`exercices/ex3_observer_crieur.py`). `Crieur` : `abonner`, `desabonner`, `annoncer(nouvelle)` qui appelle `notifier(nouvelle)` sur chaque abonné. `Aventurier(nom, interets)` ne retient que les nouvelles contenant un de ses mots-clés. `Garde` retient tout, préfixé par `« [Garde] »`.",
-        "`Messager` **se désabonne PENDANT l'annonce** : votre boucle ne doit pas casser ! Indice : `Crieur` = la `Chaine` du cours, chaque aventurier = un abonné avec `notifier(nouvelle)`. Et parcourez une copie de la liste.",
-        "Résultat attendu : après `\"Un dragon survole la ville !\"` et `\"Le marché ouvre à midi\"`, Aria (intérêt `dragon`) a reçu `['Un dragon survole la ville !']`. Le support ne dit pas comment le messager connaît le crieur ; on fixe : `Messager(crieur)` reçoit le crieur à sa création, garde la première nouvelle dans `recues`, puis se désabonne.",
+        "Entraînement ★☆☆ (`exercices/ex3_observer_crieur.py`). Le `Crieur` a `abonner`, `desabonner`, et `annoncer(nouvelle)` qui appelle `notifier(nouvelle)` sur chaque abonné. `Aventurier(nom, interets)` ne garde que les nouvelles qui contiennent un de ses mots-clés. `Garde` garde tout, avec « [Garde] » devant.",
+        "Le `Messager` **se désabonne pendant l'annonce** : la boucle ne doit pas sauter quelqu'un. Astuce : parcourir une copie de la liste. Règle fixée ici : `Messager(crieur)` reçoit le crieur à sa création, garde la première nouvelle, puis s'en va.",
+        "Résultat attendu : après « Un dragon survole la ville ! » et « Le marché ouvre à midi », Aria (intérêt : `dragon`) a reçu `['Un dragon survole la ville !']`.",
       ],
       code: `crieur = Crieur()
 aria = Aventurier("Aria", ["dragon"])

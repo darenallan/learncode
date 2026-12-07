@@ -11,9 +11,10 @@ COURS.day("poo", {
       id: "j3b-dry-kiss-yagni",
       title: "DRY, KISS, YAGNI",
       learn: [
-        "**DRY – Don't Repeat Yourself** : chaque connaissance a **une seule représentation** dans le code ; la formule des dégâts existe à UN endroit. Attention : deux codes identiques **par hasard** ne sont pas forcément une duplication (ils peuvent évoluer différemment).",
-        "**KISS – Keep It Simple, Stupid** : la solution la plus simple qui fonctionne. Un dictionnaire suffit ? Pas besoin d'une hiérarchie de 6 classes et de 3 patterns. **YAGNI – You Aren't Gonna Need It** : n'écrivez pas aujourd'hui le code d'une fonctionnalité « au cas où » ; on l'ajoutera quand on en aura vraiment besoin… si ça arrive.",
-        "KISS et YAGNI sont le **contrepoids des design patterns** : un pattern a un coût (plus de classes, plus d'indirection). Question fréquente au contrôle : « Ce pattern est-il justifié ici ? »",
+        "Trois conseils de bon sens, en anglais. **DRY** (*Don't Repeat Yourself*, « ne te répète pas ») : chaque règle est écrite **à un seul endroit**. La formule des dégâts existe une fois. Attention : deux lignes identiques **par hasard** (un prix et des dégâts) ne sont pas forcément une répétition.",
+        "**KISS** (*Keep It Simple, Stupid*, « fais simple ») : la solution la plus simple qui marche. Un dictionnaire suffit ? Pas besoin de 6 classes et 3 patterns.",
+        "**YAGNI** (*You Aren't Gonna Need It*, « tu n'en auras pas besoin ») : n'écris pas aujourd'hui le code d'une fonctionnalité « au cas où ». Comme acheter un garage avant d'avoir une voiture.",
+        "KISS et YAGNI **freinent l'envie de mettre des patterns partout** : un pattern a un coût. Question fréquente au contrôle : « Ce pattern est-il justifié ici ? »",
       ],
       retiens: "DRY : une connaissance, un endroit. KISS : le plus simple qui marche. YAGNI : pas de code « au cas où ».",
       keys: [
@@ -32,9 +33,10 @@ COURS.day("poo", {
       id: "j3b-demeter",
       title: "La loi de Déméter : ne parlez qu'à vos voisins",
       learn: [
-        "**Loi de Déméter** : « Ne parlez qu'à vos amis proches. » Évitez les chaînes `a.b.c.d()` qui traversent plusieurs objets : `partie.hero.inventaire.objets[0].nom` dépend de la structure interne de trois objets. Si l'inventaire change de structure, cette fonction casse aussi.",
-        "La correction : **Tell, don't ask** (« demandez à l'objet de faire, au lieu de fouiller dedans »). `Inventaire.contient(nom)`, puis `Hero.possede(nom)` qui délègue : `peut_ouvrir(partie)` écrit simplement `partie.hero.possede(\"clé\")`.",
-        "Ce n'est pas une règle de comptage de points : `chaine.strip().lower()` est très bien (on reste sur le même genre d'objet). Le problème, c'est de **traverser plusieurs objets différents**.",
+        "**Imagine que tu veux un stylo** : tu le demandes à ton voisin. Tu ne fouilles pas dans son sac, puis dans sa trousse, puis dans sa poche.",
+        "La **loi de Déméter**, c'est ça : « ne parle qu'à tes voisins directs ». `partie.hero.inventaire.objets[0].nom` fouille dans trois objets : si l'inventaire change de forme, cette ligne casse.",
+        "La correction : **demande à l'objet de faire** (*tell, don't ask*). `Inventaire.contient(nom)`, puis `Hero.possede(nom)` qui demande à son inventaire. On écrit alors simplement `partie.hero.possede(\"clé\")`.",
+        "Ce n'est pas une règle qui compte les points : `texte.strip().lower()` est très bien (on reste sur du texte). Le problème, c'est de **traverser plusieurs objets différents**.",
       ],
       code: `class Objet:
     def __init__(self, nom):
@@ -74,9 +76,10 @@ print(peut_ouvrir(partie))`,
       id: "j3b-injection",
       title: "L'injection de dépendances",
       learn: [
-        "**Injecter une dépendance** : donner à un objet ce dont il a besoin, au lieu qu'il le fabrique lui-même. C'est la technique concrète qui applique le **D** de SOLID. Pas besoin de framework : **un simple paramètre suffit** (FastAPI l'automatise avec `Depends`).",
-        "Trois façons : **1. par le constructeur** (la plus courante : les dépendances sont visibles dans la signature, l'objet est complet dès sa création) ; **2. par paramètre de méthode** (`def combat(hero, monstre, rng=random)`) ; **3. par attribut modifiable** (`combat_obj.rng = random.Random(42)`, à éviter). Une valeur par défaut (`rng=random`) garde l'appel simple en production.",
-        "La **racine de composition** : un seul endroit (`main`, la `Partie`) assemble les vrais objets ; le reste du code les reçoit. C'était déjà le `FauxDe` passé à `attaquer()` au jour 1.",
+        "**Imagine un cuisinier à qui on apporte ses ingrédients**, au lieu qu'il aille lui-même au marché. Pour un essai, on peut lui donner des ingrédients factices.",
+        "**Injecter une dépendance**, c'est donner à un objet les outils dont il a besoin, au lieu qu'il les fabrique. C'est la façon concrète d'appliquer le **D** de SOLID. Un simple paramètre suffit.",
+        "Trois façons : **1. par le constructeur** (la meilleure : on voit tout de suite ce qu'il lui faut) ; **2. par paramètre de méthode** (`def combat(hero, monstre, rng=random)`) ; **3. en changeant un attribut après coup** (à éviter). Une valeur par défaut (`rng=random`) garde l'appel simple en jeu.",
+        "Un seul endroit du programme (le `main`, la `Partie`) assemble les vrais objets : c'est la **racine de composition**. Le reste du code les reçoit.",
       ],
       code: `import random
 
@@ -121,9 +124,10 @@ print(ecran.messages)`,
       id: "j3b-faux-mocks",
       title: "Tester grâce à l'injection : faux objets et mocks",
       learn: [
-        "Un **faux** (*fake*) : une vraie petite implémentation simplifiée, **écrite à la main** (`AffichageMemoire`, `StockageMemoire`). Un **mock** : un objet qui **accepte tous les appels et les enregistre**, pour vérifier **comment** il a été utilisé (`unittest.mock.Mock`, bibliothèque standard).",
-        "**Préférez les faux** : les tests vérifient le **résultat** plutôt que la façon de l'obtenir, et cassent moins au refactoring.",
-        "`monkeypatch` (pytest) remplace une fonction le temps d'un test, mais c'est un aveu que le code n'est pas injectable : à réserver au code legacy, comme dans le filet de sécurité de la quête.",
+        "Grâce à l'injection, on peut donner des **faux** au code pendant les tests. Un **fake** est une petite version simple, **écrite à la main** (`AffichageMemoire`, qui garde les messages dans une liste).",
+        "Un **mock** est un faux **fabriqué par Python** (`unittest.mock.Mock`) : il accepte tous les appels et s'en souvient, pour vérifier **comment** il a été utilisé.",
+        "**Préfère les fakes** : le test vérifie le **résultat**, pas la façon de l'obtenir, et il casse moins quand tu réorganises le code.",
+        "`monkeypatch` (pytest) remplace une fonction le temps d'un test. C'est un aveu que le code ne reçoit pas ses outils : à garder pour du vieux code qu'on ne peut pas encore modifier.",
       ],
       code: `from unittest.mock import Mock
 
@@ -155,9 +159,10 @@ print(stockage.ecrire.call_args)`,
       id: "j3b-refactoring",
       title: "Refactoriser : changer la structure, pas le comportement",
       learn: [
-        "Définition de Martin Fowler : « Le **refactoring** est une modification de la **structure interne** d'un logiciel pour le rendre plus facile à comprendre et moins coûteux à modifier, **sans changer son comportement observable**. »",
-        "**Sans tests, ce n'est pas du refactoring** : c'est de la réécriture risquée. Les bugs trouvés en route se corrigent **à part**, avec leur propre test, après le refactoring.",
-        "Le nouveau code est-il plus court ? **Non, souvent plus long !** Mais chaque modification future touche un seul endroit, et tout est testable.",
+        "**Imagine que tu ranges ta chambre** : les mêmes affaires, juste mieux organisées. Rien ne disparaît, rien n'est ajouté.",
+        "**Refactoriser**, c'est pareil (définition de Martin Fowler) : changer **l'organisation** du code pour le rendre plus clair et plus facile à faire évoluer, **sans changer ce qu'il fait**.",
+        "**Sans tests, ce n'est pas du refactoring** : c'est de la réécriture risquée. Les bugs trouvés en route se corrigent **à part**, après, avec leur propre test.",
+        "Le nouveau code est souvent **plus long** ! Mais chaque changement futur ne touche qu'un endroit, et tout se teste.",
       ],
       retiens: "Refactoriser = changer la structure sans changer le comportement, et toujours sous la protection des tests.",
       keys: [["Refactoring", "Modifier la structure interne du code pour le rendre plus clair et moins coûteux à faire évoluer, sans changer son comportement observable."]],
@@ -171,9 +176,9 @@ print(stockage.ecrire.call_args)`,
       id: "j3b-petits-pas",
       title: "La méthode : un filet, puis de tout petits pas",
       learn: [
-        "**1. Poser le filet** : écrire des tests qui **figent le comportement actuel** (même les bugs !) avant de toucher au code. **2. Un petit pas** : une seule transformation (renommer, extraire une méthode, extraire une classe, remplacer un if…).",
-        "**3. Relancer les tests** : tout est vert ? On continue. Rouge ? On **annule ce dernier pas** (`git restore`) et on recommence plus petit. **4. Commiter** : un commit par pas réussi, pour pouvoir toujours revenir à une version qui marche.",
-        "Dans la quête, on lance `python -m pytest` après chaque petit pas, de préférence en binôme (un au clavier, un qui relit).",
+        "**1. Poser le filet** : écrire des tests qui figent ce que fait le code aujourd'hui (même ses bugs), avant d'y toucher.",
+        "**2. Un petit pas** : une seule transformation (renommer, découper une méthode, remplacer un if…). **3. Relancer les tests** : vert, on continue ; rouge, on **annule ce pas** avec git et on recommence plus petit.",
+        "**4. Commiter** : un commit par pas réussi. Comme des points de sauvegarde dans un jeu : on peut toujours revenir à une version qui marche.",
       ],
       retiens: "Filet de tests, un seul petit pas, tests relancés (rouge = on annule), un commit par pas réussi.",
       ex: [
@@ -186,9 +191,10 @@ print(stockage.ecrire.call_args)`,
       id: "j3b-golden-master",
       title: "Le golden master",
       learn: [
-        "Sur un code **sans tests**, on pose le filet avec un **golden master** (aussi appelé *approval testing* ou *characterization test*) : on rejoue un scénario complet avec `random.seed` fixé, on enregistre **toute la sortie** dans un fichier, et le test vérifie que la sortie **reste identique**.",
-        "Il ne dit **pas si le comportement est bon**, seulement **s'il a changé**. Les bugs aussi sont figés : on les corrige **APRÈS** le refactoring, avec un test dédié.",
-        "Défi de la quête : un héros mort peut boire une potion et revivre ! On écrit d'abord un test qui échoue, puis on corrige… et le golden master casse : il faut le mettre à jour. C'est la différence entre un **test de caractérisation** (il fige ce que le code FAIT) et un **test de spécification** (il dit ce que le code DOIT faire).",
+        "**Imagine que tu photographies une pièce avant de la ranger**. À la fin, tu compares : rien ne doit manquer.",
+        "Le **golden master** fait ça pour un vieux code sans tests : on le fait tourner (avec un hasard **fixé** par `random.seed`), on **enregistre tout ce qu'il affiche**, puis le test vérifie que la sortie **reste identique** pendant qu'on range.",
+        "Il dit seulement **si quelque chose a changé**, pas si c'est juste. Les bugs aussi sont « photographiés » : on les corrige **après** le rangement.",
+        "Défi de la quête : un héros mort peut boire une potion et revivre. On écrit un test qui échoue, on corrige… et le golden master casse : c'est normal, on le met à jour. Un **test de caractérisation** fige ce que le code FAIT ; un **test de spécification** dit ce qu'il DOIT faire.",
       ],
       code: `import random, io, contextlib
 
@@ -218,9 +224,9 @@ print(sortie_de(jouer_partie) == reference)   # le test : rien n'a changé ?`,
       id: "j3b-pytest",
       title: "pytest : les outils du filet de sécurité",
       learn: [
-        "`@pytest.fixture` prépare un **contexte réutilisable** ; avec `autouse=True`, elle s'applique à **tous les tests**. `@pytest.mark.parametrize` : **un test, plusieurs jeux de données**.",
-        "Fixtures intégrées : `monkeypatch` (remplacer une fonction le temps d'un test), `tmp_path` (un dossier jetable), `capsys` (capturer la console : idéal pour tester du legacy qui fait des `print`).",
-        "**Couverture** : `pytest --cov=moteur` (extension pytest-cov) montre les lignes jamais exécutées. Défi bonus de la quête : `python -m pytest --cov=moteur --cov-report=term-missing`, viser 95 %.",
+        "Quelques outils pytest (revus en détail au jour 7). `@pytest.fixture` prépare une situation réutilisable ; avec `autouse=True`, elle sert à **tous** les tests. `@pytest.mark.parametrize` lance **un test avec plusieurs valeurs**.",
+        "Trois fixtures déjà prêtes : `monkeypatch` (remplacer une fonction le temps d'un test), `tmp_path` (un dossier jetable), `capsys` (lire ce que les `print` ont affiché, pratique pour le vieux code).",
+        "La **couverture** (`python -m pytest --cov=moteur --cov-report=term-missing`) montre les lignes qu'aucun test n'exécute. Défi de la quête : viser 95 %.",
       ],
       code: `import pytest
 
@@ -258,9 +264,9 @@ def test_victoire(jamais_critique, capsys):
       id: "j3b-quete",
       title: "Quête 3 · Le grand nettoyage",
       learn: [
-        "Le moteur historique doit accueillir 20 monstres et une sauvegarde en ligne. **Règle d'or : la partie rejouée doit produire EXACTEMENT la même sortie.** **1.** Le filet : golden master vert sur le legacy, puis `test_2_comportements.py` (+20 XP). **2. S** : extraire `Hero`, `Combat`, `Boutique`, `VerificateurDeSucces` (+25). **3. O** : remplacer les if/elif par des données `CLASSES`, `BESTIAIRE`, `CATALOGUE`, `REGLES` (+20).",
-        "**4. D** : Protocol `Affichage` et `Stockage` ; `Partie(…, affichage=None, stockage=None, rng=random)` (+20). **5.** Bascule : `moteur/__init__.py` exporte la nouvelle `Partie` (+10). **6.** Tests unitaires avec `AffichageMemoire`, `StockageMemoire` et un faux dé (+15). Vigilance : messages identiques au caractère près, mêmes tirages aléatoires dans le même ordre (`random.seed(2026)`).",
-        "Architecture cible : `Partie` devient une **coordinatrice** (on l'appelle parfois une façade, pattern du jour 5) qui compose `Hero`, `Combat`, `Boutique`, `VerificateurDeSucces` et ne dépend que des abstractions `Affichage` et `Stockage`. Avant / après : ajouter un monstre = une ligne au `BESTIAIRE` ; une classe de héros = une `ClasseDeHero` ; un succès = une règle dans `REGLES` ; la sauvegarde en ligne = un `StockageEnLigne`.",
+        "Le vieux moteur doit accueillir 20 monstres et une sauvegarde en ligne. **Règle d'or : la partie rejouée doit afficher EXACTEMENT la même chose.** **1.** Le filet : golden master vert, puis les tests de comportement. **2. S** : découper en `Hero`, `Combat`, `Boutique`, `VerificateurDeSucces`. **3. O** : remplacer les if/elif par des données (`CLASSES`, `BESTIAIRE`, `CATALOGUE`, `REGLES`).",
+        "**4. D** : les Protocol `Affichage` et `Stockage`, et `Partie(…, affichage=None, stockage=None, rng=random)`. **5.** Brancher la nouvelle `Partie`. **6.** Des tests avec `AffichageMemoire`, `StockageMemoire` et un faux dé. Attention : mêmes messages au caractère près, et mêmes tirages dans le même ordre (`random.seed(2026)`).",
+        "À la fin, `Partie` ne fait que **coordonner** les autres objets. Ajouter un monstre = une ligne au `BESTIAIRE` ; un succès = une règle dans `REGLES` ; la sauvegarde en ligne = un `StockageEnLigne`.",
       ],
       code: `Partie  (coordinatrice)
   - hero: Hero            + combattre(type): bool

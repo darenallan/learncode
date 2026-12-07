@@ -11,9 +11,9 @@ COURS.day("python", {
       id: "j3-index",
       title: "Accéder à un caractère : l'index",
       learn: [
-        "Une chaîne est une **séquence** de caractères numérotés à partir de **0**. `s[0]` est le premier caractère, `s[1]` le deuxième… Le dernier est `s[len(s) - 1]`.",
-        "Les **index négatifs** comptent depuis la fin : `s[-1]` est le dernier caractère, `s[-2]` l'avant-dernier. C'est la façon idiomatique d'atteindre la fin.",
-        "Un index hors de la chaîne lève une `IndexError` : pour `\"chat\"` (4 caractères), les index valides vont de 0 à 3 (ou de -4 à -1).",
+        "**Pense à une rangée de casiers numérotés.** Un texte est une suite de caractères, chacun dans son casier, numéroté **à partir de 0**. `s[0]` est le premier, `s[1]` le deuxième.",
+        "Les numéros **négatifs** comptent depuis la fin : `s[-1]` est le dernier caractère, `s[-2]` l'avant-dernier. C'est la façon la plus simple d'atteindre la fin.",
+        "Un numéro qui n'existe pas donne une `IndexError` : pour `\"chat\"` (4 lettres), les numéros valides vont de 0 à 3 (ou de -4 à -1).",
       ],
       code: `mot = "Python"
 print(mot[0], mot[1], mot[5])
@@ -37,9 +37,9 @@ print(len(mot), mot[len(mot) - 1])`,
       id: "j3-tranches",
       title: "Les tranches (slices)",
       learn: [
-        "`s[a:b]` extrait une **tranche** : du caractère d'index `a` **inclus** à `b` **exclu** (comme `range`). `s[a:b]` contient donc `b - a` caractères.",
-        "On peut omettre une borne : `s[:3]` = les 3 premiers, `s[3:]` = tout à partir de l'index 3, `s[-3:]` = les 3 derniers, `s[:]` = une copie entière.",
-        "Un 3e nombre donne le **pas** : `s[::2]` prend un caractère sur deux, `s[::-1]` **renverse** la chaîne. Contrairement à l'index simple, une tranche hors limites ne lève pas d'erreur : elle s'arrête au bout.",
+        "`s[a:b]` découpe une **tranche** : du numéro `a` **inclus** au numéro `b` **exclu** (comme `range`). La tranche fait donc `b - a` caractères. Comme couper une part de gâteau entre deux traits.",
+        "On peut oublier une borne : `s[:3]` = les 3 premiers, `s[3:]` = à partir du numéro 3, `s[-3:]` = les 3 derniers, `s[:]` = une copie entière.",
+        "Un 3e nombre donne le **pas** : `s[::2]` prend un caractère sur deux, `s[::-1]` **retourne** le texte. Et une tranche trop longue ne fait pas d'erreur : elle s'arrête au bout.",
       ],
       code: `s = "programmation"
 print(s[0:3], s[3:7])
@@ -64,9 +64,9 @@ print(s[5:100])`,
       id: "j3-immuable",
       title: "Les chaînes sont immuables",
       learn: [
-        "Une chaîne est **immuable** : une fois créée, on ne peut pas la modifier. `s[0] = \"B\"` lève une `TypeError`.",
-        "Pour « changer » une chaîne, on en **construit une nouvelle** et on réaffecte le nom : `s = \"B\" + s[1:]`. L'ancienne valeur est simplement abandonnée.",
-        "Conséquence importante pour la suite : les méthodes de chaîne (`upper`, `replace`…) **ne modifient pas** la chaîne ; elles **renvoient** une nouvelle chaîne qu'il faut récupérer.",
+        "Un texte est **gravé dans le marbre** (on dit **immuable**) : on ne peut pas changer une lettre. `s[0] = \"B\"` donne une `TypeError`.",
+        "Pour « modifier », on **fabrique un nouveau texte** et on le range sous le même nom : `s = \"B\" + s[1:]`.",
+        "Conséquence : les méthodes de texte (`upper`, `replace`…) **ne changent pas** le texte ; elles **renvoient** un nouveau texte qu'il faut récupérer.",
       ],
       code: `s = "bonjour"
 s = "B" + s[1:]
@@ -86,9 +86,9 @@ print(s, t)`,
       id: "j3-methodes",
       title: "Les méthodes de chaîne",
       learn: [
-        "Une **méthode** est une fonction attachée à une valeur, appelée avec un point : `s.upper()`. Les plus utiles : `upper()` (majuscules), `lower()` (minuscules), `capitalize()` (première lettre en majuscule), `title()` (chaque mot), `strip()` (retire les espaces au début et à la fin), `replace(a, b)` (remplace toutes les occurrences de `a` par `b`).",
-        "Elles **renvoient** une nouvelle chaîne. On peut les **enchaîner** : `s.strip().lower()` retire les espaces puis met en minuscules.",
-        "Réflexe pour comparer des saisies : normaliser avec `.strip().lower()` avant le `==`.",
+        "Une **méthode** est une fonction attachée à une valeur, qu'on appelle avec un point : `s.upper()`. Comme un bouton sur un appareil.",
+        "Les plus utiles : `upper()` (MAJUSCULES), `lower()` (minuscules), `capitalize()` (première lettre en majuscule), `title()` (chaque mot), `strip()` (enlève les espaces au début et à la fin), `replace(a, b)` (remplace tous les `a` par `b`).",
+        "Elles renvoient un nouveau texte, et on peut les **enchaîner** : `s.strip().lower()`. Bon réflexe pour comparer des saisies : nettoyer avec `.strip().lower()` avant le `==`.",
       ],
       code: `s = "  Bonjour le Monde  "
 print("[" + s.strip() + "]")
@@ -114,9 +114,9 @@ print("a-b-c".replace("-", "+"))`,
       id: "j3-split-join",
       title: "Découper et recoller : split et join",
       learn: [
-        "`s.split(sep)` **découpe** une chaîne en **liste** de morceaux, à chaque séparateur : `\"a,b,c\".split(\",\")` donne `['a', 'b', 'c']`. Sans argument, `split()` coupe sur les espaces (même multiples) et ignore ceux des bords.",
-        "`sep.join(liste)` fait l'inverse : il **recolle** une liste de chaînes avec `sep` entre chaque : `\"-\".join(['a', 'b', 'c'])` donne `'a-b-c'`. Attention à l'ordre : c'est le **séparateur** qui porte la méthode.",
-        "`join` exige des chaînes : pour des nombres, il faut les convertir d'abord. Les listes sont au jour 4 ; ici on s'en sert juste comme résultat de `split`.",
+        "`s.split(sep)` **découpe** un texte en **liste** de morceaux, à chaque séparateur : `\"a,b,c\".split(\",\")` → `['a', 'b', 'c']`. Sans rien entre les parenthèses, il coupe sur les espaces.",
+        "`sep.join(liste)` fait l'inverse : il **recolle** les morceaux avec `sep` entre chaque : `\"-\".join(['a', 'b', 'c'])` → `'a-b-c'`. Attention : c'est **le séparateur** qui est devant le point.",
+        "`join` ne colle que du texte : des nombres doivent d'abord être convertis avec `str`.",
       ],
       code: `ligne = "Ana;19;Lyon"
 morceaux = ligne.split(";")
@@ -141,9 +141,9 @@ print(" / ".join(["Paris", "Lyon", "Nantes"]))`,
       id: "j3-chercher",
       title: "Chercher dans une chaîne",
       learn: [
-        "`a in s` teste si `a` est **contenu** dans `s` : `\"py\" in \"python\"` vaut `True`. C'est le test le plus lisible.",
-        "`s.find(a)` renvoie l'**index** de la première occurrence, ou **-1** si absent. `s.index(a)` fait pareil mais lève une `ValueError` si absent. `s.count(a)` compte les occurrences.",
-        "`s.startswith(a)` et `s.endswith(a)` testent le début et la fin : parfait pour les extensions de fichiers ou les préfixes.",
+        "`a in s` répond à « `a` est-il dans `s` ? » : `\"py\" in \"python\"` vaut `True`. C'est le plus lisible.",
+        "`s.find(a)` donne la **position** de la première apparition, ou **-1** si absent. `s.index(a)` pareil, mais lève une `ValueError` si absent. `s.count(a)` compte les apparitions.",
+        "`s.startswith(a)` et `s.endswith(a)` testent le début et la fin : parfait pour une extension de fichier (`.endswith(\".py\")`).",
       ],
       code: `email = "lina.diallo@ecole.fr"
 print("@" in email)
@@ -168,9 +168,9 @@ print(email[email.find("@") + 1:])`,
       id: "j3-parcourir",
       title: "Parcourir et construire une chaîne",
       learn: [
-        "`for c in s:` parcourt la chaîne **caractère par caractère**. Combiné à un accumulateur chaîne (`resultat = \"\"` puis `resultat += c`), on construit une nouvelle chaîne transformée.",
-        "Tests de caractère utiles : `c.isdigit()` (chiffre), `c.isalpha()` (lettre), `c.isupper()`, `c.islower()`, `c.isspace()`. Ils marchent aussi sur une chaîne entière : `\"2026\".isdigit()` vaut `True`.",
-        "Pour avoir aussi la position, on utilisera `enumerate` (jour 4).",
+        "`for c in s:` lit le texte **lettre par lettre**. Avec un texte vide au départ (`resultat = \"\"`) et `resultat += c`, on construit un nouveau texte transformé.",
+        "Tests utiles sur un caractère : `c.isdigit()` (chiffre ?), `c.isalpha()` (lettre ?), `c.isupper()`, `c.islower()`, `c.isspace()`. Ils marchent aussi sur un texte entier : `\"2026\".isdigit()` vaut `True`.",
+        "Pour avoir aussi la position de chaque lettre, on utilisera `enumerate` (jour 4).",
       ],
       code: `texte = "R2-D2 a 3 bras"
 chiffres = ""
@@ -192,9 +192,9 @@ print("2026".isdigit(), "20a6".isdigit())`,
       id: "j3-speciaux",
       title: "Caractères spéciaux et chaînes multilignes",
       learn: [
-        "Dans une chaîne, la **barre oblique inverse** `\\` introduit une **séquence d'échappement** : `\\n` = retour à la ligne, `\\t` = tabulation, `\\\"` = guillemet, `\\\\` = la barre elle-même. `len(\"a\\nb\")` vaut 3 : `\\n` est **un seul** caractère.",
-        "Les **triples guillemets** `\"\"\"...\"\"\"` créent une chaîne sur plusieurs lignes, retours à la ligne compris. On s'en sert pour les longs textes et les docstrings (jour 6).",
-        "Une chaîne **brute** `r\"...\"` désactive l'échappement : `r\"C:\\nouveau\"` garde le `\\n` tel quel. Utile pour les chemins Windows et les expressions régulières.",
+        "Dans un texte, la barre `\\` annonce un **caractère spécial** : `\\n` = retour à la ligne, `\\t` = tabulation, `\\\"` = un guillemet, `\\\\` = la barre elle-même. `len(\"a\\nb\")` vaut 3 : `\\n` compte pour **un** caractère.",
+        "Les **triples guillemets** `\"\"\"...\"\"\"` permettent d'écrire un texte sur plusieurs lignes. On s'en sert pour les longs textes et les docstrings.",
+        "Un texte **brut** `r\"...\"` désactive les caractères spéciaux : `r\"C:\\nouveau\"` garde `\\n` tel quel. Pratique pour les chemins Windows.",
       ],
       code: `print("ligne 1\\nligne 2")
 print("nom\\tâge")
@@ -220,9 +220,9 @@ print(r"C:\\nouveau")`,
       id: "j3-format",
       title: "Formatage avancé des f-strings",
       learn: [
-        "Les f-strings alignent le texte dans une **largeur** donnée : `{x:<10}` à gauche, `{x:>10}` à droite, `{x:^10}` centré, sur 10 caractères. On peut choisir le caractère de remplissage : `{x:*^10}`.",
-        "Pour les nombres : `{n:05}` complète à 5 chiffres avec des zéros, `{n:,}` sépare les milliers par des virgules, `{x:.1%}` affiche un pourcentage, `{x:8.2f}` = largeur 8 et 2 décimales.",
-        "C'est ce qu'il faut pour afficher des tableaux propres en console.",
+        "Les f-strings savent **aligner** du texte dans une largeur : `{x:<10}` à gauche, `{x:>10}` à droite, `{x:^10}` centré, sur 10 cases. On choisit même le remplissage : `{x:*^10}`.",
+        "Pour les nombres : `{n:05}` complète avec des zéros, `{n:,}` sépare les milliers, `{x:.1%}` affiche un pourcentage, `{x:8.2f}` = 8 cases et 2 chiffres après la virgule.",
+        "C'est ce qu'il faut pour afficher de jolis tableaux dans la console.",
       ],
       code: `for nom, prix in [("Café", 1.5), ("Croissant", 1.2), ("Jus", 3)]:
     print(f"{nom:<10}{prix:>6.2f} €")
@@ -241,8 +241,8 @@ print(f"{42:05}", f"{1234567:,}", f"{0.256:.1%}")`,
       id: "j3-synthese",
       title: "Synthèse : palindromes et mots",
       learn: [
-        "Un **palindrome** se lit pareil dans les deux sens (`\"kayak\"`). Méthode : **normaliser** (minuscules, sans espaces), puis comparer la chaîne à son inverse `s[::-1]`.",
-        "Pour analyser un texte : `lower()` pour ignorer la casse, `split()` pour obtenir les mots, `len()` pour les compter, une boucle pour trouver le plus long. Ce schéma « nettoyer, découper, parcourir » revient sans cesse.",
+        "Un **palindrome** se lit pareil dans les deux sens (`\"kayak\"`). La méthode : **nettoyer** (minuscules, sans espaces), puis comparer le texte à son envers `s[::-1]`.",
+        "Pour analyser un texte : `lower()` pour ignorer les majuscules, `split()` pour avoir les mots, `len()` pour compter, une boucle pour trouver le plus long. Retiens le schéma **nettoyer, découper, parcourir** : il revient tout le temps.",
       ],
       code: `phrase = "Esope reste ici et se repose"
 propre = phrase.lower().replace(" ", "")

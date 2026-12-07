@@ -12,9 +12,10 @@ COURS.day("python", {
       id: "j6-def",
       title: "Définir et appeler une fonction",
       learn: [
-        "Une **fonction** est un bloc de code nommé qu'on peut **réutiliser**. On la définit avec `def nom(parametres):` suivi d'un bloc indenté. La définition **ne fait rien** à elle seule : le code s'exécute à chaque **appel** `nom(arguments)`.",
-        "`return valeur` **renvoie** un résultat à l'appelant et **termine** la fonction immédiatement. Le résultat s'utilise comme n'importe quelle valeur : `y = carre(3) + 1`.",
-        "Une fonction bien écrite fait **une seule chose**, porte un nom en verbe ou décrit ce qu'elle renvoie (`carre`, `est_pair`, `calculer_moyenne`), et ne dépend que de ses paramètres.",
+        "**Pense à une recette que tu écris une fois** et que tu refais quand tu veux. Une **fonction**, c'est un bloc de code avec un nom, qu'on peut **réutiliser**.",
+        "On l'écrit avec `def nom(parametres):` puis un bloc décalé. L'écrire **ne fait rien** : le code s'exécute seulement quand on l'**appelle**, `nom(arguments)`.",
+        "`return valeur` **renvoie** le résultat et **arrête** la fonction. On s'en sert comme d'une valeur : `y = carre(3) + 1`.",
+        "Une bonne fonction fait **une seule chose**, porte un nom clair (`carre`, `est_pair`, `calculer_moyenne`) et ne dépend que de ce qu'on lui donne.",
       ],
       code: `def carre(x):
     return x * x
@@ -46,9 +47,9 @@ print(est_pair(10), est_pair(7))`,
       id: "j6-return-print",
       title: "return ou print ? et None",
       learn: [
-        "`print` **affiche** une valeur à l'écran ; `return` la **renvoie** au programme qui pourra la réutiliser. Une fonction qui fait `print(x * 2)` au lieu de `return x * 2` ne peut pas servir dans un calcul.",
-        "Une fonction sans `return` (ou avec un `return` seul) renvoie la valeur spéciale **`None`** : « rien ». `None` est le seul objet de type `NoneType` ; on le teste avec `is None`.",
-        "Règle pratique : les fonctions de **calcul** renvoient ; seul le code **principal** affiche.",
+        "`print` **montre** une valeur à l'écran ; `return` la **rend** au programme, qui peut s'en resservir. Une fonction qui fait `print(x * 2)` au lieu de `return x * 2` ne peut pas servir dans un calcul.",
+        "Une fonction sans `return` renvoie la valeur spéciale `None`, qui veut dire « rien ». On la teste avec `is None`.",
+        "La règle pratique : les fonctions de **calcul** renvoient ; seul le programme principal **affiche**.",
       ],
       code: `def double_affiche(x):
     print(x * 2)
@@ -73,9 +74,9 @@ print(r1 is None)`,
       id: "j6-parametres",
       title: "Arguments positionnels et nommés",
       learn: [
-        "À l'appel, les arguments sont associés aux paramètres **dans l'ordre** (arguments **positionnels**) : dans `puissance(2, 3)`, base = 2 et exposant = 3.",
-        "On peut aussi les **nommer** : `puissance(exposant=3, base=2)`. L'ordre n'a alors plus d'importance, et l'appel devient plus lisible. Les positionnels doivent venir **avant** les nommés.",
-        "Le nombre d'arguments doit correspondre aux paramètres, sinon `TypeError` (« missing 1 required positional argument »).",
+        "À l'appel, les valeurs sont données aux paramètres **dans l'ordre** : dans `puissance(2, 3)`, base = 2 et exposant = 3.",
+        "On peut aussi les **nommer** : `puissance(exposant=3, base=2)`. L'ordre ne compte plus, et c'est plus lisible. Les valeurs sans nom passent **avant** celles avec un nom.",
+        "Il faut donner le bon nombre de valeurs, sinon `TypeError` (« missing 1 required positional argument »).",
       ],
       code: `def puissance(base, exposant):
     return base ** exposant
@@ -99,9 +100,9 @@ print(puissance(2, exposant=10))`,
       id: "j6-defaut",
       title: "Valeurs par défaut",
       learn: [
-        "Un paramètre peut avoir une **valeur par défaut** : `def saluer(nom, salut=\"Bonjour\"):`. Si l'argument est omis, la valeur par défaut est utilisée. Les paramètres avec défaut se placent **après** ceux sans défaut.",
+        "Un paramètre peut avoir une **valeur par défaut** : `def saluer(nom, salut=\"Bonjour\"):`. Si on ne la donne pas, Python prend celle-là. Les paramètres avec défaut se mettent **après** les autres.",
         "C'est ce que fait `print` avec `sep=\" \"` et `end=\"\\n\"`, ou `sorted` avec `reverse=False`.",
-        "**Piège célèbre** : ne jamais mettre une valeur **mutable** (liste, dict) par défaut. `def ajouter(x, l=[]):` réutilise **la même liste** à chaque appel. On écrit `l=None` puis `if l is None: l = []` dans la fonction.",
+        "**Piège célèbre** : jamais de liste ou de dictionnaire comme valeur par défaut. `def ajouter(x, l=[]):` réutilise **la même liste** à chaque appel. On écrit `l=None`, puis `if l is None: l = []` dans la fonction.",
       ],
       code: `def saluer(nom, salut="Bonjour"):
     return f"{salut} {nom} !"
@@ -127,9 +128,9 @@ print(ajouter_piege(1), ajouter_piege(2))`,
       id: "j6-portee",
       title: "Portée des variables",
       learn: [
-        "Les variables créées **dans** une fonction (y compris les paramètres) sont **locales** : elles n'existent que pendant l'appel et sont invisibles à l'extérieur. Deux fonctions peuvent donc utiliser le même nom sans conflit.",
-        "Une fonction peut **lire** une variable **globale** (définie au niveau du programme). Mais si elle **affecte** ce nom, Python crée une variable locale : la globale n'est pas modifiée.",
-        "Le mot-clé `global` permet de modifier une globale, mais c'est presque toujours une mauvaise idée : mieux vaut **passer en paramètre** et **renvoyer** le résultat.",
+        "**Ce qui se passe dans la fonction reste dans la fonction.** Les variables créées dedans (et les paramètres) sont **locales** : elles disparaissent à la fin de l'appel, et l'extérieur ne les voit pas.",
+        "Une fonction peut **lire** une variable du programme principal (une **globale**). Mais si elle lui **donne une valeur**, Python crée une variable locale du même nom : la globale ne change pas.",
+        "Le mot `global` permet de modifier une globale, mais c'est presque toujours une mauvaise idée. Mieux : **passer en paramètre** et **renvoyer** le résultat.",
       ],
       code: `taux = 0.2          # globale
 
@@ -161,8 +162,8 @@ print(change(), x)`,
       id: "j6-retours-multiples",
       title: "Renvoyer plusieurs valeurs",
       learn: [
-        "Une fonction peut renvoyer plusieurs valeurs séparées par des virgules : `return mini, maxi`. Elle renvoie en fait **un tuple**, qu'on **déballe** à l'appel : `a, b = min_max(l)`.",
-        "Une fonction peut aussi avoir **plusieurs `return`** dans des branches différentes. Le premier atteint termine la fonction : pratique pour les **cas particuliers** traités en premier (« retour anticipé »).",
+        "Une fonction peut renvoyer plusieurs valeurs : `return mini, maxi`. En fait, elle renvoie **un tuple**, qu'on déballe : `a, b = min_max(l)`.",
+        "Elle peut aussi avoir **plusieurs** `return` dans des branches différentes : le premier atteint arrête tout. Pratique pour régler les **cas particuliers** dès le début.",
       ],
       code: `def min_max(l):
     return min(l), max(l)
@@ -192,9 +193,9 @@ print(signe(-3), signe(0))`,
       id: "j6-args",
       title: "*args et **kwargs",
       learn: [
-        "`def somme(*nombres):` accepte **n'importe quel nombre** d'arguments positionnels, rangés dans le **tuple** `nombres`. C'est ainsi que `print` accepte autant de valeurs qu'on veut.",
-        "`def fiche(**infos):` accepte n'importe quels arguments **nommés**, rangés dans le **dictionnaire** `infos`.",
-        "À l'appel, `*` et `**` font l'inverse : ils **déballent** une liste ou un dict en arguments : `somme(*[1, 2, 3])`, `fiche(**{\"nom\": \"Ana\"})`.",
+        "`def somme(*nombres):` accepte **autant de valeurs qu'on veut**, rangées dans le tuple `nombres`. C'est comme ça que `print` accepte n'importe quel nombre de valeurs.",
+        "`def fiche(**infos):` accepte autant de valeurs **nommées** qu'on veut, rangées dans le dictionnaire `infos`.",
+        "À l'appel, `*` et `**` font l'inverse : ils **vident** une liste ou un dictionnaire dans les arguments : `somme(*[1, 2, 3])`, `fiche(**{\"nom\": \"Ana\"})`.",
       ],
       code: `def somme(*nombres):
     total = 0
@@ -225,9 +226,9 @@ fiche(nom="Ana", age=19)`,
       id: "j6-lambda",
       title: "Fonctions comme valeurs et lambda",
       learn: [
-        "En Python, une fonction est une **valeur** comme une autre : on peut la ranger dans une variable, la mettre dans une liste, la **passer en argument**. Sans parenthèses, `carre` désigne la fonction ; avec, `carre(3)` l'appelle.",
-        "C'est ce qu'on fait avec `sorted(mots, key=len)` : on donne la fonction `len` à `sorted`, qui l'appelle sur chaque élément.",
-        "`lambda x: expression` crée une **petite fonction anonyme** en une ligne, idéale pour `key=` : `sorted(eleves, key=lambda e: e[1])` trie des tuples selon leur 2e élément. Au-delà d'une expression simple, on écrit un vrai `def`.",
+        "En Python, une fonction est **une valeur comme une autre** : on peut la ranger dans une variable ou la **donner à une autre fonction**. Sans parenthèses, `carre` désigne la fonction ; avec, `carre(3)` la lance.",
+        "C'est ce qu'on fait avec `sorted(mots, key=len)` : on donne la fonction `len` à `sorted`, qui l'utilise sur chaque mot.",
+        "`lambda x: expression` fabrique **une petite fonction sans nom**, en une ligne, parfaite pour `key=` : `sorted(eleves, key=lambda e: e[1])` trie selon le 2e élément. Pour plus compliqué, écris un vrai `def`.",
       ],
       code: `def carre(x):
     return x * x
@@ -255,9 +256,9 @@ print(max(eleves, key=lambda e: e[1]))`,
       id: "j6-doc",
       title: "Docstrings et annotations de type",
       learn: [
-        "Une **docstring** est une chaîne entre triples guillemets placée **juste sous le `def`** : elle explique ce que fait la fonction, ses paramètres et ce qu'elle renvoie. `help(f)` l'affiche, et les éditeurs la montrent au survol.",
-        "Les **annotations de type** indiquent les types attendus : `def moyenne(notes: list[float]) -> float:`. Python **ne les vérifie pas** à l'exécution ; elles servent à la lecture et aux outils (éditeur, mypy).",
-        "Un code professionnel lisible : noms clairs, une docstring courte, des annotations. C'est ce que tu croiseras dans les vrais projets.",
+        "Une **docstring** est un texte entre triples guillemets, **juste sous le** `def`, qui explique ce que fait la fonction. `help(f)` l'affiche, et VS Code la montre au survol.",
+        "Les **annotations de type** disent quels types on attend : `def moyenne(notes: list[float]) -> float:`. Python **ne les vérifie pas** ; elles aident à lire, et des outils comme mypy s'en servent.",
+        "Un code pro et lisible : des noms clairs, une docstring courte, des annotations.",
       ],
       code: `def moyenne(notes: list[float]) -> float:
     """Renvoie la moyenne des notes (la liste ne doit pas être vide)."""
@@ -285,9 +286,10 @@ print(f("ha"))   # les annotations ne sont pas vérifiées`,
       id: "j6-recursivite",
       title: "La récursivité",
       learn: [
-        "Une fonction **récursive** s'appelle elle-même sur un problème **plus petit**. Elle a toujours deux parties : un **cas de base** qui s'arrête sans appel récursif, et un **cas récursif** qui se rapproche du cas de base.",
-        "Exemple : `factorielle(n) = n × factorielle(n - 1)`, avec `factorielle(0) = 1` comme cas de base. Sans cas de base, les appels ne s'arrêtent jamais : `RecursionError` (environ 1000 niveaux).",
-        "La récursivité est naturelle pour les structures imbriquées (dossiers, arbres). Pour une simple répétition, une boucle reste souvent plus simple.",
+        "**Pense aux poupées russes** : pour ouvrir la grande, tu ouvres une plus petite, puis une plus petite… jusqu'à la toute petite qui ne s'ouvre pas.",
+        "Une fonction **récursive** s'appelle elle-même sur un problème **plus petit**. Il lui faut toujours un **cas de base** (la toute petite poupée : on s'arrête) et un **cas récursif** (qui se rapproche du cas de base).",
+        "Exemple : `factorielle(n) = n × factorielle(n - 1)`, avec `factorielle(0) = 1`. Sans cas de base, ça ne s'arrête jamais : `RecursionError` (vers 1000 niveaux).",
+        "C'est naturel pour des choses emboîtées (dossiers, arbres). Pour répéter simplement, une boucle est souvent plus simple.",
       ],
       code: `def factorielle(n):
     if n == 0:              # cas de base

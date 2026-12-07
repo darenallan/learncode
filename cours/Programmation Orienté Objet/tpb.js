@@ -240,9 +240,9 @@ class GuildeMaitresse(Valideur):
         id: "tpb-strategy",
         title: "12 · Strategy : le partage du butin",
         learn: [
-          "**Le problème** : au retour de mission, le butin se partage : à parts égales, ou au mérite… La règle dépend de l'escouade, et on veut pouvoir **en changer** sans toucher au reste du code. On ouvre `comportement.py`.",
-          "**Les étapes** : une classe par façon de partager (`PartsEgales`, `AuMerite`), avec **la même méthode** `repartir(butin, aventuriers)` : elles sont interchangeables. `AuMerite` donne à chacun `butin * force // force_totale`. Puis `Partage(strategie)` : il **reçoit** une stratégie, peut **en changer** (`changer`), et **délègue** dans `distribuer`. `Partage` ne contient aucun calcul et aucun if.",
-          "C'est le **code extérieur** qui choisit la stratégie (différence avec State, exercice 15).",
+          "**Le problème** : au retour de mission, le butin se partage : à parts égales, ou au mérite. La règle dépend de l'escouade, et on veut pouvoir **en changer** sans toucher au reste.",
+          "**Les étapes** : une classe par façon de partager (`PartsEgales`, `AuMerite`), avec **la même méthode** `repartir(butin, aventuriers)`. `AuMerite` donne à chacun `butin * force // force_totale`. Puis `Partage(strategie)` : il **reçoit** une stratégie, peut **en changer** (`changer`), et lui **passe le travail** dans `distribuer`.",
+          "`Partage` ne calcule rien et ne contient aucun if. C'est **le code extérieur** qui choisit la stratégie (c'est la différence avec State, étape 15).",
         ],
         code: `${AVENTURIER}
 ${STRATEGIES}
@@ -272,9 +272,9 @@ class ToutAuPremier:
         id: "tpb-observer",
         title: "13 · Observer : la gazette et le tableau d'honneur",
         learn: [
-          "**Le problème** : quand une mission se termine, la gazette écrit un article et le tableau d'honneur compte les victoires. Le code de mission ne doit **connaître ni l'un ni l'autre**, et on doit pouvoir ajouter d'autres réactions.",
-          "**Le bus** : une liste d'abonnés **par événement** (comme au jour 6, mais avec un nom : `\"mission_terminee\"`, `\"promotion\"`…). `publier` parcourt une **copie** (`list(...)`) pour qu'un abonné puisse se désabonner pendant la boucle.",
-          "**Les abonnés** s'inscrivent eux-mêmes en donnant **une de leurs méthodes** (`self.ecrire_article`, **sans parenthèses**). Le `TableauDHonneur` publie à son tour `\"promotion\"` à la 3e victoire : **un événement en déclenche un autre**. Le sujet publie, les abonnés réagissent ; personne ne connaît personne, à part le bus.",
+          "**Le problème** : quand une mission se termine, la gazette écrit un article et le tableau d'honneur compte les victoires. Le code de mission ne doit connaître **ni l'un ni l'autre**.",
+          "**Le bus** : une liste d'abonnés **par nom d'événement** (`\"mission_terminee\"`, `\"promotion\"`…). `publier` parcourt une **copie** de la liste (`list(...)`), pour qu'un abonné puisse partir pendant la boucle.",
+          "**Les abonnés** s'inscrivent eux-mêmes en donnant **une de leurs méthodes** (`self.ecrire_article`, **sans parenthèses**). À la 3e victoire, le tableau d'honneur publie à son tour `\"promotion\"` : **un événement en déclenche un autre**. Personne ne connaît personne, sauf le bus.",
         ],
         code: `${BUS}
 
@@ -332,8 +332,8 @@ class Gazette:
         id: "tpb-command",
         title: "14 · Command : le registre du quartier-maître",
         learn: [
-          "**Le problème** : le quartier-maître soigne, équipe, paie… et se trompe souvent. Il veut **annuler** et **refaire**. Un simple `borin.pv += 10` ne laisse aucune trace : impossible de revenir en arrière.",
-          "**Les étapes** : une action devient un objet : `Soigner(aventurier, points)` **note l'état d'avant** (`pv_avant`) puis soigne ; `annuler()` le remet. Le `Registre` tient **deux piles** : `faites` et `annulees`. `executer` exécute, empile, et **vide la pile des annulées** (nouvelle action : plus rien à refaire) ; `annuler` fait passer une commande de « faites » à « annulées » ; `refaire` fait l'inverse. `pop()` retire le **dernier** élément : la dernière action est la première annulée.",
+          "**Le problème** : le quartier-maître soigne, équipe, paie… et se trompe souvent. Il veut **annuler** et **refaire**. Un simple `borin.pv += 10` ne laisse aucune trace.",
+          "**Les étapes** : `Soigner(aventurier, points)` **note les PV d'avant**, puis soigne ; `annuler()` les remet. Le `Registre` a **deux piles** : `faites` et `annulees`. `executer` lance l'action et vide les « annulées » ; `annuler` fait passer la dernière action de « faites » à « annulées » ; `refaire` fait l'inverse.",
         ],
         code: `${AVENTURIER}
 
@@ -417,9 +417,9 @@ class Payer:
         id: "tpb-state",
         title: "15 · State : le cycle de vie d'une mission",
         learn: [
-          "**Le problème** : une mission passe par **brouillon → publiée → en cours → terminée**. On ne peut l'accepter que publiée, la terminer qu'en cours. Version interdite ici : des `if self.statut == \"...\"` partout.",
-          "**Les étapes** : l'état de base `Etat` : **par défaut, tout est interdit** (`\"Impossible (<NOM>)\"`) ; chaque état concret **ne redéfinit que ce qu'il autorise**, et c'est **l'état lui-même qui remplace `mission.etat`** (`Brouillon.publier` fait `mission.etat = Publiee()`). `Brouillon` utilise `Publiee`, définie plus bas : pas de souci, le nom n'est cherché qu'à l'exécution.",
-          "`MissionAvecEtat` démarre en `Brouillon()` et **délègue** : `publier()` renvoie `self.etat.publier(self)`, etc. Aucun if sur l'état. Face à Strategy : « **qui décide ?** »",
+          "**Le problème** : une mission passe par **brouillon → publiée → en cours → terminée**. On ne l'accepte que publiée, on ne la termine qu'en cours. Interdit ici : des `if self.statut == \"...\"` partout.",
+          "**Les étapes** : l'état de base `Etat` **interdit tout par défaut** (« Impossible (nom de l'état) »). Chaque état concret ne réécrit **que ce qu'il autorise**, et c'est **l'état lui-même qui passe au suivant** (`Brouillon.publier` fait `mission.etat = Publiee()`).",
+          "`MissionAvecEtat` démarre en `Brouillon()` et passe chaque demande à son état : aucun if. Face à Strategy, la question qui tranche : « **qui décide ?** »",
         ],
         code: `${ETATS}
 mission = MissionAvecEtat("Chasser le sanglier")
@@ -445,8 +445,8 @@ MissionAvecEtat.statut = _statut`, tests: `mission = MissionAvecEtat("Chasser le
         id: "tpb-template",
         title: "16 · Template Method : les cérémonies de la guilde",
         learn: [
-          "**Le problème** : toute cérémonie suit le même déroulé : ouverture, acte principal, félicitations, clôture. Seul l'acte principal change, et les félicitations sont **facultativement** personnalisables.",
-          "**Les étapes** : `Ceremonie.derouler(heros)` est **la méthode modèle** : elle fixe l'ordre ; les filles ne la redéfinissent **jamais**. `acte_principal` est **obligatoire** (abstraite) ; `feliciter` est un **crochet** : il a un défaut (`\"Trois hourras pour <heros> !\"`). `CeremonieDePromotion` ne remplit que l'acte ; `CeremonieDAdieu` remplit l'acte ET redéfinit le crochet (`\"Bonne route, <heros>\"`).",
+          "**Le problème** : toute cérémonie suit le même déroulé : ouverture, acte principal, félicitations, clôture. Seul l'acte principal change ; les félicitations peuvent être personnalisées, mais ce n'est pas obligatoire.",
+          "**Les étapes** : `Ceremonie.derouler(heros)` fixe l'ordre (c'est la méthode modèle) ; les filles ne la réécrivent **jamais**. `acte_principal` est **obligatoire** (abstraite). `feliciter` est un **crochet** : il a un texte par défaut (« Trois hourras pour … ! »). `CeremonieDAdieu` remplit l'acte ET change le crochet (« Bonne route, … »).",
         ],
         code: `${CEREMONIE}
 
@@ -474,9 +474,9 @@ class CeremonieDeBienvenue(Ceremonie):
         id: "tpb-iterator",
         title: "17 · Iterator : parcourir la guilde",
         learn: [
-          "**Le problème** : on veut écrire `for membre in guilde:` **sans savoir comment les membres sont rangés**, avec les **rangs or en premier**. Et générer des **numéros de contrat à la demande**, sans fin.",
-          "**Les étapes** : `Guilde.__iter__` parcourt la liste deux fois : d'abord les rangs or, puis les autres. `yield` donne un élément à la boucle `for`, puis **reprend ici** au tour suivant. Celui qui boucle ne sait pas que la liste est parcourue deux fois : c'est caché.",
-          "`numeros_de_contrat(annee)` est un **générateur infini… mais paresseux** : `yield f\"{annee}-{numero:04d}\"`. Il ne calcule un numéro que quand on le lui demande. Ne faites **jamais** `list(numeros_de_contrat(2026))` : prenez-en quelques-uns avec `islice`.",
+          "**Le problème** : on veut écrire `for membre in guilde:` sans savoir comment les membres sont rangés, avec **les rangs or en premier**. Et des **numéros de contrat** générés à la demande, sans fin.",
+          "**Les étapes** : `Guilde.__iter__` parcourt la liste deux fois : d'abord les rangs or, puis les autres. `yield` donne un membre à la boucle, puis **reprend là** au tour suivant. Celui qui boucle ne voit rien de tout ça.",
+          "`numeros_de_contrat(annee)` est un générateur **infini mais paresseux** : il ne calcule un numéro que quand on le lui demande. Jamais de `list(...)` dessus : on en prend quelques-uns avec `islice`.",
         ],
         code: `from itertools import islice
 ${AVENTURIER}
@@ -524,9 +524,8 @@ class Guilde:
         id: "tpb-chain",
         title: "18 · Chain of Responsibility : qui autorise la dépense ?",
         learn: [
-          "**Le problème** : une dépense est validée par l'**intendant** (≤ 10 po), le **trésorier** (≤ 100 po) ou la **guilde-maîtresse** (≤ 1000 po). Le demandeur ne doit connaître que **le premier** de la chaîne.",
-          "**Les étapes** : `Demande` (dataclass : `objet`, `montant`) ; le maillon de base `Valideur(suivant=None)` dont `valider(demande)` porte **tout le mécanisme** : traiter (`\"<TITRE> approuve : <objet>\"`), ou passer au suivant, ou refuser en bout de chaîne (`\"Refusé (montant trop élevé) : <objet>\"`). Les maillons (`Intendant`, `Tresorier`, `GuildeMaitresse`) n'ont **pas une seule méthode** : juste `LIMITE` et `TITRE`.",
-          "Chaque maillon **traite ou transmet** ; on recompose la chaîne sans modifier les maillons.",
+          "**Le problème** : une dépense est validée par l'**intendant** (≤ 10 po), le **trésorier** (≤ 100 po) ou la **guilde-maîtresse** (≤ 1000 po). Celui qui demande ne connaît que **le premier** de la chaîne.",
+          "**Les étapes** : `Demande` (une dataclass : `objet`, `montant`) ; le maillon de base `Valideur(suivant=None)`, dont `valider` fait tout : approuver (« … approuve : … »), passer au suivant, ou refuser au bout (« Refusé (montant trop élevé) : … »). Les maillons concrets n'ont **aucune méthode** : juste `LIMITE` et `TITRE`.",
         ],
         code: `${CHAINE}
 chaine = Intendant(Tresorier(GuildeMaitresse()))
@@ -553,9 +552,9 @@ class Greffier(Valideur):
         id: "tpb-boss",
         title: "Le boss final : les 18 patterns ensemble",
         learn: [
-          "`main.py` écrit en cinq morceaux, une **journée complète** de la guilde. **Le matin** : ouvrir la caisse (**Singleton**), recruter Borin et Lyra au niveau 2 (**fabrique simple**), les équiper au Nord (**Abstract Factory**), les enrôler dans la `Guilde` (**Iterator**, au bilan). **La commande de la mairie** : `Guichet(AdaptateurRegistre(RegistreRoyal()))` (**Facade + Adapter**, et le **Builder** dans le guichet), mission à options `Urgente(Discrete(...))` (**Decorator**) : (120 + 30) × 1,5 = **225.0 po** ; `QueteDeChasse(\"Le troll des glaces\", 4)` (**Factory Method**) ; le suivi `MissionAvecEtat` (**State**).",
-          "**Le départ** : la `Compagnie du Loup` (**Composite**, puissance 10 + 8 = **18**), les archives en cache (**Proxy** : 1 descente), le `Troll alpha` cloné (**Prototype**), un soin annulé (**Command** : Borin reste à **40 PV**). **Le retour** : la mission terminée (**State**), le bus, la gazette et le tableau d'honneur (**Observer**), la promotion de Lyra avec la cérémonie (**Template Method**), le partage de la prime au mérite (**Strategy** : Borin **125**, Lyra **100**), le banquet validé par le trésorier (**Chain of Responsibility**).",
-          "**Le bilan** : `Membres : Lyra (or), Borin (bronze)` (les rangs or d'abord) ; `Caisse : 22 po` (100 + 12 de caution + 225 de prime − 225 de primes versées − 90 de banquet) ; `Bourse de Lyra : 100 po`. **Dernier défi** : pour chacun des 18 patterns, dites en une phrase **quel problème il règle** dans cette journée : c'est exactement ce que votre rapport de projet devra faire.",
+          "`main.py` raconte **une journée complète** de la guilde, en cinq morceaux. **Le matin** : ouvrir la caisse (Singleton), recruter Borin et Lyra au niveau 2 (fabrique simple), les équiper au Nord (Abstract Factory), les inscrire dans la `Guilde` (Iterator). **La commande de la mairie** : le guichet (Facade + Adapter + Builder), la mission `Urgente(Discrete(...))` (Decorator) : (120 + 30) × 1,5 = **225.0 po**, la quête de chasse (Factory Method), le suivi de mission (State).",
+          "**Le départ** : la Compagnie du Loup (Composite, puissance 10 + 8 = **18**), les archives en cache (Proxy), le Troll alpha cloné (Prototype), un soin annulé (Command : Borin reste à **40 PV**). **Le retour** : la gazette et le tableau d'honneur (Observer), la cérémonie de promotion (Template Method), la prime partagée au mérite (Strategy : Borin **125**, Lyra **100**), le banquet validé par le trésorier (Chain).",
+          "**Le bilan** : `Membres : Lyra (or), Borin (bronze)` et `Caisse : 22 po` (100 + 12 de caution + 225 de prime − 225 versés − 90 de banquet). **Dernier défi** : pour chaque pattern, dis en une phrase **quel problème il règle** dans cette journée. C'est exactement ce que ton rapport de projet devra faire.",
         ],
         code: `print("=== La grande journée de la guilde ===")
 caisse = Tresorerie()                                    # Singleton

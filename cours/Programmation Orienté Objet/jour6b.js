@@ -12,9 +12,10 @@ COURS.day("poo", {
       id: "j6b-command-probleme",
       title: "Command : « Ctrl+Z ! »",
       learn: [
-        "Au campement, Aria change d'arme plusieurs fois (`aria.arme = \"hache\"`, puis `\"arc\"`). Le joueur veut **annuler**, comme Ctrl+Z dans un éditeur. Revenir à quoi ? `\"hache\"` n'est écrit nulle part, et `\"épée\"` est perdue aussi. **Une affectation ne laisse aucune trace** ; personne n'a noté quelles actions ont eu lieu, ni dans quel ordre. Sans trace : pas d'annuler, pas de refaire, pas de « rejouer la partie ».",
-        "Analogie : **le carnet du déménageur** : à chaque meuble déplacé, il note « canapé : fenêtre → mur ». Pour annuler, il lit la dernière ligne et fait l'inverse. Chaque action est devenue une ligne qu'on garde.",
-        "**L'idée** : chaque action devient **un objet qui sait se faire (`executer`) et se défaire (`annuler`)**. On **empile** ces objets ; annuler = **dépiler le dernier**. Une pile : la dernière entrée est la première sortie (comme une pile d'assiettes ; en Python `append()` et `pop()`).",
+        "Au campement, Aria change d'arme : hache, puis arc. Le joueur veut **annuler**, comme Ctrl+Z. Revenir à quoi ? `aria.arme = \"arc\"` a **écrasé** l'ancienne valeur, et personne n'a noté l'ordre des actions.",
+        "**Pense au carnet d'un déménageur** : à chaque meuble déplacé, il note « canapé : fenêtre → mur ». Pour annuler, il lit la dernière ligne et fait l'inverse.",
+        "**Command** : chaque action devient **un objet qui sait se faire** (`executer`) **et se défaire** (`annuler`). On **empile** ces objets : annuler = reprendre le dernier de la pile.",
+        "Une **pile**, c'est comme une pile d'assiettes : la dernière posée est la première reprise. En Python : `append()` pour poser, `pop()` pour reprendre.",
       ],
       retiens: "Command : chaque action devient un objet executer() / annuler() ; on les empile, et annuler = dépiler la dernière.",
       keys: [
@@ -31,9 +32,9 @@ COURS.day("poo", {
       id: "j6b-command-code",
       title: "Command : l'action devient un objet, l'historique l'empile",
       learn: [
-        "**1. L'action devient un objet** : `EquiperArme(heros, arme)`. **Avant d'agir, elle retient ce qui va être écrasé** (`self.ancienne = self.heros.arme`) ; pour se défaire, elle remet ce qu'elle a retenu. « Équiper la hache » est maintenant un objet : on peut le ranger, l'annuler plus tard, le rejouer. Le nom de la classe est un **verbe** : signe distinctif d'une commande.",
-        "**2. L'historique** : `executer(commande)` exécute la commande puis l'**empile** ; `annuler()` vérifie que la pile n'est pas vide (`pop()` sur une liste vide plante), puis `pop()` retire **la plus récente** et l'annule.",
-        "Et refaire ? Une **2e pile** pour les commandes annulées, **vidée à chaque nouvelle action**, comme dans VS Code : c'est l'entraînement.",
+        "**1. L'action devient un objet** : `EquiperArme(heros, arme)`. **Avant d'agir, elle note ce qu'elle va écraser** (`self.ancienne = self.heros.arme`) ; pour se défaire, elle remet cette valeur. Son nom est un **verbe** : c'est le signe d'une commande.",
+        "**2. L'historique** : `executer(commande)` lance la commande puis la **pose sur la pile**. `annuler()` vérifie que la pile n'est pas vide (sinon `pop()` plante), puis reprend **la plus récente** et l'annule.",
+        "Et pour **refaire** ? Une **2e pile** pour les commandes annulées, **vidée à chaque nouvelle action**, comme dans VS Code. C'est l'entraînement.",
       ],
       code: `class Heros:
     def __init__(self, nom):
@@ -77,9 +78,9 @@ print(aria.arme)`,
       id: "j6b-command-fiche",
       title: "Fiche · Command",
       learn: [
-        "**En une phrase** : une action devient un objet avec `executer()` et `annuler()` ; on peut alors la stocker, l'annuler, la rejouer. **Quand ?** Il faut annuler / refaire, mettre des actions en file d'attente, les enregistrer ou les rejouer. **Le reconnaître** : des classes nommées par des **verbes** (`EquiperArme`, `Ecrire`…) avec `executer()` / `annuler()`, et une pile d'historique.",
-        "**Attention** : certaines actions **ne se défont pas par calcul** (tout mettre en majuscules) : la commande doit **sauvegarder l'état complet avant d'agir**. **Déjà dans Python** : Ctrl+Z de tous les éditeurs, migrations de base de données (upgrade / downgrade), macros.",
-        "**Les rôles (vocabulaire du QCM)** : **Commande** (`EquiperArme`, sait faire et défaire) ; **Récepteur** (`Heros`, subit l'action) ; **Invocateur** (`Historique`, exécute et garde la trace).",
+        "**En une phrase** : une action devient un objet avec `executer()` et `annuler()` ; on peut la garder, l'annuler, la rejouer. **Quand ?** Annuler / refaire, rejouer une partie, mettre des actions en file d'attente. **Le reconnaître** : des classes avec des noms de verbes, `executer()` / `annuler()`, et une pile.",
+        "**Attention** : certaines actions ne se défont pas par un calcul (tout mettre en majuscules : on ne sait plus quelles lettres étaient minuscules). La commande doit alors **sauvegarder tout l'état avant d'agir**.",
+        "**Le vocabulaire du QCM** : la **commande** (`EquiperArme`, sait faire et défaire), le **récepteur** (`Heros`, qui subit l'action), l'**invocateur** (`Historique`, qui lance et garde la trace).",
       ],
       retiens: "Command : commande (fait/défait), récepteur (subit), invocateur (exécute et garde la trace) ; une action irréversible sauvegarde l'état complet.",
       keys: [
@@ -97,9 +98,9 @@ print(aria.arme)`,
       id: "j6b-editeur",
       title: "Entraînement 4 · Command : l'éditeur de parchemins",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex4_command_editeur.py`). `Editeur` a un attribut `texte` : c'est le récepteur (comme `Heros`). Trois commandes : `Ecrire(e, texte)`, `Effacer(e, n)`, `Majuscules(e)`. Chaque commande retient ce qu'il faut pour s'annuler : **`Effacer` retient CE qu'il a effacé**.",
-        "`Historique` : `executer`, `annuler`, `refaire` ; annuler sur une pile vide ne fait rien. Indice : **refaire = une 2e pile « annulées », vidée à chaque nouvelle commande**. **`Majuscules` sauvegarde le texte entier** avant de le transformer (le piège de l'exercice).",
-        "Résultat attendu : après `Ecrire(\"Bonjour\")`, `Ecrire(\" monde\")`, `Effacer(6)` puis `annuler()`, le texte vaut `Bonjour monde`.",
+        "Entraînement ★★☆ (`exercices/ex4_command_editeur.py`). `Editeur` a un `texte` : c'est le récepteur. Trois commandes : `Ecrire(e, texte)`, `Effacer(e, n)`, `Majuscules(e)`. Chacune garde de quoi s'annuler : `Effacer` **garde ce qu'il a effacé**, `Majuscules` **garde tout le texte d'avant**.",
+        "`Historique` : `executer`, `annuler`, `refaire`. Annuler sur une pile vide ne fait rien. Refaire = une 2e pile « annulées », vidée à chaque nouvelle commande.",
+        "Résultat attendu : après « Bonjour », « monde », effacer 6 caractères, puis annuler, le texte vaut `Bonjour monde`.",
       ],
       code: `e, h = Editeur(), Historique()
 h.executer(Ecrire(e, "Bonjour"))
@@ -118,9 +119,10 @@ print(e.texte)          # Bonjour monde`,
       id: "j6b-template",
       title: "Template Method : même déroulé",
       learn: [
-        "Avant : `QueteChasse.jouer()` et `QueteLivraison.jouer()` copient le même déroulé (« Quête acceptée », …, « Récompense : 10 or ») ; seule la ligne du milieu change. Après : **la classe mère écrit le déroulé** (la « **méthode modèle** » `jouer`), et appelle `self.accomplir()` à l'étape qui change ; **les filles ne remplissent QUE les trous**.",
-        "Comme une recette : l'ordre des étapes est imposé, la garniture est libre. `QueteChasse().jouer()` : `jouer()` vient de la classe mère, `accomplir()` de la classe fille.",
-        "C'est le **seul pattern du jour basé sur l'héritage** (les autres utilisent la composition). Factory Method (jour 4) en était un cas particulier, appliqué à la création.",
+        "**Pense à une recette de gâteau** : les étapes sont toujours les mêmes (préparer, garnir, cuire), seule la garniture change.",
+        "Avant : `QueteChasse.jouer()` et `QueteLivraison.jouer()` recopient le même déroulé (« Quête acceptée », …, « Récompense : 10 or ») ; seule la ligne du milieu change.",
+        "**Template Method** : la classe mère écrit **le déroulé une seule fois** (la « méthode modèle » `jouer`), et appelle `self.accomplir()` à l'étape qui change. Les filles **ne remplissent que ce trou**.",
+        "C'est le seul pattern du jour qui repose sur **l'héritage** (les autres utilisent la composition). La Factory Method du jour 4 en était un cas particulier.",
       ],
       code: `class Quete:
     def jouer(self):              # le déroulé, UNE fois
@@ -150,9 +152,9 @@ QueteLivraison().jouer()`,
       id: "j6b-template-fiche",
       title: "Fiche · Template Method",
       learn: [
-        "**En une phrase** : la classe mère fixe l'ordre des étapes ; les classes filles remplissent les étapes qui varient. **Quand ?** Plusieurs classes suivent les mêmes étapes, dans le même ordre, et ne diffèrent que sur une ou deux. **Le reconnaître** : une méthode de la mère qui appelle des `self.etape()` redéfinies dans les filles.",
-        "**Attention** : **étape abstraite** = obligatoire (`@abstractmethod`) ; **crochet** (*hook*) = a un **comportement par défaut**, redéfinissable seulement si besoin. Exemple : `recompenser()` donne 10 pièces d'or dans la mère, et une `QueteEntrainement` le redéfinit pour ne rien donner.",
-        "**Déjà dans Python** : `unittest.TestCase` : vous écrivez `setUp()` et `test_…()`, le framework fixe l'ordre. **Rôles** : classe mère (`Quete`, avec la méthode modèle `jouer()`), étapes (`accomplir()`), filles (`QueteChasse`, `QueteLivraison`).",
+        "**En une phrase** : la mère fixe l'ordre des étapes ; les filles remplissent celles qui varient. **Quand ?** Plusieurs classes suivent les mêmes étapes dans le même ordre, et ne diffèrent que sur une ou deux. **Le reconnaître** : une méthode de la mère qui appelle des `self.etape()` écrites dans les filles.",
+        "Deux sortes d'étapes : **obligatoire** (abstraite, `@abstractmethod`, chaque fille doit l'écrire) et **crochet** (*hook*), qui a un comportement par défaut et qu'on ne réécrit que si besoin. Exemple : `recompenser()` donne 10 or par défaut, et une quête d'entraînement le réécrit pour ne rien donner.",
+        "Tu en utilises déjà : dans `unittest.TestCase`, tu écris `setUp()` et `test_…()`, et le framework fixe l'ordre.",
       ],
       retiens: "Étape abstraite = obligatoire ; crochet = comportement par défaut, redéfini seulement si besoin.",
       keys: [["Crochet (hook)", "Dans Template Method, étape qui a un comportement par défaut dans la mère et que les filles peuvent redéfinir si besoin."]],
@@ -166,9 +168,10 @@ QueteLivraison().jouer()`,
       id: "j6b-iterator",
       title: "Iterator : parcourir sans fouiller",
       learn: [
-        "Avant : `for i in range(len(sac.objets)): print(sac.objets[i])`. On fouille dans le sac ; si demain `objets` devient un dict, **toutes ces boucles cassent**.",
-        "Après : **l'objet fournit lui-même sa façon d'être parcouru** avec `__iter__`. La boucle `for objet in sac:` ne connaît plus la structure interne. **`yield`** = « voici le suivant ; je reprendrai ici au prochain tour de boucle ».",
-        "Bonus gratuit (lien avec le jour 1) : avec `__iter__`, `list(sac)`, `\"potion\" in sac` et `sum(...)` fonctionnent aussi.",
+        "**Pense à un distributeur de bonbons** : tu tournes la manivelle et tu reçois un bonbon à la fois, sans ouvrir la machine.",
+        "Avant : `for i in range(len(sac.objets)): print(sac.objets[i])`. On fouille dans le sac ; si demain `objets` devient un dictionnaire, toutes ces boucles cassent.",
+        "**Iterator** : l'objet dit lui-même **comment le parcourir**, avec `__iter__`. On écrit simplement `for objet in sac:`. Le mot `yield` veut dire : « voici le suivant ; je reprendrai ici au prochain tour ».",
+        "Bonus gratuit : avec `__iter__`, `list(sac)`, `\"potion\" in sac` et `sum(...)` marchent aussi.",
       ],
       code: `class Sac:
     def __init__(self):
@@ -196,9 +199,9 @@ print(list(sac), "corde" in sac)`,
       id: "j6b-iterator-fiche",
       title: "Fiche · Iterator",
       learn: [
-        "**En une phrase** : parcourir une collection sans exposer comment elle est rangée. **Quand ?** On veut boucler sur un objet (sac, carte, donjon…), ou **produire ses éléments au fur et à mesure**. **Le reconnaître** : une méthode `__iter__`, très souvent avec `yield`, et des `for … in objet`.",
-        "**Attention** : **un générateur peut être infini** : `list()` dessus ne finit jamais. Prenez-en quelques-uns avec **`itertools.islice`**. **Déjà dans Python** : le pattern est **intégré au langage** : `for`, `list()`, `sum()`, `zip()` marchent sur tout objet qui a `__iter__`.",
-        "**Les rôles** : **Collection** (`Sac`, fournit `__iter__()`) ; **Itérateur** (le générateur créé par `yield`, qui a `__next__()`) ; **Client** (la boucle `for`). Au quotidien, personne n'écrit `__next__` à la main : `yield` le fait pour nous ; l'entraînement 5 le fait une fois, pour voir la machinerie.",
+        "**En une phrase** : parcourir une collection sans montrer comment elle est rangée. **Quand ?** On veut boucler sur un objet (sac, carte, donjon), ou produire ses éléments **au fur et à mesure**. **Le reconnaître** : `__iter__`, souvent avec `yield`.",
+        "**Attention** : un générateur peut être **infini**. `list()` dessus ne s'arrête jamais. On en prend quelques-uns avec `itertools.islice`.",
+        "Le pattern est **intégré à Python** : `for`, `list()`, `sum()`, `zip()` marchent sur tout objet qui a `__iter__`. En vrai, `yield` fabrique pour toi l'objet qui donne les éléments un par un (avec `__next__`) ; l'entraînement 5 le fait une fois à la main, pour voir comment ça marche.",
       ],
       code: `from itertools import islice
 
@@ -220,9 +223,9 @@ print(list(islice(numeros_de_quete(), 3)))   # surtout pas list(numeros_de_quete
       id: "j6b-iterateurs",
       title: "Entraînement 5 · Iterator : générateurs",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex5_iterateurs.py`). `compte_a_rebours(n)` : n, n-1, … 1, puis `« Partez ! »`. `paliers_xp()` : générateur **INFINI** 100, 250, 450, 700… (les écarts grandissent de 50 : +150, +200, +250…) ; testez avec `islice`. `Carte(lignes)` : `for x, y, case in carte`, en **sautant les murs `#`**.",
-        "`Ronde(gardes, tours)` : un itérateur **écrit à la main**, avec `__next__` et `StopIteration`. Indice : commencez par les deux fonctions avec `yield` ; gardez `Ronde` pour la fin. Le comportement de la ronde n'est pas détaillé dans le support ; on fixe : elle donne les gardes dans l'ordre, `tours` fois de suite.",
-        "Résultat attendu : `[3, 2, 1, 'Partez !']`, `[100, 250, 450, 700]`, `['.', '$', '@']` pour `Carte([\"#.\", \"$@\"])`.",
+        "Entraînement ★★☆ (`exercices/ex5_iterateurs.py`). `compte_a_rebours(n)` : n, n−1, … 1, puis « Partez ! ». `paliers_xp()` : un générateur **infini** 100, 250, 450, 700… (les écarts grandissent de 50). `Carte(lignes)` : `for x, y, case in carte`, en **sautant les murs** `#`.",
+        "`Ronde(gardes, tours)` : un itérateur **écrit à la main** avec `__next__` et `StopIteration`. Commence par les fonctions avec `yield`, garde `Ronde` pour la fin. Règle fixée ici : la ronde donne les gardes dans l'ordre, `tours` fois de suite.",
+        "Résultat attendu : `[3, 2, 1, 'Partez !']`, `[100, 250, 450, 700]`, `['.', '$', '@']`.",
       ],
       code: `print(list(compte_a_rebours(3)))           # [3, 2, 1, 'Partez !']
 print(list(islice(paliers_xp(), 4)))        # [100, 250, 450, 700]
@@ -239,9 +242,10 @@ print([case for x, y, case in carte])       # ['.', '$', '@']`,
       id: "j6b-chain",
       title: "Chain of Responsibility : traiter ou passer",
       learn: [
-        "Avant : `recevoir(coup)` sait tout : `if coup <= 3: bouclier… elif coup <= 6: armure… else: Aria encaisse`. Aria perd son bouclier ? Elle trouve une cape magique ? **On réécrit la fonction.**",
-        "Après : **des maillons reliés par `suivant`**. Chacun **traite la demande s'il le peut, sinon il la passe** au suivant ; en bout de chaîne, une réponse claire. Sans bouclier ? `defense = armure`. Avec une cape ? Un maillon de plus. **Aucune ligne de code à modifier.**",
-        "Suivez `recevoir(5)` : bouclier (5 > 3) → passe → armure (5 ≤ 6) → bloque. Puis `recevoir(9)` : la demande va jusqu'au bout de la chaîne.",
+        "**Pense au service client** : le standardiste répond s'il peut, sinon il passe au technicien, qui passe au chef si besoin.",
+        "Avant : `recevoir(coup)` contenait tout : « si coup ≤ 3, le bouclier ; sinon si ≤ 6, l'armure ; sinon Aria encaisse ». Aria perd son bouclier ? Il faut réécrire la fonction.",
+        "**Chain of Responsibility** : des **maillons reliés par** `suivant`. Chacun **traite la demande s'il peut, sinon la passe** au suivant. Sans bouclier ? On commence la chaîne à l'armure. Une cape magique ? Un maillon de plus. Aucune ligne à modifier.",
+        "Suis `recevoir(5)` : bouclier (5 > 3) → passe → armure (5 ≤ 6) → bloque. Avec 9, la demande va jusqu'au bout : « Aria encaisse ».",
       ],
       code: `class Protection:
     def __init__(self, nom, maxi, suivant=None):
@@ -272,9 +276,9 @@ print(defense.recevoir(9))`,
       id: "j6b-chain-fiche",
       title: "Fiche · Chain of Responsibility",
       learn: [
-        "**En une phrase** : faire passer une demande le long d'une chaîne de maillons ; chacun la traite s'il le peut, sinon la transmet. **Quand ?** Plusieurs objets peuvent traiter une demande, **on ne sait pas d'avance lequel**, et **l'ordre doit pouvoir changer**. **Le reconnaître** : un attribut `suivant`, et une méthode qui finit par `return self.suivant.traiter(…)`.",
-        "**Attention** : **prévoir le bout de la chaîne** : si personne ne traite, il faut une réponse claire, **pas un `None` silencieux**. **Déjà dans Python** : les **middlewares** de Django / FastAPI (chacun reçoit la requête, la traite ou la passe au suivant), la remontée des exceptions (`try / except`), les événements du navigateur.",
-        "**Les rôles** : **Maillon** (`Protection`, traite ou transmet) ; **Lien** (l'attribut `suivant`) ; **Client** (n'appelle que le 1er maillon).",
+        "**En une phrase** : une demande passe de maillon en maillon ; chacun la traite s'il peut, sinon la transmet. **Quand ?** Plusieurs objets peuvent traiter une demande, on ne sait pas d'avance lequel, et l'ordre doit pouvoir changer. **Le reconnaître** : un attribut `suivant` et `return self.suivant.traiter(…)`.",
+        "**Attention** : prévois **le bout de la chaîne**. Si personne ne traite, il faut une réponse claire, pas un `None` silencieux.",
+        "Tu en croiseras : les **middlewares** des frameworks web (chacun reçoit la requête, la traite ou la passe), la remontée des exceptions, les événements du navigateur. Le client n'appelle que **le premier** maillon.",
       ],
       retiens: "Chain : un attribut suivant, return self.suivant.traiter(…), et toujours une réponse claire en bout de chaîne.",
       ex: [
@@ -287,8 +291,8 @@ print(defense.recevoir(9))`,
       id: "j6b-doleances",
       title: "Entraînement 6 · Chain : les doléances du royaume",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex6_chaine_requetes.py`). `Responsable(suivant=None)` : `traiter(requete)` traite… ou transmet au suivant. `Garde` (gravité ≤ 2), `Capitaine` (≤ 5), `Roi` (≤ 8) **ne définissent QUE leur limite**. Au-delà de la chaîne : `« Personne ne peut traiter : … »`.",
-        "Indice : même mécanique que `Protection`, mais avec des sous-classes : **toute la logique vit dans la classe mère**, les filles n'ont qu'un attribut `limite`. Bonus : un `Espion` qui note tout ce qui passe et transmet toujours.",
+        "Entraînement ★★☆ (`exercices/ex6_chaine_requetes.py`). `Responsable(suivant=None)` : `traiter(requete)` traite ou transmet. `Garde` (gravité ≤ 2), `Capitaine` (≤ 5), `Roi` (≤ 8) **ne donnent que leur limite** : toute la logique est dans la mère. Au-delà : « Personne ne peut traiter : … ».",
+        "Bonus : un `Espion` qui note tout ce qui passe et transmet toujours.",
         "Résultat attendu : `Capitaine traite : Vol au marché` (gravité 4) et `Personne ne peut traiter : Fin du monde` (gravité 10).",
       ],
       code: `chaine = Garde(Capitaine(Roi()))
@@ -305,9 +309,9 @@ print(chaine.traiter(Requete("Fin du monde", 10)))   # Personne ne peut traiter 
       id: "j6b-reconnaitre",
       title: "Reconnaître les 7 dans du code",
       learn: [
-        "**Strategy** (« plusieurs façons de faire, interchangeables ») : `self.style.degats()`, `aria.style = Magie()`. **State** (« le comportement suit un état qui change ») : `self.etat.debut_de_tour(self)`, `heros.etat = Normal()`. **Observer** (« quand X arrive, plusieurs réagissent ») : `self.abonnes.append(a)`, `for a in self.abonnes: a.notifier(…)`. **Command** (« annuler, refaire, rejouer ») : `executer()` / `annuler()`, `self.pile.pop()`.",
-        "**Template Method** (« même déroulé, une étape varie ») : la mère, `jouer()`, appelle `self.accomplir()`. **Iterator** (« parcourir sans montrer l'intérieur ») : `def __iter__(self): … yield`. **Chain of Responsibility** (« le premier qui peut traiter, traite ») : `return self.suivant.recevoir(coup)`.",
-        "**Partie B du contrôle** : on vous montre un extrait de code → cherchez ces indices, puis **justifiez en une phrase**. Pour Strategy et State, posez-vous la question : « qui décide du changement ? »",
+        "Au contrôle (partie B), on te montre un extrait de code : cherche **l'indice**, puis justifie en une phrase.",
+        "**Strategy** : `self.style.degats()` et `aria.style = Magie()` (une façon de faire qu'on change de l'extérieur). **State** : `self.etat.debut_de_tour(self)` et `heros.etat = Normal()` écrit dans un état. **Observer** : une liste d'abonnés et `for a in self.abonnes: a.notifier(…)`. **Command** : `executer()` / `annuler()` et `self.pile.pop()`.",
+        "**Template Method** : la mère, dans `jouer()`, appelle `self.accomplir()`. **Iterator** : `def __iter__(self): … yield`. **Chain** : `return self.suivant.recevoir(coup)`. Pour Strategy et State, la question qui tranche : « qui décide du changement ? »",
       ],
       retiens: "Chaque pattern a ses indices dans le code : style.degats(), etat = Normal(), boucle sur abonnes, pile.pop(), self.accomplir(), yield, self.suivant.",
       ex: [
@@ -321,9 +325,9 @@ print(chaine.traiter(Requete("Fin du monde", 10)))   # Personne ne peut traiter 
       id: "j6b-carte-18",
       title: "Les 18 patterns du module, sur une seule carte",
       learn: [
-        "**Création** (qui fabrique les objets) : Fabrique simple (créer selon un paramètre), Factory Method (la sous-classe choisit quoi créer), Abstract Factory (familles d'objets cohérents), Builder (construire pas à pas), Prototype (cloner un modèle), Singleton (une seule instance, méfiance !).",
-        "**Structure** (comment les assembler) : Adapter (traduire une interface), Decorator (empiler des comportements), Composite (groupe = élément), Proxy (contrôler l'accès), Facade (simplifier un sous-système), Bridge (deux axes de variation).",
-        "**Comportement** (qui fait quoi) : Strategy (façon de faire interchangeable), State (l'état décide du comportement), Observer (prévenir des abonnés), Command (action = objet annulable), Template Method (déroulé fixe, étapes libres), Iterator (parcourir) et Chain (traiter ou passer). Un bon support de révision : moins de 6 bonnes réponses au quiz ? Relisez les 7 fiches.",
+        "**Création** (qui fabrique ?) : fabrique simple (créer selon un nom), Factory Method (la sous-classe choisit), Abstract Factory (une famille assortie), Builder (pas à pas), Prototype (cloner un modèle), Singleton (un seul objet, avec méfiance).",
+        "**Structure** (comment assembler ?) : Adapter (traduire), Decorator (empiler des options), Composite (un groupe = un élément), Proxy (contrôler l'accès), Facade (simplifier), Bridge (deux choses qui varient).",
+        "**Comportement** (qui fait quoi ?) : Strategy (une façon de faire interchangeable), State (l'état décide), Observer (prévenir des abonnés), Command (une action annulable), Template Method (déroulé fixe, étapes libres), Iterator (parcourir), Chain (traiter ou passer). Moins de 6 au quiz ? Relis les 7 fiches.",
       ],
       retiens: "18 patterns, 3 familles : 6 de création, 6 de structure, 7 de comportement (dont Iterator et Chain).",
       ex: [
@@ -337,9 +341,9 @@ print(chaine.traiter(Requete("Fin du monde", 10)))   # Personne ne peut traiter 
       id: "j6b-quete",
       title: "Quête 6 et point d'étape du projet",
       learn: [
-        "**Quête 6 · Un moteur qui réagit** (PyQuest v1.0, les mêmes idées dans le vrai moteur) : **1.** State : `Empoisonne`, `Etourdi`, chaque `Personnage` démarre en `Normal` (+10 XP) ; **2.** Strategy : les IA des monstres `Prudente`, `Venimeuse`, `Ecrasante`, `Imprevisible`, `Monstre.agir` délègue (+20) ; **3.** Observer : `BusEvenements`, puis `Journal` et `ChasseurDeSucces` (+15) ; **4.** Command : `Enchanter`, `BoirePotion` et l'`Historique` (annuler / refaire) (+15) ; **5.** Template Method : `Rencontre.jouer()` et ses étapes, `Duel`, `Embuscade`, `Entrainement` (+25) ; **6.** Iterator : `Donjon` (générateur de salles), puis la façade `Aventure` v1.0 et `explorer_donjon()` (+15).",
-        "**La seule vraie nouveauté : le bus d'événements**, un Observer où l'on s'abonne à **un nom d'événement** : `bus.abonner(\"victoire\", f)`, puis `bus.publier(…)`. Défis : **Statistiques** (un nouvel observateur, zéro ligne du moteur modifiée : la meilleure démonstration d'Observer), **Équilibrage** (corriger le mage SANS toucher à `Rencontre` : Strategy), **L'état Enragé** (remplacer la propriété `enrage` du Boss), **MacroCommande** (Composite + Command).",
-        "**Point d'étape projet (10 min par binôme)** : démo jouable de bout en bout, diagramme de classes à jour, les 4 patterns (lesquels, où, et surtout **POURQUOI**, un par famille au minimum), `python -m pytest` en direct. **Rendu final : vendredi 11 décembre** (dépôt GitHub : code, tests, README avec diagrammes Mermaid et justification des patterns, rapport). **Retard : −2 points par jour.**",
+        "**Quête 6 · Un moteur qui réagit** : **1.** State (`Empoisonne`, `Etourdi`) ; **2.** Strategy (les IA des monstres : `Prudente`, `Venimeuse`, `Ecrasante`, `Imprevisible`) ; **3.** Observer (`BusEvenements`, `Journal`, `ChasseurDeSucces`) ; **4.** Command (`Enchanter`, `BoirePotion`, l'`Historique`) ; **5.** Template Method (`Rencontre.jouer()` : `Duel`, `Embuscade`, `Entrainement`) ; **6.** Iterator (`Donjon`, un générateur de salles).",
+        "La seule vraie nouveauté : le **bus d'événements**, un Observer où l'on s'abonne à **un nom d'événement** : `bus.abonner(\"victoire\", f)`, puis `bus.publier(…)`. Défi parfait : ajouter des statistiques **sans modifier une ligne du moteur**.",
+        "**Point d'étape du projet** (10 min par binôme) : une démo jouable, le diagramme à jour, tes 4 patterns (où, et surtout **pourquoi**), et `python -m pytest` en direct. **Rendu : vendredi 11 décembre** (code, tests, README avec Mermaid, rapport). Retard : −2 points par jour.",
       ],
       retiens: "Le bus d'événements est un Observer par nom d'événement ; ajouter une réaction ne modifie aucune ligne du moteur.",
       ex: [

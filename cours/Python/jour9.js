@@ -11,9 +11,10 @@ COURS.day("python", {
       id: "j9-heritage",
       title: "L'héritage",
       learn: [
-        "L'**héritage** crée une classe **à partir d'une autre** : `class Chien(Animal):`. La classe **enfant** (`Chien`) reçoit automatiquement tous les attributs et toutes les méthodes de la classe **parente** (`Animal`), et peut en ajouter.",
-        "On l'utilise quand il y a une relation **« est un »** : un chien **est un** animal, un compte épargne **est un** compte. Le code commun est écrit **une seule fois**, dans le parent.",
-        "Toute classe hérite au minimum de `object`, la classe racine de Python : c'est de là que viennent le `__repr__` et le `__eq__` par défaut.",
+        "**Pense à une famille** : un enfant hérite des traits de ses parents, et il a en plus ses propres talents.",
+        "L'**héritage** crée une classe à partir d'une autre : `class Chien(Animal):`. La classe **enfant** (`Chien`) reçoit automatiquement tous les attributs et méthodes de la classe **parente** (`Animal`), et peut en ajouter.",
+        "On l'utilise quand on peut dire **« est un »** : un chien **est un** animal. Le code commun est écrit **une seule fois**, chez le parent.",
+        "Toute classe hérite au moins de `object`, la classe de base de Python : c'est de là que viennent le `__repr__` et le `__eq__` par défaut.",
       ],
       code: `class Animal:
     def __init__(self, nom):
@@ -46,9 +47,9 @@ print(isinstance(rex, Animal), issubclass(Chien, Animal))`,
       id: "j9-super",
       title: "Redéfinir une méthode et super()",
       learn: [
-        "Une classe enfant peut **redéfinir** (*override*) une méthode du parent en écrivant une méthode **du même nom** : c'est la version de l'enfant qui est utilisée pour ses objets.",
-        "`super()` donne accès à la version du **parent**. Cas le plus courant : dans le `__init__` de l'enfant, appeler `super().__init__(…)` pour que le parent initialise ses attributs, puis ajouter ceux de l'enfant.",
-        "Oublier `super().__init__` est une erreur fréquente : les attributs du parent n'existent alors pas, et on obtient une `AttributeError` plus loin.",
+        "Un enfant peut **réécrire** une méthode du parent en écrivant une méthode **du même nom** : pour ses objets, c'est sa version qui compte.",
+        "`super()` permet d'appeler la version **du parent**. Le cas le plus courant : dans le `__init__` de l'enfant, faire `super().__init__(…)` pour que le parent prépare ses attributs, puis ajouter ceux de l'enfant.",
+        "Oublier `super().__init__` est une erreur fréquente : les attributs du parent n'existent pas, et on reçoit une `AttributeError` plus tard.",
       ],
       code: `class Compte:
     def __init__(self, titulaire, solde=0):
@@ -88,9 +89,10 @@ print(e.decrire())`,
       id: "j9-polymorphisme",
       title: "Le polymorphisme",
       learn: [
-        "Le **polymorphisme** : des objets de classes **différentes** répondent à **la même méthode**, chacun à sa façon. On peut alors les traiter **de la même manière** dans une boucle : `for f in formes: print(f.aire())`, sans se soucier de leur type exact.",
-        "Le code appelant ne contient plus de `if type == …` : ajouter une nouvelle forme ne demande qu'une nouvelle classe avec sa méthode `aire`.",
-        "Python pratique aussi le **duck typing** (« si ça cancane comme un canard… ») : peu importe la classe, du moment que l'objet possède la méthode appelée. `len()` marche sur tout objet qui a `__len__`.",
+        "**Pense à un orchestre** : le chef dit « jouez ! », et chaque instrument joue à sa manière.",
+        "Le **polymorphisme** : des objets de classes **différentes** répondent à **la même méthode**, chacun à sa façon. On peut donc les traiter pareil : `for f in formes: print(f.aire())`, sans savoir si c'est un cercle ou un carré.",
+        "Plus besoin de `if type == …` : une nouvelle forme = une nouvelle classe avec sa méthode `aire`.",
+        "Python va plus loin avec le **duck typing** (« si ça cancane comme un canard, c'est un canard ») : peu importe la classe, du moment que l'objet a la méthode demandée.",
       ],
       code: `import math
 
@@ -129,9 +131,9 @@ print(round(sum(f.aire() for f in formes), 2))`,
       id: "j9-speciales",
       title: "Méthodes spéciales : opérateurs et len",
       learn: [
-        "Les méthodes spéciales permettent à tes objets d'utiliser la syntaxe de Python. `__len__` → `len(obj)`. `__add__(self, autre)` → `a + b`. `__lt__` → `a < b` (et donc `sorted`, `min`, `max`). `__contains__` → `x in obj`. `__getitem__` → `obj[i]`.",
-        "Une méthode comme `__add__` doit **renvoyer un nouvel objet** sans modifier les opérandes : `Vecteur(1, 2) + Vecteur(3, 4)` donne `Vecteur(4, 6)`.",
-        "On parle de **surcharge d'opérateurs**. À utiliser quand le sens est évident (additionner des vecteurs, des durées, des montants), pas pour surprendre.",
+        "Les méthodes spéciales permettent à tes objets d'utiliser les symboles de Python. `__len__` → `len(obj)`. `__add__(self, autre)` → `a + b`. `__lt__` → `a < b` (et donc `sorted`, `min`, `max`). `__contains__` → `x in obj`. `__getitem__` → `obj[i]`.",
+        "`__add__` doit **renvoyer un nouvel objet** sans modifier les deux autres : `Vecteur(1, 2) + Vecteur(3, 4)` donne `Vecteur(4, 6)`.",
+        "On appelle ça la **surcharge d'opérateurs**. À utiliser quand le sens est évident (additionner des vecteurs, des durées, des montants), pas pour surprendre.",
       ],
       code: `class Vecteur:
     def __init__(self, x, y):
@@ -170,9 +172,9 @@ print(a + b, a * 3, a + b == Vecteur(4, 6))`,
       id: "j9-classmethod",
       title: "@classmethod et @staticmethod",
       learn: [
-        "Une **méthode de classe** (`@classmethod`) reçoit la **classe** (`cls`) au lieu de l'objet. Usage principal : les **constructeurs alternatifs**, comme `Date.depuis_texte(\"16/11/2026\")` qui découpe le texte puis renvoie `cls(jour, mois, annee)`.",
-        "Une **méthode statique** (`@staticmethod`) ne reçoit **ni** l'objet **ni** la classe : c'est une fonction ordinaire rangée dans la classe parce qu'elle s'y rattache logiquement (`Date.est_bissextile(2028)`).",
-        "Les méthodes ordinaires (avec `self`) restent le cas général : utilise les deux autres seulement quand tu n'as pas besoin d'un objet.",
+        "Une **méthode de classe** (`@classmethod`) reçoit **la classe** (`cls`) au lieu d'un objet. Elle sert surtout à **créer des objets autrement** : `Date.depuis_texte(\"16/11/2026\")` découpe le texte, puis renvoie `cls(jour, mois, annee)`.",
+        "Une **méthode statique** (`@staticmethod`) ne reçoit **ni** l'objet **ni** la classe : c'est une fonction ordinaire, rangée dans la classe parce qu'elle lui est liée (`Date.est_bissextile(2028)`).",
+        "Les méthodes normales (avec `self`) restent le cas habituel : les deux autres servent quand tu n'as pas besoin d'un objet.",
       ],
       code: `class Date:
     def __init__(self, jour, mois, annee):
@@ -208,9 +210,9 @@ print(Date.est_bissextile(2028), Date.est_bissextile(1900))`,
       id: "j9-abstraites",
       title: "Classes abstraites",
       learn: [
-        "Une **classe abstraite** définit un **contrat** : les méthodes que toutes les classes enfants **doivent** fournir. On ne peut pas l'instancier directement. En Python : hériter de `ABC` et marquer les méthodes avec `@abstractmethod` (module `abc`).",
-        "Si une classe enfant oublie une méthode abstraite, l'instancier lève une `TypeError` **dès la création**, au lieu d'une erreur plus tard au moment de l'appel.",
-        "C'est la version formelle du `raise NotImplementedError` vu avec le polymorphisme.",
+        "**Pense à un formulaire avec des cases obligatoires** : impossible de l'envoyer tant qu'elles sont vides.",
+        "Une **classe abstraite** fixe ce que **toutes** les classes enfants **doivent** savoir faire. On ne peut pas créer d'objet avec elle directement. En Python : hériter de `ABC` et marquer ces méthodes avec `@abstractmethod` (module `abc`).",
+        "Si un enfant oublie une de ces méthodes, Python refuse de créer l'objet (`TypeError`) **tout de suite**, au lieu d'une erreur bien plus tard.",
       ],
       code: `from abc import ABC, abstractmethod
 
@@ -248,9 +250,9 @@ except TypeError as e:
       id: "j9-dataclass",
       title: "Les dataclasses",
       learn: [
-        "Beaucoup de classes servent surtout à **porter des données**. Le décorateur `@dataclass` (module `dataclasses`) écrit pour toi `__init__`, `__repr__` et `__eq__` à partir de **champs annotés** : `nom: str`, `prix: float = 0.0`.",
-        "On garde la possibilité d'ajouter des méthodes. `@dataclass(frozen=True)` rend les objets **immuables** (et utilisables comme clés de dict).",
-        "Piège connu : pour un champ liste, on écrit `field(default_factory=list)`, jamais `= []` (même raison que les valeurs par défaut des fonctions).",
+        "Beaucoup de classes servent surtout à **transporter des données**, comme une fiche. Le décorateur `@dataclass` écrit pour toi `__init__`, `__repr__` et `__eq__` à partir de champs annotés : `nom: str`, `prix: float = 0.0`.",
+        "On peut toujours ajouter des méthodes. `@dataclass(frozen=True)` rend les objets **figés** (et utilisables comme clés de dictionnaire).",
+        "Piège : pour un champ liste, écris `field(default_factory=list)`, jamais `= []` (même raison que pour les valeurs par défaut des fonctions).",
       ],
       code: `from dataclasses import dataclass, field
 
@@ -286,8 +288,8 @@ print(Panier())`,
       id: "j9-exceptions",
       title: "Créer ses propres exceptions",
       learn: [
-        "Une exception est une **classe**. On crée la sienne en **héritant** d'`Exception` (ou d'une exception plus précise comme `ValueError`) : `class SoldeInsuffisant(Exception): pass`.",
-        "Avantage : l'appelant peut rattraper **exactement** ce cas (`except SoldeInsuffisant:`) sans confondre avec d'autres erreurs. Le nom de la classe documente le problème.",
+        "Une exception est une **classe**. Pour créer la tienne, hérite d'`Exception` (ou d'une plus précise comme `ValueError`) : `class SoldeInsuffisant(Exception): pass`.",
+        "L'avantage : on peut rattraper **exactement** ce problème (`except SoldeInsuffisant:`) sans le confondre avec un autre. Et son nom explique tout seul ce qui s'est passé.",
         "Comme `except` suit l'héritage, `except Exception:` rattrape aussi tes exceptions, et une exception qui hérite de `ValueError` est rattrapée par `except ValueError:`.",
       ],
       code: `class SoldeInsuffisant(Exception):
@@ -320,8 +322,8 @@ print(issubclass(SoldeInsuffisant, Exception))`,
       id: "j9-projet",
       title: "Projet : gestion d'une médiathèque",
       learn: [
-        "Ce dernier exercice assemble toute la POO : une **classe abstraite** pour le contrat commun, l'**héritage** avec `super()`, le **polymorphisme** (chaque média donne sa durée d'emprunt), la **composition** (la médiathèque contient des médias), une **exception personnalisée** et une **méthode spéciale**.",
-        "Méthode de travail : lis l'énoncé, écris d'abord les classes les plus simples, lance **Exécuter** souvent avec quelques `print`, puis **Valide**. Les messages des tests te disent ce qui manque.",
+        "Ce dernier exercice assemble toute la POO : une **classe abstraite** pour le contrat commun, l'**héritage** avec `super()`, le **polymorphisme** (chaque média a sa durée d'emprunt), la **composition** (la médiathèque contient des médias), une **exception à toi** et une **méthode spéciale**.",
+        "Méthode : lis l'énoncé, écris d'abord les classes les plus simples, clique souvent sur **Exécuter** avec quelques `print`, puis **Valide**. Les messages des tests te disent ce qui manque.",
       ],
       code: `from abc import ABC, abstractmethod
 

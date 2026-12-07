@@ -12,9 +12,9 @@ COURS.day("poo", {
       id: "j5b-composite-probleme",
       title: "Composite : « est-ce un groupe ? » partout",
       learn: [
-        "Le jeu doit combattre un monstre seul, une bande de 3 gobelins, ou une horde contenant plusieurs bandes. Version naïve : `if isinstance(adversaire, list)`, puis `if isinstance(membre, list)` dans la boucle… et on s'arrête où ? Le même test revient dans `total_xp`, `est_vivant`, `recevoir_degats`, `afficher`.",
-        "**Chaque fonction redécouvre la structure** : le savoir est dupliqué partout. La fonction `combat()` du jour 2 est cassée : elle attendait UN monstre avec `pv` et `attaquer()`, une liste n'a rien de tout ça.",
-        "**`isinstance` en cascade = signal d'alarme** : quand le code passe son temps à demander « qui es-tu ? », le polymorphisme a été oublié. L'idée : donner au groupe **les MÊMES méthodes** que le monstre ; le client ne pose plus jamais la question.",
+        "Le jeu doit combattre un monstre seul, une bande de 3 gobelins, ou une horde qui contient plusieurs bandes. Version naïve : `if isinstance(adversaire, list)`, puis encore `if isinstance(membre, list)`… et on s'arrête où ?",
+        "Le même test revient dans `total_xp`, `est_vivant`, `recevoir_degats`… Chaque fonction doit **redécouvrir** comment le groupe est rangé. Et le `combat()` du jour 2, qui attendait UN monstre, ne marche plus.",
+        "Quand le code passe son temps à demander « **qui es-tu ?** », c'est qu'on a oublié le polymorphisme. L'idée : donner au groupe **les mêmes méthodes** qu'un monstre.",
       ],
       retiens: "Des isinstance en cascade pour distinguer « un » de « plusieurs » : il faut donner la même interface au groupe et à l'élément.",
       ex: [
@@ -26,9 +26,9 @@ COURS.day("poo", {
       id: "j5b-composite-idee",
       title: "Composite : l'idée",
       learn: [
-        "**L'idée** : composer les objets en **arborescence**, et donner **la même interface** aux objets simples (**les feuilles**) et aux groupes (**les composites**). Le client les traite sans distinction. Analogie : une armée ; on donne le même ordre à un soldat, à une escouade ou à l'armée entière, et l'ordre descend tout seul dans la hiérarchie.",
-        "Structure : un protocole `Ennemi` (`est_vivant`, `pv`, `xp_donnee`, `recevoir_degats(d)`, `attaquer(cible, rng)`), une feuille `Monstre`, et un composite `GroupeDeMonstres` qui contient `0..*` `Ennemi`.",
-        "**La flèche magique** : `_membres` contient des `Ennemi`… donc **aussi des groupes**. L'arbre se construit tout seul : horde → [bande → [gob1, gob2], orc]. Le mot clé est **récursivité**.",
+        "**Pense à une armée** : on donne le même ordre à un soldat, à une escouade ou à l'armée entière. L'ordre descend tout seul vers chaque soldat.",
+        "**Composite** : les objets simples (les **feuilles**, un `Monstre`) et les groupes (les **composites**, un `GroupeDeMonstres`) ont **la même interface** : `est_vivant`, `pv`, `xp_donnee`, `recevoir_degats`, `attaquer`. Le jeu les traite pareil.",
+        "L'astuce : un groupe contient des ennemis… **et un groupe est lui-même un ennemi**. Il peut donc contenir d'autres groupes : horde → [bande → [gob1, gob2], orc]. Comme des poupées russes. Le mot clé : **récursivité** (une fonction qui s'appelle sur les parties).",
       ],
       retiens: "Composite : feuilles et groupes partagent la même interface ; un groupe contient des éléments… y compris d'autres groupes.",
       keys: [
@@ -45,9 +45,9 @@ COURS.day("poo", {
       id: "j5b-composite-code",
       title: "Composite en Python : les hordes",
       learn: [
-        "`GroupeDeMonstres` a **la même interface que `Monstre`** : `est_vivant` (`any` des membres), `xp_donnee` (`sum`), `recevoir_degats` (le premier membre debout encaisse), `attaquer` (tous les vivants attaquent, on additionne). Le groupe EST un Ennemi comme les autres.",
-        "**La récursivité fait tout le travail** : le groupe délègue à ses membres, qui peuvent être des groupes ; `any()` et `sum()` remontent l'arbre sans un seul `isinstance`. Les politiques (le premier debout encaisse) sont des choix de game design, pas du pattern.",
-        "**Le gain spectaculaire** : la fonction `combat()` écrite au jour 2 fonctionne avec des hordes imbriquées, sans UNE ligne de modification (ouvert/fermé). Dans la vraie vie : dossiers qui contiennent fichiers et dossiers, panneaux d'interface qui contiennent boutons et panneaux, scènes de jeux.",
+        "`GroupeDeMonstres` répond comme un monstre : `est_vivant` = au moins un membre vivant (`any`), `xp_donnee` = la somme des membres (`sum`), `recevoir_degats` = le premier membre debout encaisse, `attaquer` = tous les vivants attaquent et on additionne.",
+        "Chaque groupe **passe la question à ses membres**, qui peuvent être des groupes : `any()` et `sum()` remontent tout l'arbre, **sans un seul** `isinstance`.",
+        "Le résultat : le `combat()` du jour 2 marche avec des hordes imbriquées **sans changer une ligne**. On retrouve cette idée partout : un dossier contient des fichiers ET des dossiers ; une fenêtre contient des boutons ET des panneaux.",
       ],
       code: `class Monstre:
     def __init__(self, nom, pv, degats, xp):
@@ -91,9 +91,9 @@ print(horde.xp_donnee, horde.attaquer("Aria"), horde.est_vivant)`,
       id: "j5b-sac",
       title: "Entraînement 4 · Composite : le sac sans fond",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex4_composite_sac.py`). Une classe abstraite `Element(nom)` avec `poids()`, `valeur()` et `inventaire(indentation)`. `Objet(nom, poids, valeur)` est une feuille. `Sac(nom, poids_vide=0.5)` contient des `Objet` ET des `Sac` : son poids = poids vide + contenu.",
-        "`inventaire()` renvoie les lignes d'un affichage en arbre, **indenté de 2 espaces par niveau** (le point délicat : `inventaire(indentation + 1)` dans l'appel récursif). `ajouter()` renvoie `self`, pour enchaîner (tiens, une interface fluide, jour 4 !).",
-        "Résultat attendu : `Sac à dos (3.5 kg)`, `  Épée (2.0 kg)`, `  Bourse (0.6 kg)`, `    Rubis (0.1 kg)`, puis `80`. On affiche les poids avec une décimale.",
+        "Entraînement ★★☆ (`exercices/ex4_composite_sac.py`). `Element(nom)` (abstraite) : `poids()`, `valeur()`, `inventaire(indentation)`. `Objet(nom, poids, valeur)` est une feuille. `Sac(nom, poids_vide=0.5)` contient des objets ET des sacs : son poids = poids vide + contenu.",
+        "`inventaire()` renvoie les lignes d'un arbre, **décalé de 2 espaces par niveau**. Le point délicat : appeler `inventaire(indentation + 1)` pour le contenu. `ajouter()` renvoie `self` pour enchaîner.",
+        "Résultat attendu : `Sac à dos (3.5 kg)`, `  Épée (2.0 kg)`, `  Bourse (0.6 kg)`, `    Rubis (0.1 kg)`, puis `80`.",
       ],
       code: `bourse = Sac("Bourse").ajouter(Objet("Rubis", 0.1, 50))
 sac = Sac("Sac à dos", 0.9).ajouter(Objet("Épée", 2.0, 30))
@@ -116,9 +116,9 @@ print(sac.valeur())
       id: "j5b-proxy-idee",
       title: "Proxy : un substitut qui contrôle l'accès",
       learn: [
-        "**Le problème** : l'accès à un objet doit être contrôlé : il est **coûteux** (le serveur du bestiaire est lent : 1 s par fiche), **lourd à charger** (une carte HD), ou **protégé** (certaines fiches sont secrètes).",
-        "**L'idée** : fournir un **substitut qui a la MÊME interface** que l'objet réel et qui **s'interpose** : il peut mettre en cache, retarder la création, vérifier les droits, journaliser… puis déléguer. Analogie : une carte bancaire ; elle « s'utilise comme de l'argent », mais vérifie le code et le solde avant de laisser passer le paiement.",
-        "Les **4 saveurs** : proxy de **cache**, proxy **virtuel** (création paresseuse), proxy de **protection**, proxy **distant** (RPC, clients d'API). Le proxy A le vrai objet et répond À SA PLACE quand il le peut ; le client ne voit pas la différence.",
+        "**Pense à une carte bancaire** : elle s'utilise comme de l'argent, mais elle vérifie le code et le solde avant de laisser passer le paiement.",
+        "Un **Proxy** est un remplaçant qui a **la même interface** que le vrai objet, et qui **contrôle l'accès** avant de lui passer la main. Utile quand l'objet est **lent** (le serveur du bestiaire : 1 s par fiche), **lourd** (une carte HD), ou **protégé** (fiches secrètes).",
+        "Quatre sortes : **de cache** (garder les réponses), **virtuel** (créer l'objet seulement au premier usage), **de protection** (vérifier les droits), **distant** (représenter un objet sur un autre serveur). Le client ne voit pas la différence.",
       ],
       retiens: "Proxy : même interface que l'objet réel ; il s'interpose pour contrôler l'accès (cache, paresse, droits, distance) puis délègue.",
       keys: [
@@ -136,9 +136,9 @@ print(sac.valeur())
       id: "j5b-proxy-code",
       title: "Proxy en Python : cache et protection",
       learn: [
-        "`CatalogueEnCache` : au premier appel pour un monstre, il délègue au vrai catalogue et range la fiche ; ensuite, il répond instantanément. `CatalogueProtege` : il vérifie le niveau du héros (`SECRETES = {\"dragon\": 5}`) et lève `PermissionError` avant de déléguer.",
-        "**Les proxys s'empilent** (comme des décorateurs !) : `CatalogueProtege(CatalogueEnCache(CatalogueDistant()), hero)` ; à lire de droite à gauche : le vrai catalogue, puis le cache, puis la protection. Chaque couche a UNE responsabilité (SRP).",
-        "Tous les clients d'API que vous écrirez sont des **proxys distants**. En Python, `@functools.lru_cache` est un proxy de cache prêt à l'emploi pour une fonction : vous l'avez écrit à la main avec `@memoiser`.",
+        "`CatalogueEnCache` : la 1re fois qu'on demande un monstre, il interroge le vrai catalogue et garde la fiche ; les fois suivantes, il répond tout de suite.",
+        "`CatalogueProtege` : il vérifie le niveau du héros (`SECRETES = {\"dragon\": 5}`) et lève `PermissionError` si c'est trop tôt ; sinon, il passe la main.",
+        "Les proxys **s'empilent** : `CatalogueProtege(CatalogueEnCache(CatalogueDistant()), hero)`. Lis de droite à gauche : le vrai catalogue, puis le cache, puis la protection. Chacun fait **un seul** travail. `@functools.lru_cache` est un proxy de cache tout prêt (tu l'as écrit à la main avec `@memoiser`).",
       ],
       code: `class CatalogueDistant:                 # lent : on compte les requêtes
     def __init__(self):
@@ -183,9 +183,10 @@ catalogue.fiche("dragon")`,
       id: "j5b-decorator-ou-proxy",
       title: "Decorator ou Proxy ? Même structure, intentions opposées",
       learn: [
-        "**Decorator** : intention **AJOUTER** des fonctionnalités visibles (plus de dégâts, du lait dans le thé) ; c'est **le client qui compose**, librement, souvent en pleine exécution ; **autant de couches qu'on veut** ; des noms de **fonctionnalités** (`EnchantementDeFeu`, `Miel`).",
-        "**Proxy** : intention **CONTRÔLER** l'accès ; l'objet rend le même service, ni plus ni moins, mais filtré ; c'est souvent **l'architecture** qui compose, une fois pour toutes (le client ignore même qu'il parle à un proxy) ; **une ou deux couches** ; des noms de **modes d'accès** (`EnCache`, `Protege`, `Distant`, `Paresseux`).",
-        "**LA phrase du jour** : le même squelette (même interface + délégation) porte 4 patterns : **Adapter TRADUIT, Decorator ENRICHIT, Proxy FILTRE, Facade SIMPLIFIE.** C'est l'intention qui nomme le pattern.",
+        "Decorator et Proxy se codent presque pareil (même interface + délégation). Ce qui change, c'est **l'intention**.",
+        "**Decorator** : il **ajoute** quelque chose de visible (plus de dégâts, du lait dans le thé). C'est le joueur qui empile les couches, autant qu'il veut. Ses classes portent des noms de **fonctionnalités** (`EnchantementDeFeu`, `Miel`).",
+        "**Proxy** : il **contrôle** l'accès ; le service rendu est le même, mais filtré. Il est mis en place une fois, et le client ne le voit même pas. Ses classes portent des noms d'**accès** (`EnCache`, `Protege`, `Distant`).",
+        "**La phrase à retenir** : **Adapter TRADUIT, Decorator ENRICHIT, Proxy FILTRE, Facade SIMPLIFIE.** C'est l'intention qui donne le nom.",
       ],
       retiens: "Adapter traduit, Decorator enrichit, Proxy filtre, Facade simplifie : c'est l'intention qui nomme le pattern.",
       ex: [
@@ -199,9 +200,10 @@ catalogue.fiche("dragon")`,
       id: "j5b-facade-idee",
       title: "Facade : le menu qui doit tout connaître",
       learn: [
-        "Avant la façade, `menu.py` importe `Configuration`, `HeroBuilder`, `BIOMES`, `generer_rencontre`, `combat`, `AdaptateurArcadeCloud`, `Inventaire`… et connaît l'**ordre exact** des appels : 30 lignes de plomberie pour UNE partie. **Chaque évolution du moteur casse le menu** ; impossible de réutiliser (version Discord, API web) ou de tester (avec `input()` au milieu).",
-        "**L'idée** : fournir une **interface unifiée et volontairement simple** à tout un sous-système. Les détails restent accessibles pour qui en a besoin, mais on n'est plus obligé de les connaître. Analogie : **la réception d'un hôtel** : un seul interlocuteur pour le restaurant, le taxi et le réveil.",
-        "Le menu ne voit que la façade `Aventure` (`nouvelle_partie`, `explorer`, `terminer`) ; la façade, elle, connaît tout le monde : c'est son travail. Différence avec Adapter : **Adapter rend compatible avec une interface EXISTANTE attendue ; Facade INVENTE une interface plus simple.**",
+        "**Pense à la réception d'un hôtel** : un seul interlocuteur pour réserver le restaurant, un taxi et le réveil. Tu pourrais tout faire toi-même… mais pourquoi ?",
+        "Sans façade, `menu.py` importe 6 morceaux du moteur et connaît **l'ordre exact** des appels : 30 lignes pour une seule partie. Chaque changement du moteur casse le menu, et on ne peut ni le réutiliser (version web) ni le tester.",
+        "Une **Facade** offre **une porte d'entrée simple** à tout un ensemble de classes : `Aventure` avec `nouvelle_partie`, `explorer`, `terminer`. Le menu ne voit qu'elle ; elle, elle connaît tout le monde.",
+        "Différence avec Adapter : l'Adapter se plie à une interface **qui existe déjà** ; la Facade **invente** une interface plus simple.",
       ],
       retiens: "Facade : une porte d'entrée simple et unique devant tout un sous-système ; elle invente une interface, là où Adapter se conforme à une interface existante.",
       keys: [["Facade", "Classe qui offre une interface simple et unifiée à tout un sous-système complexe, et orchestre ses objets à l'intérieur."]],
@@ -215,9 +217,9 @@ catalogue.fiche("dragon")`,
       id: "j5b-facade-code",
       title: "Facade en Python : l'Aventure",
       learn: [
-        "**Trois méthodes au lieu de six classes à connaître** : `nouvelle_partie(nom, classe, difficulte)`, `explorer(biome)`, `terminer()`. Le menu, une future API web ou un bot Discord deviennent triviaux à écrire et à tester. **Le couplage change de camp** : si le moteur évolue, seule la façade est à adapter.",
-        "La façade reçoit `tableau` et `rng` **injectés** (testabilité, jour 3) ; l'Adapter du matin se branche ici. La boucle est bouclée.",
-        "**Attention à la dérive** : une façade qui se met à FAIRE le travail au lieu de l'orchestrer redevient une **classe dieu** (jour 3). Elle coordonne, elle ne calcule pas. Pour le projet : une façade entre la logique du jeu et l'interface est presque toujours une excellente idée (elle est dans la grille de notation).",
+        "**Trois méthodes au lieu de six classes à connaître.** Le menu, une API web ou un bot Discord deviennent faciles à écrire et à tester. Si le moteur change, seule la façade est à adapter.",
+        "La façade **reçoit** son tableau des scores et son dé (injection, jour 3) : on peut lui donner des faux en test.",
+        "**Attention** : une façade **coordonne**, elle ne **calcule** pas. Si elle se met à faire tout le travail, elle redevient une classe dieu. Pour le projet, une façade entre la logique du jeu et l'affichage est presque toujours une très bonne idée.",
       ],
       code: `class Aventure:
     def __init__(self, tableau=None, rng=None):
@@ -250,9 +252,9 @@ catalogue.fiche("dragon")`,
       id: "j5b-carte",
       title: "Entraînement 5 · Proxy et Facade : la carte du monde",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex5_proxy_facade.py`). `CarteHD` est très lourde : **chaque création incrémente `CarteHD.chargements`**. `ProxyCarte(nom)` a la même interface (`afficher()`), mais ne crée la `CarteHD` qu'au **premier** `afficher()` : proxy virtuel. Indice : `self._carte = None` au départ.",
-        "`AgenceDeVoyage.voyager(hero, destination)` est une **façade** : elle vérifie l'or, paie le passeur, déplace le héros, affiche la carte. Sans assez d'or : rien ne change, et un message l'explique.",
-        "Résultat attendu : `Aria arrive à Port-Lumière [Carte HD de Port-Lumière]`, `Aria n'a pas assez d'or pour aller à Montagnes`, `30 Port-Lumière` (Aria part avec 50 pièces). Les tarifs ne sont pas dans le support ; on fixe **Port-Lumière 20, Montagnes 40**. Test du proxy virtuel : `CarteHD.chargements == 0` tant que personne n'affiche.",
+        "Entraînement ★★☆ (`exercices/ex5_proxy_facade.py`). `CarteHD` est très lourde : chaque création augmente `CarteHD.chargements`. `ProxyCarte(nom)` a la même méthode `afficher()`, mais ne crée la vraie carte **qu'au premier affichage** (proxy virtuel). Astuce : `self._carte = None` au départ.",
+        "`AgenceDeVoyage.voyager(hero, destination)` est une **façade** : elle vérifie l'or, fait payer, déplace le héros et affiche la carte. Pas assez d'or : rien ne change, et un message l'explique.",
+        "Résultat attendu (Aria part avec 50 pièces) : `Aria arrive à Port-Lumière [Carte HD de Port-Lumière]`, `Aria n'a pas assez d'or pour aller à Montagnes`, `30 Port-Lumière`. Tarifs fixés ici : Port-Lumière 20, Montagnes 40.",
       ],
       code: `agence = AgenceDeVoyage()
 aria = Hero("Aria", 50, "Village")
@@ -273,9 +275,10 @@ print(aria.or_, aria.lieu)
       id: "j5b-bridge",
       title: "Aperçu : Bridge, le pont entre deux hiérarchies",
       learn: [
-        "**Le problème** : deux dimensions qui varient indépendamment : des sorts (feu, glace, foudre) et des affichages (terminal, graphique). Par héritage : `SortFeuTerminal`, `SortFeuGraphique`… **3 × 2 = 6 classes**.",
-        "**La solution** : séparer les deux hiérarchies et les relier par **composition** : un `Sort` **A un** `Rendu`. **3 + 2 = 5 classes**, et toutes les combinaisons gratuites : `SortDeFeu(rendu=RenduTerminal())` ; le sort décide QUOI, le rendu COMMENT.",
-        "C'est encore « préférez la composition à l'héritage », appliqué à **deux axes de variation** ; un cousin du Decorator, en version deux familles. À retenir pour le contrôle : « **deux axes de variation** » ou « **3 × 2 classes** » dans l'énoncé = **Bridge**.",
+        "**Imagine des télécommandes et des téléviseurs** : chaque télécommande marche avec chaque télé. On ne fabrique pas une télécommande spéciale par modèle de télé.",
+        "Problème : des sorts (feu, glace, foudre) et des affichages (terminal, graphique). Par héritage : `SortFeuTerminal`, `SortFeuGraphique`… **3 × 2 = 6 classes**.",
+        "**Bridge** : deux familles séparées, reliées par composition : un `Sort` **a un** `Rendu`. **3 + 2 = 5 classes**, et toutes les combinaisons marchent. Le sort décide **quoi**, le rendu décide **comment**.",
+        "Au contrôle : « **deux choses qui varient indépendamment** » ou « **3 × 2 classes** » → Bridge.",
       ],
       code: `class RenduTerminal:
     def afficher(self, effet):
@@ -313,9 +316,9 @@ print(SortDeGlace(RenduGraphique()).lancer())`,
       id: "j5b-qui-fait-quoi",
       title: "Qui fait quoi ? Choisir son pattern de structure",
       learn: [
-        "**Adapter** : une AUTRE interface, celle qu'attend le client ; faire cohabiter deux interfaces incompatibles (`ArcadeCloudAPI → TableauDesScores`). **Decorator** : la MÊME interface ; ajouter des comportements cumulables (`EnchantementDeFeu(epee)`). **Composite** : la MÊME interface ; traiter un groupe comme un élément (`GroupeDeMonstres`). **Proxy** : la MÊME interface ; contrôler l'accès (`CatalogueEnCache`). **Facade** : une interface NOUVELLE, plus simple ; simplifier un sous-système (`Aventure`).",
-        "**Le réflexe au contrôle : d'abord l'interface (même ? autre ? plus simple ?), puis l'intention.** Deux questions, et le pattern est identifié. « Deux dimensions varient indépendamment » → **Bridge**.",
-        "En cas de doute : **commencez sans pattern**. Quand la douleur apparaît (sous-classes qui explosent, `isinstance` partout, imports en rafale), le bon pattern se désigne tout seul.",
+        "**Adapter** : une **autre** interface, celle que le client attend (traduire). **Decorator** : la **même** interface, avec des options en plus (enrichir). **Composite** : la **même** interface pour un groupe et un élément (regrouper).",
+        "**Proxy** : la **même** interface, avec un contrôle d'accès (filtrer). **Facade** : une interface **nouvelle et plus simple** pour tout un moteur (simplifier). **Bridge** : deux familles qui varient chacune de leur côté.",
+        "Le réflexe au contrôle : **d'abord l'interface** (même ? autre ? plus simple ?), **puis l'intention**. Et dans ton code : commence sans pattern ; quand ça fait mal (sous-classes qui explosent, `isinstance` partout), le bon pattern se montre tout seul.",
       ],
       retiens: "D'abord l'interface (même, autre, plus simple), puis l'intention (traduire, enrichir, regrouper, filtrer, simplifier).",
       ex: [
@@ -329,9 +332,9 @@ print(SortDeGlace(RenduGraphique()).lancer())`,
       id: "j5b-quete",
       title: "Quête 5 · Équipement, hordes et scores",
       learn: [
-        "PyQuest v0.5 : **1.** Adapter : `TableauEnMemoire`, puis `AdaptateurArcadeCloud` (+15 XP) ; **2.** Decorator : `ArmeDecorateur` et trois enchantements cumulables, **feu +4, givre +2, affûtée +15 % de critique** (+20) ; **3.** Composite : `GroupeDeMonstres`, imbricable, `combat()` doit fonctionner SANS modification (+25) ; **4.** Proxy : `CatalogueEnCache` (une seule requête par fiche) et `CatalogueProtege` (fiches secrètes au niveau 5) (+15) ; **5.** Facade : `Aventure` (+20) ; **6.** une démo complète (+5).",
-        "Séquence « une horde attaque » : `combat()` ne voit qu'UN ennemi. Il appelle `recevoir_degats(12)` et `attaquer(hero)` comme au jour 2, sans savoir qu'un arbre entier s'exécute derrière. **L'appel descend, les retours remontent** : gob1 renvoie 6, la bande renvoie 6, l'orc renvoie 10, la horde additionne : **6 + 10 = 16** dégâts.",
-        "Défi « enchantement vampirique » : il soigne le héros à chaque coup. Difficile avec un Decorator d'arme : **qui connaît le héros ?** Pas l'arme ! C'est l'amorce du bus d'événements de demain (Observer). Projet pour demain : diagramme de classes v1, un pattern de structure (une façade logique/affichage), au moins 5 tests, un jeu jouable.",
+        "PyQuest v0.5 : **1.** Adapter (`TableauEnMemoire`, `AdaptateurArcadeCloud`) ; **2.** Decorator (trois enchantements : **feu +4, givre +2, affûtée +15 % de critique**) ; **3.** Composite (`GroupeDeMonstres`, sans modifier `combat()`) ; **4.** Proxy (`CatalogueEnCache`, `CatalogueProtege` au niveau 5) ; **5.** Facade (`Aventure`) ; **6.** une démo complète.",
+        "Quand une horde attaque, `combat()` ne voit qu'**un** ennemi. Derrière, **l'appel descend** dans l'arbre et **les réponses remontent** : gob1 renvoie 6, la bande renvoie 6, l'orc 10, la horde additionne : **16** dégâts.",
+        "Défi « enchantement vampirique » (soigner le héros à chaque coup) : difficile avec un décorateur d'arme, car **l'arme ne connaît pas le héros**. Réponse demain avec l'Observer. Pour le projet : un diagramme de classes, une façade, au moins 5 tests, un jeu jouable.",
       ],
       retiens: "Le combat ne voit qu'un ennemi ; derrière, l'arbre délègue vers le bas et additionne en remontant.",
       ex: [

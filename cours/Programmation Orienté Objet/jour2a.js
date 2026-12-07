@@ -11,9 +11,9 @@ COURS.day("poo", {
       id: "j2a-copier-coller",
       title: "Le problème : Hero et Monstre se ressemblent trop",
       learn: [
-        "Fin du jour 1, PyQuest a deux classes : `Hero` et `Monstre`. Regardez-les côte à côte : **le même code** pour `nom`, `pv_max`, `_pv`, la propriété `est_vivant` et la méthode `recevoir_degats`. Seul `degats` est propre au monstre.",
-        "Message du studio : « On veut des **guerriers**, des **mages**, des **archers**, et des **boss** qui s'énervent quand ils sont blessés. » Si on copie-colle encore, `recevoir_degats` existera en 6 exemplaires : **chaque bug sera à corriger à 6 endroits**, et on finira par en oublier un.",
-        "La solution du jour : **factoriser**. On écrit une seule fois ce qui est commun, dans une classe mère, et chaque classe ne garde que ce qui lui est propre. C'est l'**héritage**.",
+        "Fin du jour 1, PyQuest a deux classes : `Hero` et `Monstre`. Mets-les côte à côte : **le même code** pour `nom`, `pv_max`, `_pv`, `est_vivant` et `recevoir_degats`. Seul `degats` est propre au monstre.",
+        "Le studio veut maintenant des guerriers, des mages, des archers et des boss. Si on copie-colle encore, `recevoir_degats` existera en 6 exemplaires : **chaque bug sera à corriger à 6 endroits**, et on en oubliera un.",
+        "La solution du jour : **factoriser**, c'est-à-dire écrire une seule fois ce qui est commun, dans une classe mère. Chaque classe ne garde que ce qui lui est propre. C'est l'**héritage**.",
       ],
       code: `class Hero:
     def __init__(self, nom, pv_max=100):
@@ -48,9 +48,10 @@ print(Hero.recevoir_degats is Monstre.recevoir_degats)   # deux copies distincte
       id: "j2a-heritage",
       title: "L'héritage : class Fille(Mere)",
       learn: [
-        "La classe mère `Personnage` regroupe **tout ce qui est commun** : le nom, les PV, `est_vivant` et `recevoir_degats`. On écrit ensuite `class Hero(Personnage)` : **entre parenthèses, la classe mère**. `Hero` reçoit automatiquement **tous ses attributs et toutes ses méthodes**, y compris son `__init__`.",
-        "Rien n'est recopié : `recevoir_degats` n'est écrit qu'une fois. **Un bug corrigé dans `Personnage` est corrigé pour toutes les filles.** La fille peut **enrichir** : elle ajoute ses propres méthodes (`saluer`) et ses propres attributs.",
-        "Vocabulaire : **mère** / parente / **super-classe** ; **fille** / enfant / **sous-classe**. On dit aussi que `Hero` **dérive** de `Personnage`.",
+        "**Pense à une famille** : un enfant hérite des traits de ses parents (les yeux, le nom de famille), et il a en plus ses propres talents.",
+        "La classe mère `Personnage` regroupe **tout ce qui est commun** : le nom, les PV, `est_vivant`, `recevoir_degats`. On écrit `class Hero(Personnage)` : **entre parenthèses, la mère**. `Hero` reçoit automatiquement **tous ses attributs et toutes ses méthodes**, y compris `__init__`.",
+        "Rien n'est recopié : un bug corrigé dans `Personnage` est corrigé **pour toutes les filles**. La fille peut aussi **ajouter** ses propres méthodes (`saluer`) et attributs.",
+        "Vocabulaire : **mère** = parente = super-classe ; **fille** = enfant = sous-classe. On dit que `Hero` **dérive** de `Personnage`.",
       ],
       code: `class Personnage:
     def __init__(self, nom, pv_max):
@@ -90,9 +91,9 @@ print(aria._pv, aria.est_vivant, aria.saluer())`,
       id: "j2a-super-init",
       title: "super().__init__() : initialiser la partie héritée",
       learn: [
-        "Le problème : `Monstre` veut un attribut de plus (`degats`), donc il écrit **son propre `__init__`**, qui **remplace** celui de `Personnage`. Sans rien faire, `nom`, `pv_max` et `_pv` ne seraient jamais créés.",
-        "`super().__init__(nom, pv)` **appelle le `__init__` de la mère** : il crée ces trois attributs sur notre objet. La fille ajoute ensuite ce qui lui est propre : `self.degats = degats`. On l'écrit en **première ligne**, pour que la partie commune existe avant le reste.",
-        "Si on l'oublie : `AttributeError: 'Monstre' object has no attribute '_pv'` dès le premier appel à `recevoir_degats`. Lecture du résultat ci-dessous : 20 − 25 est ramené à 0 par `max(0, …)`, donc `est_vivant` vaut `False`.",
+        "`Monstre` veut un attribut de plus (`degats`), donc il écrit **son propre** `__init__`. Problème : il **remplace** celui de la mère. Sans rien faire, `nom`, `pv_max` et `_pv` ne seraient jamais créés.",
+        "`super().__init__(nom, pv)` veut dire **« fais d'abord la partie commune, comme la mère »**. Ensuite la fille ajoute la sienne : `self.degats = degats`. On l'écrit en **première ligne**.",
+        "Si on l'oublie : `AttributeError: 'Monstre' object has no attribute '_pv'` au premier appel à `recevoir_degats`. Dans l'exemple : 20 − 25 est ramené à 0 par `max(0, …)`, donc `est_vivant` vaut `False`.",
       ],
       code: `class Personnage:
     def __init__(self, nom, pv_max):
@@ -129,9 +130,9 @@ print(slime.nom, slime.est_vivant, slime.degats)`,
       id: "j2a-redefinir",
       title: "Redéfinir une méthode",
       learn: [
-        "**Redéfinir** (*override*) : la fille réécrit une méthode de la mère, **avec le même nom**. Sur un `Boss`, c'est **sa** version de `degats_de_base` qui est appelée.",
-        "Pourquoi ? Python cherche d'abord l'attribut **dans la classe de l'objet**, puis **remonte vers les parents**. `Boss` possède `degats_de_base` : la recherche s'arrête là. Pour réutiliser le calcul de la mère au lieu de le recopier : `super().degats_de_base()`.",
-        "Lecture de l'exemple : `super().degats_de_base()` renvoie 10 (version de `Monstre`). `enrage` devient `True` sous la moitié des PV : 40 < 50. Le boss inflige alors `int(10 * 1.5)`, soit 15.",
+        "**Redéfinir** (en anglais *override*) : la fille réécrit une méthode de la mère, **avec le même nom**. Sur un `Boss`, c'est **sa** version de `degats_de_base` qui est utilisée.",
+        "Pourquoi ? Python cherche une méthode **d'abord dans la classe de l'objet**, puis **remonte** vers les parents, comme on cherche ses clés d'abord dans sa poche, puis dans son sac. `Boss` a `degats_de_base` : la recherche s'arrête là.",
+        "Pour réutiliser le calcul de la mère sans le recopier : `super().degats_de_base()`. Dans l'exemple, il renvoie 10 ; sous la moitié de ses PV (40 < 50), le boss est `enrage` et frappe `int(10 * 1.5)`, soit 15.",
       ],
       code: `class Monstre:
     def __init__(self, nom, pv, degats):
@@ -165,9 +166,9 @@ print(roi.degats_de_base())`,
       id: "j2a-etendre",
       title: "Étendre une méthode avec super()",
       learn: [
-        "Même principe pour `__str__` : `Boss` reprend le texte produit par `Monstre` et **ajoute seulement** « [BOSS] » : `return super().__str__() + \" [BOSS]\"`.",
-        "Pourquoi passer par `super()` ? **Si le format change dans `Monstre`, `Boss` suit automatiquement.** Sans lui, il faudrait modifier les deux classes.",
-        "**Trois choix pour une fille** : **hériter** la méthode telle quelle (ne rien écrire), la **remplacer** entièrement (la réécrire sans `super()`), ou l'**étendre** (la réécrire en appelant `super()`). Ici, `Boss` n'a pas d'`__init__` : c'est celui de `Monstre` qui s'exécute pour `Boss(\"Roi Gobelin\", 100, 10)`.",
+        "**Étendre**, c'est garder ce que fait la mère et **ajouter** un petit bout. `Boss` reprend le texte de `Monstre` et ajoute « [BOSS] » : `return super().__str__() + \" [BOSS]\"`.",
+        "L'avantage : si le format change dans `Monstre`, `Boss` **suit tout seul**.",
+        "Une fille a **trois choix** pour une méthode : la **garder** telle quelle (ne rien écrire), la **remplacer** (la réécrire sans `super()`), ou l'**étendre** (la réécrire en appelant `super()`). Ici, `Boss` n'a pas d'`__init__` : c'est celui de `Monstre` qui s'exécute.",
       ],
       code: `class Monstre:
     def __init__(self, nom, pv, degats):
@@ -205,9 +206,9 @@ print(roi, roi.degats_de_base())`,
       id: "j2a-isinstance",
       title: "isinstance, issubclass et __mro__",
       learn: [
-        "`isinstance(objet, Classe)` est vrai si l'objet est de cette classe **ou d'une de ses filles** : un `Boss` **est aussi** un `Monstre`. L'inverse est faux : un simple `Monstre` n'est pas un `Boss`. `issubclass(Fille, Mere)` pose la même question entre deux classes.",
-        "`Boss.__mro__` donne l'**ordre dans lequel Python cherche une méthode** : `Boss`, puis `Monstre`, puis `object`. `Boss.__bases__` ne donne que les mères **directes** : `(Monstre,)`. **Toute classe hérite d'`object`** : c'est lui qui fournit `__str__`, `__eq__`… par défaut. En UML, l'héritage est une **flèche pleine à pointe creuse**, de la fille vers la mère.",
-        "Préférez `isinstance` à `type(x) == Boss`, qui **ignore l'héritage**. Mais s'il faut beaucoup de `isinstance` pour choisir un comportement, le **polymorphisme** (partie suivante) fera mieux.",
+        "`isinstance(objet, Classe)` répond à « cet objet est-il de cette classe, **ou d'une de ses filles** ? ». Un `Boss` **est aussi** un `Monstre` (comme un chien est aussi un animal). L'inverse est faux. `issubclass(Fille, Mere)` pose la même question entre deux classes.",
+        "`Boss.__mro__` donne **l'ordre dans lequel Python cherche une méthode** : `Boss`, puis `Monstre`, puis `object`. `Boss.__bases__` ne donne que la mère directe. **Toute classe hérite d'**`object`, qui fournit `__str__`, `__eq__`… par défaut.",
+        "Préfère `isinstance` à `type(x) == Boss`, qui ignore l'héritage. Mais si tu as besoin de beaucoup de `isinstance` pour choisir quoi faire, le **polymorphisme** (juste après) fera mieux. En UML, l'héritage est une **flèche pleine à pointe creuse**, de la fille vers la mère.",
       ],
       code: `class Monstre:
     pass
@@ -242,9 +243,9 @@ print(Boss.__bases__[0].__name__)    # la mère directe`,
       id: "j2a-pnj",
       title: "Entraînement 1 · Les PNJ du village",
       learn: [
-        "Premier entraînement du jour (★☆☆, `exercices/ex1_pnj.py`). Les personnages non joueurs (**PNJ**) du village parlent au héros. `PNJ(nom).parler()` renvoie `\"Bonjour, je suis <nom>.\"`.",
-        "`Marchand(nom, articles)` **étend** `parler()` avec `super()` : il ajoute `\" J'ai N articles à vendre.\"`. `Garde(nom)` la **remplace** entièrement : `\"Halte ! On ne passe pas.\"`. `Aubergiste(nom, prix_chambre)` **hérite de `Marchand`** avec la liste `[\"chambre\"]`, et ajoute `\" Une chambre coûte P pièces.\"` à la phrase du marchand. Enfin `visiter(pnjs)` renvoie la liste de ce que dit chacun.",
-        "Le test vérifie aussi la hiérarchie : un `Aubergiste` est un `Marchand` et un `PNJ`, et `Aubergiste.__mro__ == (Aubergiste, Marchand, PNJ, object)`.",
+        "Entraînement ★☆☆ (`exercices/ex1_pnj.py`). Les **PNJ** (personnages non joueurs) du village parlent au héros. `PNJ(nom).parler()` renvoie `\"Bonjour, je suis <nom>.\"`.",
+        "`Marchand(nom, articles)` **étend** `parler()` avec `super()` : il ajoute `\" J'ai N articles à vendre.\"`. `Garde(nom)` la **remplace** : `\"Halte ! On ne passe pas.\"`. `Aubergiste(nom, prix_chambre)` **hérite de** `Marchand` avec `[\"chambre\"]` et ajoute `\" Une chambre coûte P pièces.\"`. `visiter(pnjs)` renvoie ce que dit chacun.",
+        "Le test vérifie aussi la famille : un `Aubergiste` est un `Marchand` et un `PNJ`, et `Aubergiste.__mro__ == (Aubergiste, Marchand, PNJ, object)`.",
       ],
       code: `village = [PNJ("Tom"),
            Marchand("Gilda", ["épée", "bouclier"]),
@@ -270,9 +271,10 @@ for phrase in visiter(village):
       id: "j2a-polymorphisme",
       title: "Le polymorphisme : une boucle, trois comportements",
       learn: [
-        "**Polymorphisme** : le **même appel**, `hero.capacite_speciale()`, donne un **résultat différent selon la classe de l'objet**. Guerrier, Mage et Archer héritent de `Hero` et redéfinissent chacun `capacite_speciale`.",
-        "Le code appelant ne connaît que `Hero` : **la boucle ne sait pas, et n'a pas besoin de savoir, qui est guerrier ou mage**. Python choisit la méthode **à l'exécution**, selon le type réel de l'objet : il la cherche dans la classe de `hero`.",
-        "**Chaque classe porte sa règle** : celle du Mage est dans `Mage`, pas dans la boucle. Dans `Hero`, `raise NotImplementedError` annonce la méthode sans savoir la réaliser.",
+        "**Imagine un chef d'orchestre** qui dit « jouez ! ». Le violon, la trompette et le tambour réagissent chacun à leur façon. Le chef n'a pas besoin de savoir comment chacun joue.",
+        "C'est le **polymorphisme** : le **même appel**, `hero.capacite_speciale()`, donne un **résultat différent selon la classe** de l'objet. Guerrier, Mage et Archer redéfinissent chacun la méthode.",
+        "La boucle ne connaît que `Hero` : **elle ne sait pas qui est guerrier ou mage, et n'a pas besoin de le savoir**. Python choisit la bonne méthode au moment de l'appel, selon le vrai type de l'objet.",
+        "Chaque classe porte sa propre règle. Dans `Hero`, `raise NotImplementedError` annonce la méthode sans savoir la faire.",
       ],
       code: `class Hero:
     def __init__(self, nom):
@@ -302,7 +304,7 @@ for hero in equipe:
         { t: "qcm", code: `class Hero:\n    def __init__(self, nom):\n        self.nom = nom\n    def capacite_speciale(self):\n        raise NotImplementedError\n\nclass Guerrier(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} : Coup puissant"\n\nclass Mage(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} : Boule de feu"\n\nequipe = [Mage("Lyra"), Guerrier("Brakk")]\nprint(equipe[0].capacite_speciale())`, q: "Prédis l'affichage.", o: ["`Lyra : Boule de feu`", "`Lyra : Coup puissant`", "Une erreur NotImplementedError", "`None`"], a: 0, why: "equipe[0] est un Mage : Python prend la méthode de Mage, pas celle de Hero." },
         { t: "qcm", q: "Dans la boucle `for hero in equipe: print(hero.capacite_speciale())`, comment Python sait-il quelle version appeler ?", o: ["Grâce au nom de la variable hero", "À l'exécution, selon la classe réelle de chaque objet", "Il appelle toujours celle de Hero", "Il faut un if sur le type"], a: 1, why: "La liaison se fait à l'exécution : chaque objet répond avec la méthode de sa propre classe." },
         { t: "fill", q: "Un même appel qui produit un comportement différent selon l'objet, c'est le ___.", a: ["polymorphisme"], why: "Du grec : « plusieurs formes »." },
-        { t: "py", q: "Écris `Pretre(Hero)` (capacité : `\"<nom> invoque une Lumière sacrée !\"`) et la fonction `tour_special(equipe)` qui renvoie la liste des capacités de chaque héros, **sans aucun `if`**.", start: `class Hero:\n    def __init__(self, nom):\n        self.nom = nom\n\n    def capacite_speciale(self):\n        raise NotImplementedError\n\n\nclass Guerrier(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} assène un Coup puissant !"\n\n\ndef tour_special(equipe):\n    pass\n`, sol: `class Hero:\n    def __init__(self, nom):\n        self.nom = nom\n\n    def capacite_speciale(self):\n        raise NotImplementedError\n\n\nclass Guerrier(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} assène un Coup puissant !"\n\n\nclass Pretre(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} invoque une Lumière sacrée !"\n\n\ndef tour_special(equipe):\n    return [h.capacite_speciale() for h in equipe]`, tests: `assert tour_special([Guerrier("Brakk"), Pretre("Elya")]) == ["Brakk assène un Coup puissant !", "Elya invoque une Lumière sacrée !"], "les capacités ne correspondent pas"\nassert issubclass(Pretre, Hero), "Pretre doit hériter de Hero"\nassert tour_special([]) == [], "équipe vide : liste vide"`, need: ["class Pretre(Hero)"], ban: ["if ", "isinstance"], why: "tour_special ne connaît que capacite_speciale() : chaque classe répond à sa façon." },
+        { t: "py", q: "Écris `Pretre(Hero)` (capacité : `\"<nom> invoque une Lumière sacrée !\"`) et la fonction `tour_special(equipe)` qui renvoie la liste des capacités de chaque héros, **sans aucun** `if`.", start: `class Hero:\n    def __init__(self, nom):\n        self.nom = nom\n\n    def capacite_speciale(self):\n        raise NotImplementedError\n\n\nclass Guerrier(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} assène un Coup puissant !"\n\n\ndef tour_special(equipe):\n    pass\n`, sol: `class Hero:\n    def __init__(self, nom):\n        self.nom = nom\n\n    def capacite_speciale(self):\n        raise NotImplementedError\n\n\nclass Guerrier(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} assène un Coup puissant !"\n\n\nclass Pretre(Hero):\n    def capacite_speciale(self):\n        return f"{self.nom} invoque une Lumière sacrée !"\n\n\ndef tour_special(equipe):\n    return [h.capacite_speciale() for h in equipe]`, tests: `assert tour_special([Guerrier("Brakk"), Pretre("Elya")]) == ["Brakk assène un Coup puissant !", "Elya invoque une Lumière sacrée !"], "les capacités ne correspondent pas"\nassert issubclass(Pretre, Hero), "Pretre doit hériter de Hero"\nassert tour_special([]) == [], "équipe vide : liste vide"`, need: ["class Pretre(Hero)"], ban: ["if ", "isinstance"], why: "tour_special ne connaît que capacite_speciale() : chaque classe répond à sa façon." },
       ],
     },
     {
@@ -310,8 +312,8 @@ for hero in equipe:
       title: "Ajouter une classe sans toucher au reste",
       learn: [
         "Ajouter un `Voleur` : **une nouvelle classe, et c'est tout**. La boucle et les autres classes ne changent pas d'une ligne.",
-        "C'est le **principe ouvert/fermé** (le O de SOLID, jour 3) : le code est **ouvert à l'extension** (on ajoute des classes), **fermé à la modification** (on ne retouche pas ce qui marche).",
-        "`raise NotImplementedError` dans `Hero` : la mère annonce la méthode sans savoir la réaliser. Limite : **l'oubli n'est signalé qu'à l'appel**. Un `Hero(\"Inconnu\")` se crée sans problème, et c'est seulement `capacite_speciale()` qui plante. Les **classes abstraites** (partie 03) le signalent dès la création de l'objet.",
+        "C'est le **principe ouvert/fermé** (le O de SOLID, jour 3) : le code est **ouvert** aux ajouts (de nouvelles classes) et **fermé** aux modifications (on ne retouche pas ce qui marche).",
+        "Limite de `raise NotImplementedError` : l'oubli n'est signalé **qu'au moment de l'appel**. Un `Hero(\"Inconnu\")` se crée sans souci ; seul `capacite_speciale()` plante. Les **classes abstraites** (plus loin) le signalent dès la création.",
       ],
       code: `class Hero:
     def __init__(self, nom):
@@ -349,9 +351,9 @@ Hero("Inconnu").capacite_speciale()      # NotImplementedError`,
       id: "j2a-if-types",
       title: "Remplacer les if sur les types par du polymorphisme",
       learn: [
-        "**Avant** : une fonction `capacite(hero)` avec un `if` par type : `if hero.classe == \"guerrier\"`, `elif hero.classe == \"mage\"`… Et un nouveau `elif` à chaque nouvelle classe, **partout** dans le code où on teste le type.",
-        "**Après** : chaque classe **sait faire** : `Guerrier.capacite()` renvoie `self.degats * 2`, `Mage.capacite()` renvoie 25. L'appel tient en une seule ligne, pour toujours : `total = hero.capacite()`.",
-        "À retenir : **une chaîne de `if/elif` qui teste le type d'un objet est presque toujours un polymorphisme qui s'ignore**. C'est un « **code smell** » classique, on le reverra au jour 3.",
+        "**Avant** : une fonction `capacite(hero)` avec un `if` par type : `if hero.classe == \"guerrier\"`, `elif \"mage\"`… et un `elif` de plus à chaque nouvelle classe, **partout** où on teste le type.",
+        "**Après** : chaque classe **sait faire** : `Guerrier.capacite()` renvoie `self.degats * 2`, `Mage.capacite()` renvoie 25. L'appel tient en une ligne, pour toujours : `total = hero.capacite()`.",
+        "À retenir : **une suite de** `if/elif` **qui teste le type d'un objet est presque toujours un polymorphisme caché**. C'est un « code smell » (un signe de mauvaise conception), on le revoit au jour 3.",
       ],
       code: `# AVANT : un if par type... dans tout le code
 def capacite(hero):
@@ -383,16 +385,16 @@ print(sum(hero.capacite() for hero in equipe))   # une seule ligne`,
         { t: "qcm", q: "Boss de fin Q2 · Une chaîne de `if/elif` qui teste le type d'un objet indique souvent…", o: ["un code très performant", "un manque de polymorphisme", "un héritage multiple", "une classe abstraite"], a: 1, why: "Chaque classe devrait porter son comportement ; l'appelant fait juste objet.methode()." },
         { t: "qcm", code: `class Hero:\n    def __init__(self, degats):\n        self.degats = degats\n\nclass Guerrier(Hero):\n    def capacite(self):\n        return self.degats * 2\n\nclass Mage(Hero):\n    def capacite(self):\n        return 25\n\nequipe = [Guerrier(10), Mage(4)]\nprint(sum(hero.capacite() for hero in equipe))`, q: "Prédis l'affichage.", o: ["`45`", "`29`", "`14`", "`50`"], a: 0, why: "Guerrier : 10 × 2 = 20 ; Mage : 25 (ses dégâts ne comptent pas). 20 + 25 = 45." },
         { t: "qcm", q: "Avec la version « avant », que faut-il faire pour ajouter un Voleur ?", o: ["Rien", "Ajouter un elif dans chaque fonction qui teste hero.classe", "Créer une classe Voleur seulement", "Renommer les classes"], a: 1, why: "Chaque fonction qui teste le type doit être retrouvée et modifiée : c'est exactement ce que le polymorphisme évite." },
-        { t: "py", q: "Remplace la fonction à `if` par du polymorphisme : écris `Guerrier`, `Mage` et `Archer` (filles de `Hero`) avec une méthode `capacite()` : guerrier `degats * 2`, mage `25`, archer `degats + degats`. Puis `puissance_totale(equipe)` qui fait la somme, **sans `if`**.", start: `class Hero:\n    def __init__(self, degats):\n        self.degats = degats\n\n\n# À remplacer :\ndef capacite(hero):\n    if hero.classe == "guerrier":\n        return hero.degats * 2\n    elif hero.classe == "mage":\n        return 25\n    elif hero.classe == "archer":\n        return hero.degats + hero.degats\n\n\ndef puissance_totale(equipe):\n    pass\n`, sol: `class Hero:\n    def __init__(self, degats):\n        self.degats = degats\n\n\nclass Guerrier(Hero):\n    def capacite(self):\n        return self.degats * 2\n\n\nclass Mage(Hero):\n    def capacite(self):\n        return 25\n\n\nclass Archer(Hero):\n    def capacite(self):\n        return self.degats + self.degats\n\n\ndef puissance_totale(equipe):\n    return sum(h.capacite() for h in equipe)`, tests: `assert puissance_totale([Guerrier(10), Mage(4), Archer(7)]) == 59, "20 + 25 + 14 = 59"\nassert puissance_totale([]) == 0, "équipe vide : 0"\nfor c in (Guerrier, Mage, Archer):\n    assert issubclass(c, Hero) and "capacite" in vars(c), c.__name__ + " doit hériter de Hero et écrire sa propre capacite()"`, need: ["def capacite(self)"], ban: ["if ", "elif", "isinstance"], why: "Chaque règle vit dans sa classe ; la somme ne dépend plus des types." },
+        { t: "py", q: "Remplace la fonction à `if` par du polymorphisme : écris `Guerrier`, `Mage` et `Archer` (filles de `Hero`) avec une méthode `capacite()` : guerrier `degats * 2`, mage `25`, archer `degats + degats`. Puis `puissance_totale(equipe)` qui fait la somme, **sans** `if`.", start: `class Hero:\n    def __init__(self, degats):\n        self.degats = degats\n\n\n# À remplacer :\ndef capacite(hero):\n    if hero.classe == "guerrier":\n        return hero.degats * 2\n    elif hero.classe == "mage":\n        return 25\n    elif hero.classe == "archer":\n        return hero.degats + hero.degats\n\n\ndef puissance_totale(equipe):\n    pass\n`, sol: `class Hero:\n    def __init__(self, degats):\n        self.degats = degats\n\n\nclass Guerrier(Hero):\n    def capacite(self):\n        return self.degats * 2\n\n\nclass Mage(Hero):\n    def capacite(self):\n        return 25\n\n\nclass Archer(Hero):\n    def capacite(self):\n        return self.degats + self.degats\n\n\ndef puissance_totale(equipe):\n    return sum(h.capacite() for h in equipe)`, tests: `assert puissance_totale([Guerrier(10), Mage(4), Archer(7)]) == 59, "20 + 25 + 14 = 59"\nassert puissance_totale([]) == 0, "équipe vide : 0"\nfor c in (Guerrier, Mage, Archer):\n    assert issubclass(c, Hero) and "capacite" in vars(c), c.__name__ + " doit hériter de Hero et écrire sa propre capacite()"`, need: ["def capacite(self)"], ban: ["if ", "elif", "isinstance"], why: "Chaque règle vit dans sa classe ; la somme ne dépend plus des types." },
       ],
     },
     {
       id: "j2a-duck",
       title: "Le duck typing : « si ça cancane comme un canard… »",
       learn: [
-        "**Duck typing** : Python **ne vérifie pas le type** de l'objet. Il vérifie seulement, **au moment de l'appel**, que la méthode existe. « *If it walks like a duck and quacks like a duck, it's a duck.* » On regarde **ce que l'objet sait faire**, pas ce qu'il est.",
-        "`Potion` et `Parchemin` n'ont **aucune classe mère commune**, mais toutes deux ont `utiliser(cible)` : `utiliser_tout` les accepte sans distinction. Le calcul : 50 + 20 − 15 = 55. Le polymorphisme en Python n'exige donc **pas** l'héritage.",
-        "**Risque** : une faute de frappe (`utilser`) n'est détectée **qu'à l'exécution**, par une `AttributeError`. Les **Protocol** (partie 03) apportent une vérification avant l'exécution.",
+        "**« Si ça marche comme un canard et que ça cancane comme un canard, c'est un canard. »** Python ne vérifie pas **ce qu'est** un objet ; il vérifie seulement, au moment de l'appel, que la méthode existe. C'est le **duck typing**.",
+        "`Potion` et `Parchemin` n'ont **aucune mère commune**, mais toutes les deux ont `utiliser(cible)` : `utiliser_tout` les accepte sans distinction. Calcul de l'exemple : 50 + 20 − 15 = 55. Le polymorphisme en Python n'a donc **pas besoin** de l'héritage.",
+        "Le risque : une faute de frappe (`utilser`) n'est vue **qu'à l'exécution**, par une `AttributeError`. Les **Protocol** (plus loin) permettent de vérifier avant.",
       ],
       code: `class Potion:
     def __init__(self, soin):

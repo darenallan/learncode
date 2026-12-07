@@ -11,9 +11,10 @@ COURS.day("python", {
       id: "j2-if",
       title: "if et else : choisir",
       learn: [
-        "`if condition:` exécute le **bloc** qui suit seulement si la condition est vraie. `else:` donne le bloc à exécuter sinon. Les **deux-points** `:` en fin de ligne sont obligatoires.",
-        "Le bloc est défini par l'**indentation** : les lignes décalées de **4 espaces** sous le `if` lui appartiennent. La première ligne revenue à gauche marque la fin du bloc. Pas d'accolades en Python : l'indentation **est** la syntaxe.",
-        "Erreurs typiques : oublier `:` (`SyntaxError`), décaler de façon incohérente (`IndentationError`), écrire `=` au lieu de `==` dans la condition.",
+        "**Pense à un panneau à un carrefour** : « s'il pleut, prends le bus ; sinon, marche ». `if` fait exactement ça.",
+        "`if condition:` exécute les lignes en dessous **seulement si** la condition est vraie. `else:` donne ce qu'on fait sinon. Les **deux-points** `:` sont obligatoires.",
+        "Les lignes qui appartiennent au `if` sont **décalées de 4 espaces** (on dit **indentées**). La première ligne revenue à gauche marque la fin. En Python, le décalage **fait partie** du code.",
+        "Erreurs classiques : oublier `:` (`SyntaxError`), décaler n'importe comment (`IndentationError`), écrire `=` au lieu de `==`.",
       ],
       code: `note = 12
 if note >= 10:
@@ -40,8 +41,8 @@ print("Fin")   # hors du if : toujours affiché`,
       id: "j2-elif",
       title: "elif : plusieurs cas",
       learn: [
-        "`elif` (contraction de « else if ») ajoute un cas. Python teste les conditions **dans l'ordre** et exécute **le premier bloc dont la condition est vraie**, puis saute tout le reste. Le `else` final attrape tout ce qui n'a pas été pris.",
-        "L'ordre compte donc : du cas **le plus strict** au plus large. Avec `if note >= 10` avant `elif note >= 16`, le second ne serait jamais atteint.",
+        "`elif` (pour « sinon si ») ajoute un cas. Python teste les conditions **dans l'ordre** et prend **la première vraie**, puis saute tout le reste. Le `else` final attrape ce qui reste.",
+        "L'ordre compte : du cas **le plus strict** au plus large. Si `note >= 10` passe avant `note >= 16`, le second n'est jamais atteint.",
         "Différence avec plusieurs `if` à la suite : des `if` séparés sont **tous** testés, et plusieurs blocs peuvent s'exécuter.",
       ],
       code: `note = 14
@@ -69,9 +70,9 @@ print(mention)`,
       id: "j2-verite",
       title: "Valeurs vraies et fausses",
       learn: [
-        "Une condition n'a pas besoin d'être un booléen : Python juge **toute valeur** vraie ou fausse. Sont **fausses** : `False`, `None`, `0`, `0.0`, la chaîne vide `\"\"`, les collections vides (`[]`, `{}`, `()`). **Tout le reste est vrai.**",
-        "D'où l'idiome `if nom:` pour « si nom n'est pas vide », et `if not liste:` pour « si la liste est vide ». `bool(x)` montre comment Python juge `x`.",
-        "Piège : `\"0\"` et `\"False\"` sont des chaînes **non vides**, donc vraies.",
+        "Une condition n'a pas besoin d'être `True` ou `False` : Python juge **n'importe quelle valeur** vraie ou fausse.",
+        "Sont **fausses** : `False`, `None`, `0`, `0.0`, le texte vide `\"\"`, les collections vides (`[]`, `{}`, `()`). **Tout le reste est vrai.**",
+        "D'où `if nom:` (« si nom n'est pas vide ») et `if not liste:` (« si la liste est vide »). Piège : `\"0\"` et `\"False\"` sont des textes **non vides**, donc vrais.",
       ],
       code: `print(bool(0), bool(42), bool(""), bool("0"), bool([]))
 nom = ""
@@ -92,9 +93,9 @@ else:
       id: "j2-while",
       title: "La boucle while",
       learn: [
-        "`while condition:` **répète** son bloc **tant que** la condition est vraie. La condition est testée avant chaque tour ; dès qu'elle est fausse, on passe à la suite.",
-        "Il faut que quelque chose **change** dans le bloc pour que la condition devienne fausse un jour. Sinon, c'est une **boucle infinie** : ici, le code est coupé au bout de 5 s.",
-        "`while` convient quand on **ne sait pas à l'avance** combien de tours faire : attendre une bonne saisie, doubler jusqu'à dépasser un seuil…",
+        "**Pense à « tant qu'il reste des assiettes sales, je fais la vaisselle »**. `while condition:` **répète** son bloc **tant que** la condition est vraie.",
+        "La condition est vérifiée avant chaque tour. Il faut que quelque chose **change** dans la boucle pour qu'elle devienne fausse un jour ; sinon, c'est une **boucle infinie** (ici, coupée au bout de 5 s).",
+        "`while` sert quand on **ne sait pas à l'avance** combien de tours faire : redemander une saisie, doubler jusqu'à dépasser un seuil…",
       ],
       code: `n = 1
 while n < 100:
@@ -118,9 +119,9 @@ print("Sorti avec n =", n)`,
       id: "j2-for-range",
       title: "La boucle for et range",
       learn: [
-        "`for x in sequence:` exécute le bloc **une fois pour chaque élément**, avec `x` qui prend successivement chaque valeur. C'est la boucle la plus utilisée en Python.",
-        "`range` fabrique une suite d'entiers : `range(5)` donne 0, 1, 2, 3, 4 (**5 exclu**) ; `range(2, 6)` donne 2, 3, 4, 5 ; `range(10, 0, -2)` donne 10, 8, 6, 4, 2 (le 3e nombre est le **pas**).",
-        "Règle à retenir : **la borne de fin est toujours exclue**. `range(n)` fait exactement `n` tours.",
+        "`for x in sequence:` fait le bloc **une fois pour chaque élément**, avec `x` qui prend chaque valeur à son tour. Comme distribuer une carte à chaque joueur autour d'une table.",
+        "`range` fabrique une suite de nombres : `range(5)` → 0, 1, 2, 3, 4 (**le 5 n'y est pas**) ; `range(2, 6)` → 2, 3, 4, 5 ; `range(10, 0, -2)` → 10, 8, 6, 4, 2 (le 3e nombre est le **pas**).",
+        "À retenir : **la fin n'est jamais incluse**. `range(n)` fait exactement `n` tours.",
       ],
       code: `for i in range(5):
     print(i, end=" ")
@@ -147,9 +148,10 @@ for i in range(10, 0, -2):
       id: "j2-accumuler",
       title: "Compter et cumuler dans une boucle",
       learn: [
-        "Beaucoup de programmes suivent le même schéma, l'**accumulateur** : une variable initialisée **avant** la boucle, mise à jour **à chaque tour**, lue **après**.",
-        "Pour une somme : `total = 0` puis `total += x`. Pour un compteur : `nb = 0` puis `nb += 1` quand une condition est vraie. Pour un maximum : on part du premier élément et on remplace si on trouve plus grand.",
-        "`for` parcourt aussi directement une chaîne, lettre par lettre : `for lettre in \"bonjour\":`.",
+        "**Pense à une tirelire** : vide au départ, on y ajoute une pièce à chaque tour, et on compte à la fin.",
+        "C'est le schéma de l'**accumulateur** : une variable créée **avant** la boucle, mise à jour **à chaque tour**, lue **après**.",
+        "Pour une somme : `total = 0` puis `total += x`. Pour compter : `nb = 0` puis `nb += 1` quand c'est vrai. Pour un maximum : on part du premier et on le remplace si on trouve plus grand.",
+        "`for` parcourt aussi un texte, lettre par lettre : `for lettre in \"bonjour\":`.",
       ],
       code: `total = 0
 for i in range(1, 101):
@@ -175,9 +177,9 @@ print("Voyelles :", voyelles)`,
       id: "j2-break-continue",
       title: "break et continue",
       learn: [
-        "`break` **sort immédiatement** de la boucle en cours : on l'utilise quand on a trouvé ce qu'on cherchait. `continue` **passe directement au tour suivant**, en sautant la fin du bloc.",
-        "Idiome très courant : `while True:` (boucle volontairement infinie) avec un `break` dedans quand la condition de sortie est remplie. Pratique pour redemander une saisie jusqu'à ce qu'elle soit correcte.",
-        "`break` et `continue` n'agissent que sur la boucle **la plus proche** qui les contient.",
+        "`break` **sort tout de suite** de la boucle : on a trouvé ce qu'on cherchait. `continue` **passe au tour suivant**, en sautant la fin du bloc.",
+        "Une forme très courante : `while True:` (une boucle qui ne s'arrête pas toute seule) avec un `break` dedans quand c'est bon. Parfait pour redemander une saisie jusqu'à ce qu'elle soit correcte.",
+        "`break` et `continue` agissent seulement sur la boucle **la plus proche**.",
       ],
       code: `for n in range(1, 20):
     if n % 7 == 0:
@@ -204,9 +206,9 @@ for n in range(6):
       id: "j2-imbriquees",
       title: "Boucles imbriquées",
       learn: [
-        "Une boucle peut en contenir une autre. Pour **chaque** tour de la boucle extérieure, la boucle intérieure fait **tous** ses tours. Deux boucles de 3 et 4 tours exécutent donc le bloc intérieur 3 × 4 = 12 fois.",
-        "C'est le schéma des tableaux à deux dimensions : lignes × colonnes, tables de multiplication, toutes les paires possibles.",
-        "Chaque niveau ajoute 4 espaces d'indentation. Le `print()` placé après la boucle intérieure mais dans l'extérieure sert souvent à passer à la ligne.",
+        "Une boucle peut en contenir une autre, comme les heures et les minutes : pour **chaque** heure, les minutes font **tout** leur tour. Deux boucles de 3 et 4 tours font 3 × 4 = 12 passages au centre.",
+        "C'est le schéma des tableaux : lignes × colonnes, tables de multiplication, toutes les paires possibles.",
+        "Chaque niveau ajoute 4 espaces. Un `print()` placé après la boucle intérieure (mais dans l'extérieure) sert souvent à passer à la ligne.",
       ],
       code: `for ligne in range(1, 4):
     for col in range(1, 5):
@@ -224,8 +226,8 @@ for n in range(6):
       id: "j2-ternaire",
       title: "L'expression conditionnelle",
       learn: [
-        "Pour choisir entre deux **valeurs** (et non deux blocs), Python a une forme courte : `valeur_si_vrai if condition else valeur_si_faux`. Exemple : `statut = \"majeur\" if age >= 18 else \"mineur\"`.",
-        "C'est une **expression** : elle produit une valeur qu'on peut affecter, afficher ou mettre dans une f-string. Elle ne remplace pas un vrai `if` quand il y a plusieurs instructions.",
+        "Pour choisir entre deux **valeurs** en une ligne : `valeur_si_vrai if condition else valeur_si_faux`. Exemple : `statut = \"majeur\" if age >= 18 else \"mineur\"`.",
+        "C'est une **expression** : elle donne une valeur qu'on peut ranger, afficher ou mettre dans une f-string. Pour plusieurs instructions, garde un vrai `if`.",
         "Pratique pour les pluriels : `f\"{n} article{'s' if n > 1 else ''}\"`.",
       ],
       code: `age = 16
@@ -245,8 +247,8 @@ for n in range(3):
       id: "j2-fizzbuzz",
       title: "Synthèse : FizzBuzz et devinette",
       learn: [
-        "Deux grands classiques assemblent tout ce jour. **FizzBuzz** : pour chaque nombre, afficher `Fizz` s'il est multiple de 3, `Buzz` s'il est multiple de 5, `FizzBuzz` s'il est multiple des deux, le nombre sinon. Le piège : tester d'abord le cas « des deux » (multiple de 15).",
-        "**Le jeu de devinette** : répéter une saisie jusqu'à trouver le nombre secret, en disant « plus grand » ou « plus petit », et compter les essais : `while`, `if/elif/else` et un compteur.",
+        "Deux grands classiques qui assemblent toute la journée. **FizzBuzz** : pour chaque nombre, afficher `Fizz` si c'est un multiple de 3, `Buzz` si c'est un multiple de 5, `FizzBuzz` si c'est les deux, sinon le nombre. Le piège : tester **d'abord** « les deux » (multiple de 15).",
+        "**La devinette** : redemander un nombre jusqu'à trouver le secret, en disant « plus grand » ou « plus petit », et compter les essais : un `while`, des `if/elif/else` et un compteur.",
       ],
       code: `for n in range(1, 16):
     if n % 15 == 0:

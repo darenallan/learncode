@@ -11,9 +11,9 @@ COURS.day("python", {
       id: "j4-listes",
       title: "Créer une liste",
       learn: [
-        "Une **liste** range plusieurs valeurs **dans un ordre** : `notes = [12, 15, 9]`. Elle s'écrit entre crochets, éléments séparés par des virgules. Elle peut mélanger les types, et être vide : `[]`.",
-        "Comme une chaîne, c'est une **séquence** : `len(notes)`, `notes[0]`, `notes[-1]`, les tranches `notes[1:]` et `for n in notes:` fonctionnent pareil.",
-        "`list(...)` convertit en liste : `list(\"abc\")` donne `['a', 'b', 'c']`, `list(range(4))` donne `[0, 1, 2, 3]`.",
+        "**Pense à une liste de courses** : plusieurs choses, dans un ordre. En Python : `notes = [12, 15, 9]`, entre crochets, séparées par des virgules. Elle peut être vide (`[]`) ou mélanger les types.",
+        "Comme un texte, une liste est une **séquence** : `len(notes)`, `notes[0]`, `notes[-1]`, les tranches `notes[1:]` et `for n in notes:` marchent pareil.",
+        "`list(...)` fabrique une liste : `list(\"abc\")` → `['a', 'b', 'c']`, `list(range(4))` → `[0, 1, 2, 3]`.",
       ],
       code: `notes = [12, 15, 9, 18]
 print(notes, len(notes))
@@ -34,9 +34,9 @@ print(list("abc"), list(range(4)))`,
       id: "j4-modifier",
       title: "Modifier une liste : ajouter",
       learn: [
-        "Contrairement aux chaînes, une liste est **modifiable** (mutable). `l[0] = 99` remplace un élément.",
-        "`l.append(x)` ajoute `x` **à la fin**. `l.insert(i, x)` insère `x` à la position `i`. `l.extend(autre)` ajoute **tous** les éléments d'une autre liste (comme `l += autre`).",
-        "Ces méthodes **modifient la liste sur place** et renvoient `None`. Piège classique : `l = l.append(4)` détruit la liste (l vaut alors `None`).",
+        "Contrairement à un texte, une liste **se modifie** (on dit **mutable**). `l[0] = 99` remplace le premier élément.",
+        "`l.append(x)` ajoute `x` **à la fin**. `l.insert(i, x)` le glisse à la position `i`. `l.extend(autre)` ajoute **tous** les éléments d'une autre liste (comme `l += autre`).",
+        "Ces méthodes changent la liste **directement** et renvoient `None`. Piège classique : `l = l.append(4)` écrase ta liste par `None`.",
       ],
       code: `l = [1, 2, 3]
 l[0] = 99
@@ -63,9 +63,9 @@ print(r)`,
       id: "j4-supprimer",
       title: "Retirer des éléments",
       learn: [
-        "`l.pop()` retire et **renvoie** le dernier élément ; `l.pop(i)` celui d'index `i`. `l.remove(x)` retire la **première occurrence de la valeur** `x` (`ValueError` si absente). `del l[i]` supprime par index, sans rien renvoyer.",
-        "Différence clé : `pop` et `del` travaillent par **position**, `remove` par **valeur**. `l.clear()` vide tout.",
-        "Ne retire pas d'éléments d'une liste **pendant** que tu la parcours avec `for` : des éléments seraient sautés. Construis plutôt une nouvelle liste (compréhension, fin du jour).",
+        "`l.pop()` retire le dernier élément **et te le donne** ; `l.pop(i)` celui de la position `i`. `l.remove(x)` retire la première **valeur** `x` (`ValueError` si absente). `del l[i]` supprime par position, sans rien rendre. `l.clear()` vide tout.",
+        "La différence : `pop` et `del` travaillent par **position**, `remove` par **valeur**.",
+        "Ne retire jamais d'éléments d'une liste **pendant** que tu la parcours avec `for` : des éléments seraient sautés. Construis plutôt une nouvelle liste.",
       ],
       code: `l = ["a", "b", "c", "b", "d"]
 dernier = l.pop()
@@ -90,9 +90,9 @@ print(l)`,
       id: "j4-references",
       title: "Références et copies",
       learn: [
-        "Une variable ne **contient** pas la liste : elle la **désigne**. Après `b = a`, `a` et `b` sont **deux noms pour la même liste**. Modifier l'une par `b.append(4)` se voit donc aussi par `a`.",
-        "Pour une **vraie copie** : `b = a.copy()`, `b = a[:]` ou `b = list(a)`. `a is b` dit si deux noms désignent le **même objet** ; `a == b` compare seulement les contenus.",
-        "Ce n'était pas visible avec les chaînes et les nombres car ils sont immuables. Avec les listes (mutables), c'est une source de bugs fréquente.",
+        "**Une variable est une étiquette collée sur un objet**, pas une boîte qui le contient. Après `b = a`, il y a **deux étiquettes sur la même liste**. Ajouter avec `b.append(4)` se voit donc aussi dans `a`.",
+        "Pour une **vraie copie** : `b = a.copy()`, `b = a[:]` ou `b = list(a)`. `a is b` répond à « est-ce le même objet ? » ; `a == b` compare seulement le contenu.",
+        "On ne le voyait pas avec les textes et les nombres, car ils ne se modifient pas. Avec les listes, c'est une source de bugs très fréquente.",
       ],
       code: `a = [1, 2, 3]
 b = a
@@ -119,9 +119,9 @@ print(a == b, a is b, a is c)`,
       id: "j4-chercher",
       title: "Chercher et résumer une liste",
       learn: [
-        "`x in l` teste la présence ; `l.index(x)` donne la position de la première occurrence (`ValueError` si absente) ; `l.count(x)` compte les occurrences.",
-        "Fonctions de résumé : `sum(l)` (somme), `min(l)`, `max(l)`, `len(l)`. La moyenne s'écrit `sum(l) / len(l)` (attention à la liste vide : division par zéro).",
-        "`min` et `max` marchent aussi sur des chaînes (ordre alphabétique) et sur plusieurs arguments : `max(3, 7, 5)`.",
+        "`x in l` répond à « x est-il dans la liste ? ». `l.index(x)` donne sa position (`ValueError` si absent). `l.count(x)` compte combien de fois il y est.",
+        "Pour résumer une liste : `sum(l)`, `min(l)`, `max(l)`, `len(l)`. La moyenne : `sum(l) / len(l)` (attention : une liste vide fait diviser par zéro).",
+        "`min` et `max` marchent aussi sur des textes (ordre alphabétique) et sur plusieurs valeurs : `max(3, 7, 5)`.",
       ],
       code: `notes = [12, 15, 9, 18, 15]
 print(15 in notes, notes.index(15), notes.count(15))
@@ -141,9 +141,9 @@ print(max(["kiwi", "abricot", "zeste"]))`,
       id: "j4-trier",
       title: "Trier : sort et sorted",
       learn: [
-        "`l.sort()` trie **la liste elle-même** (sur place) et renvoie `None`. `sorted(l)` **renvoie une nouvelle liste** triée et laisse `l` intacte. `reverse=True` trie dans l'ordre décroissant.",
-        "`key=` choisit **selon quoi** trier : `sorted(mots, key=len)` trie par longueur, `key=str.lower` ignore la casse. On donne le nom de la fonction, **sans parenthèses**.",
-        "`l.reverse()` (ou `l[::-1]` pour une copie) inverse l'ordre sans trier. Les chaînes se trient par ordre des codes : les majuscules passent avant les minuscules.",
+        "`l.sort()` trie **la liste elle-même** et renvoie `None`. `sorted(l)` **te donne une nouvelle liste** triée et laisse `l` comme elle était. `reverse=True` trie du plus grand au plus petit.",
+        "`key=` dit **selon quoi** trier : `sorted(mots, key=len)` trie par longueur, `key=str.lower` ignore les majuscules. On donne le nom de la fonction, **sans parenthèses**.",
+        "`l.reverse()` (ou `l[::-1]` pour une copie) retourne l'ordre sans trier. Attention : en triant du texte, les majuscules passent avant les minuscules.",
       ],
       code: `l = [5, 2, 9, 1]
 print(sorted(l), l)
@@ -170,9 +170,9 @@ print(sorted(mots, key=len))`,
       id: "j4-enumerate-zip",
       title: "Parcourir avec enumerate et zip",
       learn: [
-        "`for i, x in enumerate(l):` donne à la fois la **position** `i` et l'**élément** `x`. C'est mieux que `for i in range(len(l)):` suivi de `l[i]`. `enumerate(l, 1)` fait commencer la numérotation à 1.",
-        "`zip(a, b)` parcourt **deux listes en parallèle** : `for nom, note in zip(noms, notes):`. Il s'arrête à la plus courte.",
-        "Ces deux fonctions renvoient des paires qu'on **déballe** directement dans la boucle (on y revient avec les tuples).",
+        "`for i, x in enumerate(l):` te donne **le numéro** `i` et **l'élément** `x` en même temps. C'est plus simple que `range(len(l))`. `enumerate(l, 1)` commence à compter à 1.",
+        "`zip(a, b)` parcourt **deux listes côte à côte**, comme deux colonnes d'un tableau : `for nom, note in zip(noms, notes):`. Il s'arrête à la plus courte.",
+        "Les deux donnent des paires qu'on **déballe** directement dans la boucle.",
       ],
       code: `courses = ["pain", "lait", "œufs"]
 for i, article in enumerate(courses, 1):
@@ -198,9 +198,9 @@ for nom, note in zip(noms, notes):
       id: "j4-imbriquees",
       title: "Listes de listes",
       learn: [
-        "Une liste peut contenir des listes : c'est un **tableau à deux dimensions**. `grille[1]` est la deuxième ligne, `grille[1][2]` le troisième élément de cette ligne.",
-        "On la parcourt avec deux boucles imbriquées : `for ligne in grille:` puis `for case in ligne:`.",
-        "Piège : `[[0] * 3] * 2` crée deux fois **la même** ligne (références). Pour des lignes indépendantes : `[[0] * 3 for _ in range(2)]` (compréhension, fin du jour).",
+        "Une liste peut contenir des listes : c'est un **tableau**, comme une grille de morpion. `grille[1]` est la 2e ligne, `grille[1][2]` la 3e case de cette ligne.",
+        "On la parcourt avec deux boucles : `for ligne in grille:` puis `for case in ligne:`.",
+        "Piège : `[[0] * 3] * 2` fait deux fois **la même** ligne (deux étiquettes sur un seul objet). Pour des lignes indépendantes : `[[0] * 3 for _ in range(2)]`.",
       ],
       code: `grille = [
     [1, 2, 3],
@@ -225,9 +225,9 @@ print(total)`,
       id: "j4-tuples",
       title: "Les tuples et le déballage",
       learn: [
-        "Un **tuple** est une séquence **immuable**, écrite entre parenthèses : `point = (3, 4)`. On lit `point[0]`, mais `point[0] = 5` est une `TypeError`. Un tuple d'un seul élément s'écrit avec une virgule : `(5,)`.",
-        "On s'en sert pour les valeurs qui vont ensemble et ne doivent pas changer : coordonnées, couleur RVB, date. Ce sont aussi les paires que donnent `enumerate` et `zip`.",
-        "Le **déballage** affecte chaque élément à un nom : `x, y = point`. Le nombre de noms doit correspondre (sinon `ValueError`). `premier, *reste = [1, 2, 3, 4]` met le reste dans une liste.",
+        "Un **tuple** est une liste **figée**, entre parenthèses : `point = (3, 4)`. On peut lire `point[0]`, mais pas le changer (`TypeError`). Un tuple d'un seul élément s'écrit avec une virgule : `(5,)`.",
+        "On s'en sert pour des valeurs qui vont ensemble et ne bougent pas : des coordonnées, une couleur, une date. Ce sont aussi les paires que donnent `enumerate` et `zip`.",
+        "Le **déballage** range chaque élément sous un nom : `x, y = point`. Il faut autant de noms que d'éléments. Et `premier, *reste = [1, 2, 3, 4]` met tout le reste dans une liste.",
       ],
       code: `point = (3, 4)
 x, y = point
@@ -253,9 +253,9 @@ print(type((5)), type((5,)))`,
       id: "j4-comprehensions",
       title: "Les compréhensions de liste",
       learn: [
-        "Une **compréhension** construit une liste en une ligne : `[expression for x in sequence]`. `[x ** 2 for x in range(5)]` donne `[0, 1, 4, 9, 16]`. C'est l'équivalent de « liste vide + boucle + append ».",
-        "Avec un **filtre** : `[x for x in l if x > 0]` ne garde que les éléments qui passent la condition. On peut combiner : `[m.upper() for m in mots if len(m) > 3]`.",
-        "C'est très idiomatique, mais garde-les **simples** : si ça ne tient pas lisiblement sur une ligne, une boucle normale est préférable.",
+        "Une **compréhension** fabrique une liste en une ligne : `[expression for x in sequence]`. `[x ** 2 for x in range(5)]` → `[0, 1, 4, 9, 16]`. C'est le raccourci de « liste vide + boucle + append ».",
+        "Avec un **filtre** : `[x for x in l if x > 0]` ne garde que ce qui passe la condition. On peut combiner : `[m.upper() for m in mots if len(m) > 3]`.",
+        "Garde-les **simples** : si ça ne tient pas clairement sur une ligne, une boucle normale est plus lisible.",
       ],
       code: `carres = [x ** 2 for x in range(1, 6)]
 print(carres)

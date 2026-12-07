@@ -10,9 +10,10 @@ COURS.day("python", {
       id: "j1-print",
       title: "Afficher avec print",
       learn: [
-        "Un programme Python est une suite d'**instructions** exécutées **de haut en bas**, une par ligne. La plus simple est `print(...)` : elle **affiche** ce qu'on lui donne, puis passe à la ligne.",
-        "On peut donner plusieurs valeurs à `print`, séparées par des virgules : elles s'affichent séparées par **un espace**. Deux options changent ce comportement : `sep=` (le séparateur) et `end=` (ce qui est écrit à la fin, un retour à la ligne par défaut).",
-        "Tout ce qui suit un `#` sur une ligne est un **commentaire** : Python l'ignore. On s'en sert pour expliquer son code.",
+        "**Un programme, c'est comme une recette** : une liste d'étapes que Python suit **de haut en bas**, une ligne après l'autre. Chaque ligne s'appelle une **instruction**.",
+        "La plus simple est `print(...)` : elle **affiche** ce qu'on lui donne, puis passe à la ligne.",
+        "On peut lui donner plusieurs valeurs séparées par des virgules : elles s'affichent avec **un espace** entre elles. `sep=` change ce séparateur, `end=` change ce qui est écrit à la fin (un retour à la ligne, normalement).",
+        "Tout ce qui suit un `#` est un **commentaire** : une note pour les humains, que Python ignore.",
       ],
       code: `# Mon premier programme
 print("Bonjour !")
@@ -37,9 +38,10 @@ print("à la ligne")`,
       id: "j1-variables",
       title: "Variables et affectation",
       learn: [
-        "Une **variable** est un **nom** qui désigne une valeur. On la crée par une **affectation** : `age = 20`. Le signe `=` ne veut pas dire « égal » : il veut dire « le nom de gauche désigne maintenant la valeur de droite ».",
-        "On peut **réaffecter** une variable : `age = age + 1` calcule d'abord la droite (20 + 1), puis range le résultat sous le nom `age`. Une variable n'existe qu'après sa première affectation.",
-        "Règles de nommage : lettres, chiffres et `_`, sans commencer par un chiffre ; la casse compte (`Age` et `age` sont deux noms différents). L'usage Python est le **snake_case** : `note_finale`. On peut affecter plusieurs noms d'un coup (`x, y = 1, 2`) et même **échanger** deux valeurs : `x, y = y, x`.",
+        "**Imagine une boîte avec une étiquette.** L'étiquette, c'est le **nom** ; ce qu'il y a dedans, c'est la **valeur**. Une **variable**, c'est ça.",
+        "On la crée avec `=` : `age = 20`. Ici, `=` ne veut pas dire « égal » : il veut dire « range 20 dans la boîte `age` ».",
+        "On peut changer le contenu : `age = age + 1` calcule d'abord la droite (20 + 1), puis range 21 dans `age`. Une variable n'existe qu'après sa première affectation.",
+        "Règles des noms : lettres, chiffres et `_`, sans commencer par un chiffre ; `Age` et `age` sont deux noms différents. On écrit en **snake_case** : `note_finale`. Astuce : `x, y = y, x` échange deux valeurs.",
       ],
       code: `age = 20
 nom = "Ana"
@@ -67,9 +69,10 @@ print(x, y)`,
       id: "j1-nombres",
       title: "Nombres et opérateurs",
       learn: [
-        "Python a deux types de nombres courants : les **entiers** (`int`) comme `42`, et les **flottants** (`float`) à virgule, écrits avec un **point** : `3.5`.",
-        "Opérateurs : `+`, `-`, `*`, `/` (division **toujours flottante** : `7 / 2` donne `3.5`, `10 / 5` donne `2.0`), `//` (division **entière** : `7 // 2` donne `3`), `%` (le **reste** : `7 % 2` donne `1`), `**` (puissance : `2 ** 10` donne `1024`).",
-        "Priorités : `**` d'abord, puis `* / // %`, puis `+ -`. Les parenthèses forcent l'ordre. Attention : les flottants sont des **approximations** binaires, donc `0.1 + 0.2` donne `0.30000000000000004`. On écrit aussi `x += 1` pour `x = x + 1` (de même `-=`, `*=`…).",
+        "Deux sortes de nombres : les **entiers** (`int`, comme `42`) et les **nombres à virgule** (`float`, écrits avec un **point** : `3.5`).",
+        "Les opérations : `+`, `-`, `*`, `/` (donne toujours un nombre à virgule : `7 / 2` = `3.5`, `10 / 5` = `2.0`), `//` (division **sans virgule** : `7 // 2` = `3`), `%` (le **reste** : `7 % 2` = `1`), `**` (puissance : `2 ** 10` = `1024`).",
+        "Comme en maths : `**` d'abord, puis `* / // %`, puis `+ -` ; les parenthèses passent avant tout. Et `x += 1` est un raccourci pour `x = x + 1`.",
+        "Attention : l'ordinateur range les nombres à virgule de façon un peu approchée. `0.1 + 0.2` donne `0.30000000000000004`.",
       ],
       code: `print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)
 print(2 + 3 * 4, (2 + 3) * 4)
@@ -96,9 +99,10 @@ print(n)`,
       id: "j1-types",
       title: "Types et conversions",
       learn: [
-        "Chaque valeur a un **type**, que `type(...)` révèle : `int`, `float`, `str` (chaîne de texte), `bool` (vrai/faux). Le type décide de ce qu'on peut faire : `\"5\" + 3` est une erreur, car on ne peut pas additionner du texte et un nombre.",
-        "On **convertit** avec le nom du type : `int(\"42\")` donne `42`, `float(\"3.5\")` donne `3.5`, `str(42)` donne `\"42\"`. `int(3.9)` **tronque** vers zéro : `3`.",
-        "Une conversion impossible lève une erreur : `int(\"douze\")` ou `int(\"3.5\")` donnent une `ValueError`. Pour une chaîne décimale, il faut passer par `float` : `int(float(\"3.5\"))`.",
+        "Chaque valeur a un **type**, comme chaque objet a une forme : `int` (entier), `float` (à virgule), `str` (du texte), `bool` (vrai ou faux). `type(...)` te le dit.",
+        "Le type décide de ce qu'on peut faire : `\"5\" + 3` est une erreur, car on ne peut pas additionner du texte et un nombre.",
+        "On **convertit** avec le nom du type : `int(\"42\")` → `42`, `float(\"3.5\")` → `3.5`, `str(42)` → `\"42\"`. `int(3.9)` coupe la virgule : `3`.",
+        "Si c'est impossible, Python lève une `ValueError` : `int(\"douze\")` ou `int(\"3.5\")`. Pour un texte à virgule : `int(float(\"3.5\"))`.",
       ],
       code: `print(type(42), type(3.5), type("42"), type(True))
 print(int("42") + 1)
@@ -122,9 +126,9 @@ print(int(3.9), float("2.5") * 2)`,
       id: "j1-chaines",
       title: "Les chaînes de caractères",
       learn: [
-        "Une **chaîne** (`str`) est du texte entre guillemets simples `'...'` ou doubles `\"...\"`. Les deux se valent ; on choisit celui qui évite les conflits : `\"l'été\"` ou `'il a dit \"oui\"'`.",
-        "`+` **concatène** (colle) deux chaînes, `*` **répète** une chaîne : `\"ha\" * 3` donne `\"hahaha\"`. `len(...)` donne la **longueur** (nombre de caractères, espaces compris).",
-        "On ne peut concaténer que des chaînes : `\"Âge : \" + 20` est une `TypeError`. Il faut convertir : `\"Âge : \" + str(20)`, ou utiliser une f-string (brique suivante).",
+        "Une **chaîne** (`str`), c'est du texte entre guillemets : `'...'` ou `\"...\"`. Choisis ceux qui évitent les conflits : `\"l'été\"` ou `'il a dit \"oui\"'`.",
+        "`+` **colle** deux textes, `*` **répète** : `\"ha\" * 3` donne `\"hahaha\"`. `len(...)` compte les caractères, espaces compris.",
+        "On ne colle que du texte avec du texte : `\"Âge : \" + 20` est une erreur (`TypeError`). Il faut convertir avec `str(20)`, ou utiliser une f-string (juste après).",
       ],
       code: `prenom = "Ana"
 message = "Salut " + prenom + " !"
@@ -149,9 +153,9 @@ print('Il a dit "oui"', "et l'autre aussi")`,
       id: "j1-fstrings",
       title: "Les f-strings",
       learn: [
-        "Une **f-string** est une chaîne précédée de `f` : `f\"Bonjour {nom}\"`. Chaque `{...}` est **remplacé par la valeur** de l'expression qu'il contient, convertie en texte automatiquement. On peut y mettre un calcul : `f\"{2 + 3}\"` donne `\"5\"`.",
-        "Après `:` on précise un **format** : `{x:.2f}` affiche 2 décimales (arrondi), `{n:5}` réserve 5 caractères, `{n:03}` complète avec des zéros (`007`).",
-        "C'est la façon la plus lisible de construire un message en Python moderne : pas besoin de `str()`, pas de `+` en cascade.",
+        "**Pense à un texte à trous** : « Bonjour ___ ». Une **f-string** est ce texte à trous : on met un `f` devant, et chaque `{...}` est remplacé par sa valeur. `f\"Bonjour {nom}\"`.",
+        "On peut mettre un calcul dans les accolades : `f\"{2 + 3}\"` donne `\"5\"`. Pas besoin de `str()` ni de `+`.",
+        "Après `:`, on choisit un **format** : `{x:.2f}` affiche 2 chiffres après la virgule, `{n:5}` réserve 5 cases, `{n:03}` complète avec des zéros (`007`).",
       ],
       code: `nom = "Ana"
 note = 15.456
@@ -175,9 +179,9 @@ print(f"Commande n°{7:03}")`,
       id: "j1-input",
       title: "Lire une saisie avec input",
       learn: [
-        "`input()` attend que l'utilisateur tape une ligne et la **renvoie**. Le texte entre parenthèses est une invite affichée avant : `input(\"Ton prénom ? \")`.",
-        "**Piège majeur** : `input()` renvoie **toujours une chaîne**, même si l'utilisateur tape un nombre. Pour calculer, il faut convertir : `age = int(input())`.",
-        "Dans cette page, les exercices fournissent les lignes tapées à l'avance (on te les indique). Dans le bac à sable, tu peux les écrire toi-même dans « Entrées pour input() ».",
+        "`input()` **attend** que l'utilisateur tape une ligne, puis la **renvoie**. Le texte entre parenthèses est la question affichée : `input(\"Ton prénom ? \")`.",
+        "**Le piège n° 1** : `input()` renvoie **toujours du texte**, même si on tape un nombre. Pour calculer, il faut convertir : `age = int(input())`.",
+        "Dans cette page, les exercices fournissent à l'avance ce qui est « tapé » (on te l'indique). Dans le bac à sable, tu peux l'écrire toi-même.",
       ],
       code: `nom = input("Ton prénom ? ")
 age = int(input("Ton âge ? "))
@@ -197,9 +201,10 @@ print(f"{nom} aura {age + 1} ans l'an prochain")`,
       id: "j1-booleens",
       title: "Booléens et comparaisons",
       learn: [
-        "Le type `bool` n'a que deux valeurs : `True` et `False` (avec majuscule). On les obtient par des **comparaisons** : `==` (égal), `!=` (différent), `<`, `<=`, `>`, `>=`. Ne confonds pas `==` (comparer) et `=` (affecter).",
-        "On combine avec `and` (les deux vrais), `or` (au moins un vrai), `not` (inverse). Python évalue **en court-circuit** : dans `a or b`, si `a` est vrai, `b` n'est même pas calculé.",
-        "Python permet de **chaîner** : `12 < age < 20` veut dire `12 < age and age < 20`. Les chaînes se comparent aussi : `\"a\" == \"A\"` est `False` (la casse compte).",
+        "Le type `bool` n'a que deux valeurs : `True` et `False` (avec majuscule). Comme un interrupteur : allumé ou éteint.",
+        "On les obtient en **comparant** : `==` (égal), `!=` (différent), `<`, `<=`, `>`, `>=`. Attention : `==` compare, `=` range une valeur.",
+        "On combine avec `and` (les deux vrais), `or` (au moins un vrai), `not` (l'inverse). Dans `a or b`, si `a` est vrai, Python ne regarde même pas `b`.",
+        "On peut enchaîner : `12 < age < 20`. Et le texte se compare aussi : `\"a\" == \"A\"` est `False`, car les majuscules comptent.",
       ],
       code: `age = 17
 print(age >= 18)
@@ -224,9 +229,10 @@ print(not True, "a" == "A", 3 != 4)`,
       id: "j1-erreurs",
       title: "Lire un message d'erreur",
       learn: [
-        "Quand Python rencontre un problème, il s'arrête et affiche une **trace** (traceback). **Lis la dernière ligne d'abord** : elle donne le **type d'erreur** et un message. La ligne `line N` au-dessus dit où chercher.",
-        "Les plus courantes : `NameError` (nom inconnu : faute de frappe, variable pas encore créée), `TypeError` (opération impossible entre ces types), `ValueError` (bon type, mauvaise valeur : `int(\"abc\")`), `ZeroDivisionError`, `SyntaxError` (code mal écrit : parenthèse, deux-points oubliés), `IndentationError` (décalage incorrect).",
-        "Une erreur n'est pas un échec : c'est une **information**. Le réflexe : lire, comprendre, corriger une seule chose, relancer.",
+        "Quand Python bloque, il s'arrête et affiche un message (la *traceback*). **Lis la dernière ligne d'abord** : elle dit le type d'erreur. La ligne `line N` dit où chercher.",
+        "Les plus courantes : `NameError` (nom inconnu : faute de frappe ?), `TypeError` (opération impossible entre ces types), `ValueError` (bon type, mauvaise valeur : `int(\"abc\")`), `ZeroDivisionError` (division par zéro).",
+        "Et aussi : `SyntaxError` (code mal écrit : une parenthèse ou un `:` oublié) et `IndentationError` (mauvais décalage).",
+        "Une erreur n'est pas un échec, c'est **un indice**. Le réflexe : lire, comprendre, corriger **une seule chose**, relancer.",
       ],
       code: `prix = 10
 print(Prix * 2)`,

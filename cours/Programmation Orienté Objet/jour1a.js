@@ -10,9 +10,10 @@ COURS.day("poo", {
       id: "j1a-sans-objets",
       title: "Un jeu sans objets : ça marche… au début",
       learn: [
-        "Premier PyQuest sans POO : le héros et le gobelin sont des **dictionnaires**, et `attaquer`, `soigner` sont des fonctions à part. Ça tourne, mais quatre problèmes apparaissent.",
-        "**Données et fonctions séparées** : rien n'indique quelles fonctions vont avec quelles données ; on peut passer n'importe quel dictionnaire à n'importe quelle fonction. **Aucune protection** : n'importe quelle ligne peut écrire `gobelin[\"pv\"] = -50`, et `soigner(heros, 500)` donne 600 PV pour un maximum de 100.",
-        "**Des structures fragiles** : le gobelin a une clé `\"degats\"`, mais `attaquer` lit `\"arme\"`. `get(\"arme\", 0)` renvoie 0 : aucune erreur, juste un gobelin inoffensif. C'est le **bug silencieux**, le plus vicieux. **Et pour évoluer ?** Un monstre volant ou magique demanderait des `if` partout.",
+        "**Imagine une fiche de personnage en papier**, et à côté une liste de règles écrites sur une autre feuille. Rien ne relie la règle « attaquer » à la bonne fiche.",
+        "C'est le premier PyQuest : le héros et le gobelin sont des **dictionnaires**, et `attaquer`, `soigner` sont des fonctions à part. Ça marche… mais quatre problèmes arrivent.",
+        "**1. Rien ne protège les données** : n'importe quelle ligne peut écrire `gobelin[\"pv\"] = -50`, et `soigner(heros, 500)` donne 600 PV pour un maximum de 100.",
+        "**2. Le bug silencieux** : le gobelin a une clé `\"degats\"`, mais `attaquer` lit `\"arme\"`. `get(\"arme\", 0)` renvoie 0 sans erreur : le gobelin devient inoffensif et personne ne le voit. **3. Pour évoluer** (un monstre volant, magique), il faudrait des `if` partout.",
       ],
       code: `heros = {"nom": "Aria", "pv": 100, "arme": 8}
 gobelin = {"nom": "Gobelin", "pv": 30, "degats": 6}
@@ -39,9 +40,10 @@ print(heros["pv"])`,
       id: "j1a-objet",
       title: "L'idée de l'objet : données + comportements",
       learn: [
-        "Un objet a trois caractéristiques. **Une identité** : chaque objet est unique ; deux gobelins identiques restent deux gobelins différents (`id()` le montre). **Un état** : ses données, ses **attributs** (nom, PV, niveau, arme…), qui évoluent pendant la partie. **Des comportements** : ses **méthodes** (attaquer, boire une potion, gagner de l'XP), qui lisent et modifient l'état.",
-        "Le principe : on ne manipule plus les données directement, on **demande à l'objet de faire quelque chose** : `heros.attaquer(gobelin)`, `heros.boire(potion)`. C'est le héros qui sait comment faire, et qui vérifie lui-même qu'il ne dépasse pas ses PV max.",
-        "C'est l'idée « **Tell, don't ask** » : dis-lui quoi faire, ne lui demande pas ses données pour faire le travail à sa place. C'est ce qui permet à l'objet de garantir ses propres règles. Les **4 piliers** de la POO : encapsulation, abstraction, héritage, polymorphisme.",
+        "**Pense à un robot de cuisine** : il contient ses réglages (vitesse, température) ET ses boutons (mixer, chauffer). Les données et les actions sont dans la même boîte.",
+        "Un **objet**, c'est pareil. Il a un **état** : ses données, appelées **attributs** (nom, PV, arme). Il a des **comportements** : ses actions, appelées **méthodes** (attaquer, boire). Et il a une **identité** : deux gobelins identiques restent deux objets différents.",
+        "On ne touche plus aux données soi-même : on **demande à l'objet** d'agir. `heros.boire(potion)` : c'est le héros qui sait faire, et qui vérifie lui-même de ne pas dépasser ses PV max.",
+        "Cette idée s'appelle **« Tell, don't ask »** : dis-lui quoi faire, ne fais pas le travail à sa place. La POO repose sur 4 grandes idées (les 4 piliers) : encapsulation, abstraction, héritage, polymorphisme.",
       ],
       code: `heros.attaquer(gobelin)   # « Héros, attaque ce gobelin » : c'est LUI qui sait comment faire
 heros.boire(potion)        # il vérifie lui-même qu'il a la potion et ne dépasse pas ses PV max`,
@@ -65,9 +67,10 @@ heros.boire(potion)        # il vérifie lui-même qu'il a la potion et ne dépa
       id: "j1a-classe-objet",
       title: "Classe et objet : le plan et les maisons",
       learn: [
-        "**Classe** : le plan, le type. Écrite une fois. **Objet** (ou **instance**) : un exemplaire construit à partir du plan. **Instancier** : créer un objet.",
-        "Comme un plan d'architecte et les maisons : la classe `Monstre` décrit qu'un monstre a un `nom`, des `pv`, des `degats` et sait `attaquer(cible)` et `recevoir_degats(n)`. Mais la classe ne contient pas de PV : ce sont les **objets** qui en ont, chacun les siens (`slime` 20 PV, `gob` 30, `orc` 60).",
-        "On instancie en appelant la classe : `slime = Monstre(\"Slime\", 20, 3)`. `type(slime)` renvoie la classe de l'objet.",
+        "**Imagine un plan d'architecte** et les maisons construites avec. Le plan est dessiné une fois ; chaque maison est réelle, avec ses propres meubles.",
+        "La **classe** est le plan : `Monstre` dit qu'un monstre a un `nom`, des `pv`, des `degats`, et sait `attaquer`. L'**objet** (on dit aussi **instance**) est une maison : un vrai monstre, avec ses PV à lui.",
+        "La classe elle-même n'a pas de PV. Ce sont les objets qui en ont, chacun les siens : `slime` 20 PV, `gob` 30, `orc` 60.",
+        "Créer un objet s'appelle **instancier** : on appelle la classe comme une fonction, `slime = Monstre(\"Slime\", 20, 3)`. `type(slime)` dit de quelle classe il vient.",
       ],
       code: `class Monstre:
     def __init__(self, nom, pv, degats):
@@ -95,9 +98,10 @@ print(type(slime).__name__, slime.pv, gobelin.pv)`,
       id: "j1a-init-self",
       title: "Notre première classe : le héros",
       learn: [
-        "`class Hero:` définit un nouveau type. Convention : un nom en **PascalCase**. `__init__` est appelé **automatiquement à la création** de l'objet : il prépare son état de départ.",
-        "`self` désigne l'objet en cours. `self.nom = nom` range la valeur reçue dans un attribut **propre à cet objet**. `pv_max=100` est une valeur par défaut. `self.pv` et `self.xp` ne viennent pas des paramètres : tout héros commence avec tous ses PV et 0 XP.",
-        "Une **méthode** est une fonction définie dans la classe. Son premier paramètre est toujours `self`. Remarque du prof : `__init__` n'est pas un « constructeur » au sens strict (c'est `__new__` qui crée l'objet), mais on l'appelle ainsi par abus de langage.",
+        "**Pense au formulaire d'inscription** qu'on remplit à l'arrivée dans un club : nom, âge… Chaque nouveau membre commence par là.",
+        "`__init__` est ce formulaire. Python l'appelle **tout seul à la création** d'un objet, pour lui donner son état de départ. Le nom de la classe s'écrit en **PascalCase** : `Hero`, `MonstreVolant`.",
+        "`self` veut dire **« l'objet qu'on est en train de créer »**. `self.nom = nom` range le nom reçu dans **cet** objet. `self.pv` et `self.xp` ne viennent pas des paramètres : tout héros démarre avec tous ses PV et 0 XP. `pv_max=100` est une valeur par défaut.",
+        "Une **méthode** est une fonction écrite dans la classe ; son premier paramètre est toujours `self`. (Détail : on appelle `__init__` « constructeur », mais c'est `__new__` qui fabrique vraiment l'objet.)",
       ],
       code: `class Hero:
     def __init__(self, nom, pv_max=100):
@@ -129,9 +133,9 @@ print(type(slime).__name__, slime.pv, gobelin.pv)`,
       id: "j1a-utiliser",
       title: "Créer et utiliser un objet",
       learn: [
-        "`Hero(\"Aria\")` crée un objet : Python appelle `__init__` avec `nom = \"Aria\"` et `pv_max = 100`, la valeur par défaut.",
-        "`aria.recevoir_degats(30)` : on **demande à l'objet d'agir** ; ses PV passent de 100 à 70. `aria.est_vivant()` : les parenthèses **appellent** la méthode, qui renvoie `True` car 70 > 0.",
-        "**Chaque objet a son propre état** : Bob a 60 PV, Aria en a toujours 70. Blesser l'un ne change rien à l'autre.",
+        "`Hero(\"Aria\")` crée un héros. Python appelle `__init__` avec `nom = \"Aria\"` et `pv_max = 100` (la valeur par défaut).",
+        "`aria.recevoir_degats(30)` : on **demande à Aria d'agir**. Ses PV passent de 100 à 70. `aria.est_vivant()` : les parenthèses **lancent** la méthode, qui renvoie `True` (70 > 0).",
+        "**Chaque objet a son propre état**, comme chaque joueur a sa propre fiche. Bob a 60 PV, Aria en a toujours 70 : blesser l'un ne change rien à l'autre.",
       ],
       code: `class Hero:
     def __init__(self, nom, pv_max=100):
@@ -160,9 +164,10 @@ print(bob.pv, aria.pv)`,
       id: "j1a-self",
       title: "Le mystère de self",
       learn: [
-        "`self` n'a rien de magique : c'est **l'objet sur lequel on appelle la méthode**, passé automatiquement en premier argument. `aria.recevoir_degats(30)` est traduit par Python en `Hero.recevoir_degats(aria, 30)` : dans la méthode, `self` vaut `aria`. Ce n'est même pas un mot-clé : juste une convention de nom.",
-        "**Erreur 1, oublier self dans la définition** : `def recevoir_degats(degats):` donne `TypeError: takes 1 positional argument but 2 were given` (Python passe l'objet ET les dégâts). **Erreur 2, oublier `self.` devant l'attribut** : `pv -= degats` donne `UnboundLocalError: cannot access local variable 'pv'`.",
-        "**Erreur 3, oublier les parenthèses** : `if aria.est_vivant:` est **toujours vrai**, car on teste la méthode elle-même, pas son résultat.",
+        "`self` n'a rien de magique : c'est **l'objet à gauche du point**. Quand tu écris `aria.recevoir_degats(30)`, Python le traduit en `Hero.recevoir_degats(aria, 30)`. Dans la méthode, `self` vaut donc `aria`.",
+        "**Erreur 1 : oublier** `self` **dans la définition.** `def recevoir_degats(degats):` donne `TypeError: takes 1 positional argument but 2 were given`, car Python envoie l'objet ET les dégâts.",
+        "**Erreur 2 : oublier** `self.` **devant l'attribut.** `pv -= degats` donne `UnboundLocalError: cannot access local variable 'pv'` : Python cherche une variable locale `pv` qui n'existe pas.",
+        "**Erreur 3 : oublier les parenthèses.** `if aria.est_vivant:` est **toujours vrai**, car on teste la méthode elle-même, pas sa réponse.",
       ],
       code: `class Hero:
     def __init__(self, nom):
@@ -188,9 +193,10 @@ print(aria.pv)`,
       id: "j1a-attr-classe",
       title: "Attributs d'instance et attributs de classe",
       learn: [
-        "**Attribut d'instance** (`self.xxx`) : créé dans `__init__`, chaque objet a sa propre valeur. Aria et Bob ont chacun leur `nom` et leur `xp`.",
-        "**Attribut de classe** : défini dans la classe, **hors des méthodes**. Une seule valeur, **partagée par tous**. Idéal pour les **constantes** (`XP_PAR_NIVEAU = 100`) et les **compteurs** (`nb_heros`).",
-        "`Hero.nb_heros += 1` : on passe **par la classe** pour modifier le compteur commun. Avec `self.nb_heros += 1`, on créerait un attribut d'instance à la place. `aria.nb_heros` fonctionne **en lecture** : Python cherche d'abord dans l'objet, puis dans sa classe.",
+        "**Imagine une classe d'école.** Chaque élève a sa propre trousse (à lui seul). Le tableau au mur, lui, est le même pour tous.",
+        "Un **attribut d'instance** (`self.xp`, créé dans `__init__`) est la trousse : chaque objet a sa propre valeur.",
+        "Un **attribut de classe** (écrit dans la classe, hors des méthodes) est le tableau : **une seule valeur, partagée par tous**. Parfait pour une constante (`XP_PAR_NIVEAU = 100`) ou un compteur (`nb_heros`).",
+        "Pour changer le compteur commun, on passe **par la classe** : `Hero.nb_heros += 1`. Avec `self.nb_heros += 1`, on créerait une valeur à part dans l'objet. En lecture, `aria.nb_heros` marche : Python cherche dans l'objet, puis dans la classe.",
       ],
       code: `class Hero:
     nb_heros = 0                  # attribut de CLASSE : partagé
@@ -220,9 +226,10 @@ print(Hero.XP_PAR_NIVEAU)`,
       id: "j1a-liste-partagee",
       title: "Le piège de la liste partagée",
       learn: [
-        "Dans `class Sac: objets = []`, `objets` est un **attribut de classe** : il n'existe **qu'une seule liste**, partagée par tous les sacs.",
-        "`s1.objets.append(\"épée\")` ne crée rien : il **modifie cette liste commune**. `s2` « reçoit » donc l'épée.",
-        "La correction : créer la liste dans `__init__` avec `self.objets = []`. Chaque objet a alors la sienne. **Règle : pas de liste, de dictionnaire ni de set en attribut de classe, sauf si le partage est voulu.** On retrouvera le même piège avec les dataclasses.",
+        "**Imagine un seul sac à dos pour toute la classe**, que chacun croit être le sien. Tom y met son épée… et Léa la retrouve dans « son » sac.",
+        "C'est ce qui arrive avec `class Sac: objets = []` : `objets` est un attribut de classe, donc il n'existe **qu'une seule liste**, partagée par tous les sacs. `s1.objets.append(\"épée\")` modifie cette liste commune : `s2` « reçoit » l'épée.",
+        "La correction : créer la liste dans `__init__` avec `self.objets = []`. Chaque sac a alors la sienne.",
+        "**La règle** : pas de liste, de dictionnaire ni de set en attribut de classe, sauf si le partage est voulu. On retrouvera ce piège avec les dataclasses.",
       ],
       code: `class Sac:
     objets = []                # PIÈGE : une seule liste pour tous !
@@ -249,9 +256,10 @@ print(s4.objets)`,
       id: "j1a-methodes-etat",
       title: "Des méthodes qui font évoluer l'objet",
       learn: [
-        "Une méthode peut **lire** l'état, le **modifier** et **renvoyer** une information. `gagner_xp` fait les trois.",
-        "Le calcul : `self.xp // Hero.XP_PAR_NIVEAU + 1`. La division entière `//` donne 0 pour 60 XP (niveau 1) et 1 pour 120 XP (niveau 2). Premier appel, 60 XP : pas de niveau gagné, `False`. Deuxième appel, 120 XP : niveau 2, `True`.",
-        "La règle du jeu est **au même endroit que les données** : impossible de l'oublier ailleurs. La **docstring** décrit la méthode ; VS Code l'affiche au survol.",
+        "Une méthode peut faire trois choses : **lire** l'état, le **modifier**, et **renvoyer** une réponse. `gagner_xp` fait les trois.",
+        "Le niveau se calcule avec `self.xp // Hero.XP_PAR_NIVEAU + 1`. Le `//` est la division entière (sans virgule) : 60 // 100 = 0, donc niveau 1 ; 120 // 100 = 1, donc niveau 2.",
+        "Premier appel (60 XP) : pas de nouveau niveau, la méthode renvoie `False`. Deuxième appel (120 XP) : niveau 2, elle renvoie `True`.",
+        "La règle du jeu vit **à côté des données** : impossible de l'oublier ailleurs. La **docstring** (le texte entre `\"\"\"` sous le `def`) décrit la méthode ; VS Code l'affiche au survol.",
       ],
       code: `class Hero:
     XP_PAR_NIVEAU = 100
@@ -284,9 +292,9 @@ print(aria.gagner_xp(60), aria.gagner_xp(60), aria.niveau)`,
       id: "j1a-bourse",
       title: "Entraînement 1 · La bourse du héros",
       learn: [
-        "Premier entraînement (★☆☆) : une classe `Bourse` qui gère l'or du héros. Sortie attendue du support : `Bourse(50)`, puis `ajouter(30)` donne `or_` = 80 ; `depenser(100)` renvoie `False` (pas assez d'or) ; `depenser(20)` renvoie `True`. Avec une autre bourse de 10, `Bourse.total_en_jeu` vaut 70 (60 + 10).",
-        "Ce qu'il faut combiner : un **attribut d'instance** `or_` (le `_` final évite le mot-clé `or`), des **méthodes** qui modifient l'état et renvoient un booléen, et un **attribut de classe** `total_en_jeu` qui suit tout l'or de toutes les bourses.",
-        "L'énoncé (`exercices/ex1_bourse.py`) ajoute des gardes : `Bourse(-5)`, `ajouter(0)` et `depenser(-1)` lèvent une `ValueError`. Un montant absurde est une **erreur** ; manquer d'or n'en est pas une : `depenser` renvoie simplement `False`.",
+        "Entraînement ★☆☆ : une classe `Bourse` qui gère l'or du héros. Résultat attendu : `Bourse(50)`, puis `ajouter(30)` donne 80 ; `depenser(100)` renvoie `False` (pas assez) ; `depenser(20)` renvoie `True`. Avec une autre bourse de 10, `Bourse.total_en_jeu` vaut 70.",
+        "Il faut : un attribut d'instance `or_` (le `_` final évite le mot réservé `or`), des méthodes qui changent l'or et renvoient vrai/faux, et un attribut de classe `total_en_jeu` qui additionne l'or de toutes les bourses.",
+        "L'énoncé ajoute des gardes : `Bourse(-5)`, `ajouter(0)` et `depenser(-1)` lèvent une `ValueError`. **Un montant absurde est une erreur. Manquer d'or n'en est pas une** : `depenser` renvoie simplement `False`.",
       ],
       code: `b = Bourse(50)
 b.ajouter(30)
@@ -308,9 +316,10 @@ print(Bourse.total_en_jeu)  # 70`,
       id: "j1a-invariant",
       title: "Encapsulation : garantir un invariant",
       learn: [
-        "L'**encapsulation**, c'est l'idée que l'objet est **responsable de ses propres données** : personne ne doit pouvoir le mettre dans un état incohérent. **Avant** : tout le monde modifie `pv` (`aria.pv = -40`, `aria.pv = 9999`, `aria.pv = \"beaucoup\"` qui plantera plus tard).",
-        "**Après** : les PV sont rangés dans `_pv`, et seules deux méthodes y touchent. Un **invariant** est une règle toujours vraie pour l'objet : ici, les PV restent entre 0 et `pv_max`. `max(0, …)` empêche de descendre sous 0 (100 − 140 = −40 ramené à 0) ; `min(self.pv_max, …)` empêche de dépasser le maximum (0 + 9999 ramené à 100).",
-        "À retenir : un objet doit toujours rester dans un **état valide**. On n'expose pas les données brutes : on expose des **comportements** qui respectent les règles. Il suffit alors de vérifier deux méthodes pour garantir la règle.",
+        "**Imagine un compte en banque.** Tu ne peux pas ouvrir le coffre et écrire « −40 € » toi-même : tu passes par le guichet, qui vérifie chaque opération.",
+        "L'**encapsulation**, c'est ça : l'objet est **responsable de ses données**. Sans elle, tout le monde peut écrire `aria.pv = -40`, `aria.pv = 9999`, ou même `aria.pv = \"beaucoup\"`.",
+        "Avec elle, les PV sont rangés dans `_pv`, et seules deux méthodes y touchent. Elles font respecter un **invariant** : une règle toujours vraie, ici « les PV restent entre 0 et `pv_max` ». `max(0, …)` bloque en bas, `min(self.pv_max, …)` bloque en haut.",
+        "À retenir : on ne laisse pas toucher aux données brutes ; on offre des **actions** qui respectent les règles. Il suffit alors de vérifier deux méthodes pour être sûr de la règle.",
       ],
       code: `class Hero:
     def __init__(self, nom):
@@ -345,9 +354,10 @@ print(aria._pv)`,
       id: "j1a-visibilite",
       title: "Public, _protégé, __privé : les conventions",
       learn: [
-        "**Pas de vrai « private » en Python** : le langage ne bloque rien. On s'appuie sur des **conventions de nommage**. `self.nom` : public. `self._contenu` (un underscore) : **usage interne** ; l'accès reste possible, mais collègues et outils comprennent qu'il ne faut pas y toucher.",
-        "`self.__code` (deux underscores) : Python le **renomme** en `_Coffre__code` (le **name mangling**). C'est pourquoi `c.__code` échoue avec une `AttributeError`, alors que `c._Coffre__code` marche. Cela sert surtout à éviter les collisions de noms en héritage.",
-        "En pratique : `_` simple pour presque tout, `__` rarement. Comparaison : en Java, `private`, `protected`, `public` sont contrôlés par le compilateur ; en Python, c'est une question de convention. En UML : `+` public, `#` protégé, `-` privé.",
+        "**Pense aux panneaux « Réservé au personnel »** : rien ne t'empêche physiquement d'entrer, mais tout le monde comprend qu'il ne faut pas.",
+        "En Python, c'est pareil : **rien n'est vraiment privé**, on utilise des conventions de nom. `self.nom` : public, tout le monde peut l'utiliser. `self._contenu` (un `_`) : **usage interne**, « ne touchez pas ».",
+        "`self.__code` (deux `_`) : Python le **renomme** en `_Coffre__code` (on appelle ça le *name mangling*). Donc `c.__code` donne `AttributeError`, mais `c._Coffre__code` marche. Ça sert surtout à éviter des collisions de noms avec l'héritage.",
+        "En pratique : un seul `_` pour presque tout, deux rarement. En Java, `private` est bloqué par le compilateur ; en Python, c'est une politesse. En UML : `+` public, `#` protégé, `-` privé.",
       ],
       code: `class Coffre:
     def __init__(self):
@@ -376,9 +386,10 @@ print(c._Coffre__code)       # le « name mangling »`,
       id: "j1a-property",
       title: "@property : un attribut… contrôlé",
       learn: [
-        "Le vrai stockage est `_pv` ; `pv`, sans underscore, est la **porte d'entrée publique**. `@property` transforme la méthode `pv` en attribut : on écrit `aria.pv`, **sans parenthèses**. C'est le **getter**. `@pv.setter` définit ce qui se passe à l'écriture `aria.pv = …` ; les deux méthodes portent **le même nom**.",
-        "`max(0, min(valeur, self.pv_max))` borne la valeur entre 0 et le maximum : la règle est appliquée **à chaque écriture**. De l'extérieur, `pv` s'utilise comme un attribut normal : `aria.pv -= 130` appelle le getter (100), calcule −30, puis appelle le setter qui ramène à 0.",
-        "C'est **la façon pythonique** : pas de `get_pv()` ni de `set_pv()` comme en Java. Avantage énorme : on peut commencer avec un attribut simple et le transformer en propriété plus tard, **sans changer le code qui l'utilise**.",
+        "**Imagine un videur à l'entrée d'une boîte** : de l'extérieur, on entre normalement par la porte, mais il vérifie chaque personne.",
+        "`@property` est ce videur. Le vrai stockage est `_pv` ; `pv` (sans `_`) est la porte publique. On écrit `aria.pv` **sans parenthèses**, comme un attribut normal : c'est le **getter** (la lecture).",
+        "`@pv.setter` décide de ce qui se passe à l'**écriture** `aria.pv = …` : c'est le **setter**. Les deux méthodes portent le même nom. Ici, `max(0, min(valeur, self.pv_max))` garde toujours la valeur entre 0 et le maximum.",
+        "Exemple : `aria.pv -= 130` lit 100 (getter), calcule −30, puis le setter ramène à 0. C'est la façon Python de faire : pas de `get_pv()` / `set_pv()` comme en Java, et on peut ajouter la propriété plus tard sans changer le code qui utilise `pv`.",
       ],
       code: `class Hero:
     def __init__(self, nom, pv_max=100):
@@ -416,9 +427,10 @@ print(aria.pv)`,
       id: "j1a-property-calculee",
       title: "Propriétés calculées et lecture seule",
       learn: [
-        "**Lecture seule** : `nom` a un getter mais **pas de setter**. Toute écriture lève `AttributeError: property 'nom' of 'Hero' object has no setter`.",
-        "**Propriété calculée** : `est_vivant` ne stocke rien. Sa valeur est **recalculée à chaque lecture** à partir de `_pv` : elle ne peut pas être désynchronisée. Si `est_vivant` était un attribut booléen, il faudrait penser à le mettre à jour à chaque perte de PV. Sans parenthèses : `aria.est_vivant`, pas `aria.est_vivant()`.",
-        "Bon réflexe : **si une valeur se déduit des autres, n'en faites pas un attribut, faites-en une propriété** (`pourcentage_pv = round(100 * self._pv / self.pv_max)`).",
+        "**Lecture seule** : une propriété avec un getter mais **sans setter**. Si on essaie d'écrire `aria.nom = ...`, Python refuse : `AttributeError: property 'nom' of 'Hero' object has no setter`.",
+        "**Propriété calculée** : `est_vivant` ne stocke rien. Elle est **recalculée à chaque lecture** à partir de `_pv`, comme un compteur de vitesse qui lit la vraie vitesse. Elle ne peut donc jamais être fausse. On l'écrit sans parenthèses : `aria.est_vivant`.",
+        "Si `est_vivant` était un booléen stocké, il faudrait penser à le mettre à jour à chaque perte de PV… et un jour on l'oublierait.",
+        "**Bon réflexe** : si une valeur se déduit des autres, n'en fais pas un attribut, fais-en une propriété (par exemple `pourcentage_pv`).",
       ],
       code: `class Hero:
     def __init__(self, nom, pv_max=100):
@@ -456,8 +468,9 @@ print(aria.est_vivant, aria.pourcentage_pv)`,
       id: "j1a-jauge",
       title: "Entraînement 2 · La jauge de mana",
       learn: [
-        "Deuxième entraînement (★★☆) : une `Jauge` de mana. Sortie attendue du support : `Jauge(100)`, puis `mana.valeur -= 40` donne `pourcentage` 60 et l'affichage `[######----] 60/100` ; `mana.valeur = 500` est ramené à 100 ; `mana.maximum = 200` lève `AttributeError`.",
-        "Ce qu'il faut combiner : `valeur` en **propriété bornée** (getter + setter), `maximum` en **lecture seule**, `pourcentage` en **propriété calculée**. `__str__`, vu en détail plus tard, est simplement la méthode appelée par `print()`. Pour les rapides : `regenerer(points)` qui ne dépasse pas le maximum.",
+        "Entraînement ★★☆ : une `Jauge` de mana. Résultat attendu : `Jauge(100)`, puis `mana.valeur -= 40` donne un `pourcentage` de 60 et l'affichage `[######----] 60/100`. `mana.valeur = 500` est ramené à 100. `mana.maximum = 200` lève `AttributeError`.",
+        "Il faut combiner trois choses : `valeur` en **propriété bornée** (getter + setter), `maximum` en **lecture seule**, `pourcentage` en **propriété calculée**.",
+        "`__str__` est simplement la méthode que `print()` appelle pour afficher l'objet (on la verra en détail plus loin). Pour les rapides : `regenerer(points)`, sans dépasser le maximum.",
       ],
       code: `mana = Jauge(100)
 mana.valeur -= 40

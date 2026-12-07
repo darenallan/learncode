@@ -166,9 +166,10 @@ class Discrete(OptionDeMission):
         id: "tpa-principe",
         title: "Le principe du TP",
         learn: [
-          "Vous construisez, morceau par morceau, le logiciel d'une **guilde d'aventuriers** : recrutement, équipement, contrats, missions, trésorerie, cérémonies. Chaque pattern arrive **exactement là où il devient la solution naturelle** d'un problème. Pour chacun, la même recette : **1. le problème** (ce qui coince sans le pattern), **2. les étapes** (du code à taper, expliqué ligne à ligne), **3. Testez** (un essai et le résultat attendu, **au caractère près**), **4. À vous** (une petite extension à écrire seul).",
-          "Les règles du jeu : **tapez le code, ne le copiez-collez pas** ; faites les patterns **dans l'ordre** (chaque partie réutilise les précédentes) ; **ne passez pas à la suite** tant que le test n'affiche pas exactement le résultat attendu. Les « À vous » ne donnent pas de code : c'est là que vous vérifiez que vous savez faire seul.",
-          "Quatre fichiers dans `guilde/` : `creation.py` (partie 1 : fabriques, builder, prototype, singleton), `structure.py` (partie 2 : adapter, decorator, composite, proxy, facade), `comportement.py` (partie 3 : strategy, observer, command, state, template, iterator, chain), `main.py` (le boss final : les 18 patterns ensemble), plus `essai.py`, votre brouillon de test, remplacé à chaque « Testez ».",
+          "Dans ce TP, tu construis petit à petit le logiciel d'une **guilde d'aventuriers** : recrutement, équipement, contrats, missions, trésorerie. Chaque pattern arrive **pile au moment où il règle un vrai problème**.",
+          "Chaque étape suit la même recette : **1. le problème** (ce qui coince sans le pattern) ; **2. les étapes** (le code, expliqué) ; **3. Testez** (un essai et le résultat attendu, **au caractère près**) ; **4. À vous** (une petite extension à écrire seul).",
+          "Les règles : **tape le code**, ne le copie-colle pas (c'est en l'écrivant qu'on comprend) ; fais les patterns **dans l'ordre** ; **ne passe pas à la suite** tant que l'essai n'affiche pas exactement le résultat attendu.",
+          "Quatre fichiers dans `guilde/` : `creation.py` (partie 1), `structure.py` (partie 2), `comportement.py` (partie 3), `main.py` (le boss final). Plus `essai.py`, ton brouillon, remplacé à chaque « Testez ».",
         ],
         retiens: "Problème → étapes → Testez (au caractère près) → À vous : on ne passe à la suite que quand le test est exact.",
         ex: [
@@ -181,9 +182,9 @@ class Discrete(OptionDeMission):
         id: "tpa-fabrique",
         title: "1 · Fabrique simple : le bureau de recrutement",
         learn: [
-          "**Le problème** : la guilde recrute des guerriers, des mages et des voleurs. Si chaque fichier écrit `Aventurier(\"Borin\", \"guerrier\", 35, 9)` dans son coin, les chiffres finiront par diverger. Il faut **une seule porte d'entrée** pour recruter.",
-          "**Les étapes** : la donnée `Aventurier` (`@dataclass` écrit `__init__` et `__repr__` ; les champs avec une valeur par défaut viennent toujours après les autres) ; **une fonction par rôle** (les chiffres d'un rôle ne sont écrits qu'à un seul endroit) ; le **registre** `RECETTES` qui associe un rôle à une **fonction** (sans parenthèses : on ne l'appelle pas encore) et la porte d'entrée `creer_aventurier`.",
-          "Aucune cascade de `if role == ...` : ajouter un rôle = **une fonction + une ligne dans `RECETTES`**.",
+          "**Le problème** : la guilde recrute des guerriers, des mages et des voleurs. Si chaque fichier écrit `Aventurier(\"Borin\", \"guerrier\", 35, 9)` dans son coin, les chiffres finiront par être différents d'un fichier à l'autre. Il faut **un seul bureau de recrutement**.",
+          "**Les étapes** : la donnée `Aventurier` (une dataclass) ; **une fonction par rôle** (`creer_guerrier`…), pour que les chiffres d'un rôle soient écrits à un seul endroit ; le **registre** `RECETTES`, un dictionnaire qui associe un rôle à sa fonction (sans parenthèses : on range la fonction, on ne l'appelle pas encore) ; et la porte d'entrée `creer_aventurier`.",
+          "Aucun `if role == ...` : ajouter un rôle = **une fonction + une ligne dans** `RECETTES`.",
         ],
         code: `${AVENTURIER}
 
@@ -210,8 +211,9 @@ RECETTES["pretre"] = creer_pretre`, tests: `assert creer_aventurier("Ysolde", "p
         id: "tpa-factory-method",
         title: "2 · Factory Method : les quêtes du tableau",
         learn: [
-          "**Le problème** : toutes les quêtes se publient de la même façon (un type, un titre, une récompense). **Seule la récompense change** selon le type de quête. On veut écrire la publication une seule fois.",
-          "**Les étapes** : la classe mère `Quete(ABC)` écrit `publier()` **une seule fois** ; elle appelle `self.creer_recompense()`, **la méthode fabrique**, abstraite : chaque sous-classe doit l'écrire, et `Quete(...)` seule est impossible. Les filles (`QueteDeChasse`, `QueteDEscorte`) ne réécrivent pas `publier()` : elles ne fournissent que ce qui change (et leur `TYPE`).",
+          "**Le problème** : toutes les quêtes se publient pareil (un type, un titre, une récompense) ; **seule la récompense change**. On veut écrire la publication une seule fois.",
+          "**Les étapes** : la mère `Quete(ABC)` écrit `publier()` **une fois**, et appelle `self.creer_recompense()` : c'est **la méthode fabrique**, le trou à remplir (abstraite). Les filles (`QueteDeChasse`, `QueteDEscorte`) donnent seulement leur `TYPE` et leur récompense.",
+          "Comme `creer_recompense` est abstraite, on ne peut pas créer une `Quete` toute seule : il faut une fille.",
         ],
         code: `from abc import ABC, abstractmethod
 
@@ -290,8 +292,8 @@ class QueteDExploration(Quete):
         id: "tpa-abstract-factory",
         title: "3 · Abstract Factory : l'équipement par région",
         learn: [
-          "**Le problème** : une expédition part vers le **Nord** (hache, manteau de fourrure) ou le **Désert** (cimeterre, turban). Un aventurier avec une hache *et* un turban, c'est un bug : les objets doivent rester **cohérents par famille**.",
-          "**Les étapes** : le contrat `FabriqueDEquipement` (une fabrique sait créer **toute une famille** : une arme et une tenue) ; une fabrique par région (`FabriqueDuNord`, `FabriqueDuDesert`) qui ne produit que des objets de **sa** région ; le client `equiper(aventurier, fabrique)` ne connaît que le contrat : **aucun if sur la région**.",
+          "**Le problème** : une expédition part vers le **Nord** (hache, manteau de fourrure) ou le **Désert** (cimeterre, turban). Une hache avec un turban, c'est un bug : l'équipement doit rester **assorti**.",
+          "**Les étapes** : le contrat `FabriqueDEquipement` (une fabrique crée **toute une famille** : une arme et une tenue) ; une fabrique par région, qui ne produit que des objets de **sa** région ; et le client `equiper(aventurier, fabrique)`, qui ne connaît que le contrat : **aucun if sur la région**.",
         ],
         code: `from abc import ABC, abstractmethod
 
@@ -387,9 +389,9 @@ class FabriqueDesMarais(FabriqueDEquipement):
         id: "tpa-builder",
         title: "4 · Builder : le contrat sur mesure",
         learn: [
-          "**Le problème** : un contrat a deux champs **obligatoires** (client, mission) et plein d'**options** (prime, clauses…). Un constructeur à sept paramètres devient illisible, et certaines règles ne se vérifient qu'**à la fin**.",
-          "**Les étapes** : le produit final `Contrat`, **`@dataclass(frozen=True)`** (une fois signé, il ne peut plus être modifié) ; le `ContratBuilder` dont chaque méthode (`pour`, `mission`, `prime`, `clause`) règle **un** détail puis **renvoie `self`** (l'« interface fluide ») ; et `signer()`, qui **vérifie tout à la fin** puis livre un `Contrat` complet. Aucun contrat à moitié rempli ne peut exister.",
-          "La prime vaut **10 par défaut** ; les clauses sont accumulées dans une liste, puis converties en `tuple` à la signature.",
+          "**Le problème** : un contrat a deux champs **obligatoires** (client, mission) et plein d'**options** (prime, clauses…). Un constructeur à sept paramètres est illisible, et certaines règles ne se vérifient qu'**à la fin**.",
+          "**Les étapes** : le produit `Contrat`, **figé** (`frozen=True`) : une fois signé, on ne le modifie plus. Le `ContratBuilder` : chaque méthode (`pour`, `mission`, `prime`, `clause`) règle **un** détail puis **renvoie** `self`, pour enchaîner. Et `signer()`, qui **vérifie tout** puis livre le contrat complet.",
+          "La prime vaut **10 par défaut**. Les clauses sont gardées dans une liste, puis transformées en `tuple` à la signature.",
         ],
         code: `${BUILDER}
 
@@ -419,9 +421,9 @@ def contrat_standard(client, mission):
         id: "tpa-prototype",
         title: "5 · Prototype : les monstres du bestiaire",
         learn: [
-          "**Le problème** : le bestiaire garde des monstres **modèles**. Pour une variante (« comme le troll, mais plus fort »), on ne recrée pas tout : on **clone** le modèle, puis on modifie le clone.",
-          "**Les étapes** : `Monstre` est une dataclass avec `butin: list = field(default_factory=list)` (une nouvelle liste pour chaque monstre, jamais `= []`, jour 1). Le `Bestiaire` commence **volontairement** avec `copy.copy` pour **voir** le piège : le modèle reçoit la couronne du clone ! La correction : `copy.deepcopy`.",
-          "`copy.copy` copie le monstre mais **partage sa liste** `butin` (les deux pointent vers la même liste). `copy.deepcopy` copie aussi tout ce que le monstre contient : le clone a sa propre liste.",
+          "**Le problème** : le bestiaire garde des monstres **modèles**. Pour une variante (« comme le troll, mais plus fort »), on **clone** le modèle et on change seulement ce qui diffère.",
+          "**Les étapes** : `Monstre` est une dataclass avec `butin: list = field(default_factory=list)` (chaque monstre a sa propre liste). Le `Bestiaire` commence **exprès** avec `copy.copy`… et le modèle reçoit la couronne du clone ! On corrige avec `copy.deepcopy`.",
+          "Pourquoi ? `copy.copy` copie le monstre mais **partage** sa liste `butin`. `copy.deepcopy` copie **tout**, liste comprise.",
         ],
         code: `import copy
 from dataclasses import dataclass, field
@@ -509,9 +511,9 @@ for numero in range(1, 4):
         id: "tpa-singleton",
         title: "6 · Singleton : la trésorerie unique (et sa critique)",
         learn: [
-          "**Le problème** : la guilde n'a qu'**une** caisse. Si chaque fichier crée sa propre `Tresorerie()`, chacun compte son or de son côté et les comptes divergent.",
-          "**Les étapes** : `__new__` **fabrique** l'objet (avant `__init__`) : on peut donc renvoyer un objet déjà existant. Premier appel : on crée l'instance et on met le solde à 100 ; ensuite, toujours la même. **Pas de `__init__` ici** : il s'exécuterait à chaque `Tresorerie()` et remettrait le solde à 100 ! `payer` lève `ValueError(\"Caisse insuffisante\")` si le montant dépasse le solde.",
-          "**La version recommandée : recevoir la caisse.** `verser_prime(aventurier, montant, tresorerie)` reçoit la caisse **en paramètre** : c'est l'injection de dépendances du jour 3. En test, on peut lui donner une **fausse caisse**. Le Singleton est un **état global caché** ; quand c'est possible, préférez passer l'objet en paramètre.",
+          "**Le problème** : la guilde n'a qu'**une** caisse. Si chaque fichier crée sa propre `Tresorerie()`, chacun compte son or dans son coin.",
+          "**Les étapes** : `__new__` fabrique l'objet (avant `__init__`). Au premier appel, on crée la caisse avec 100 po ; ensuite, on renvoie toujours la même. **Pas de** `__init__` : il remettrait le solde à 100 à chaque appel ! `payer` lève `ValueError(\"Caisse insuffisante\")` si on n'a pas assez.",
+          "**La version recommandée** : `verser_prime(aventurier, montant, tresorerie)` **reçoit** la caisse en paramètre (l'injection du jour 3). En test, on lui donne une **fausse caisse**. Le Singleton cache une variable globale : quand c'est possible, passe l'objet en paramètre.",
         ],
         code: `${TRESORERIE}
 
@@ -549,9 +551,9 @@ class FausseCaisse:
         id: "tpa-adapter",
         title: "7 · Adapter : l'ancien registre de réputation",
         learn: [
-          "**Le problème** : l'administration royale fournit la réputation des clients avec une vieille classe **qu'on ne peut pas modifier**, qui répond par une **lettre** (A à E). Notre guilde veut un **score sur 100**. On ouvre `structure.py`, qui réutilise le builder et la trésorerie de la partie 1.",
-          "**Les étapes** : `RegistreRoyal.cote(nom)` renvoie `\"ABCDE\"[len(nom) % 5]` (code hérité, à recopier tel quel). `AdaptateurRegistre` **contient** l'ancien objet (composition) et **traduit** : `SCORES = {\"A\": 100, \"B\": 80, \"C\": 60, \"D\": 40, \"E\": 20}`, `score(nom)` et `est_fiable(nom)` (score ≥ 60).",
-          "`ReputationEnMemoire(scores)` a **les mêmes méthodes** que l'adaptateur : le reste du code peut utiliser l'un ou l'autre (pratique pour les tests).",
+          "**Le problème** : l'administration royale donne la réputation des clients avec une vieille classe **qu'on n'a pas le droit de modifier**, qui répond par une **lettre** (A à E). La guilde, elle, veut un **score sur 100**.",
+          "**Les étapes** : `RegistreRoyal.cote(nom)` renvoie `\"ABCDE\"[len(nom) % 5]` (le vieux code). `AdaptateurRegistre` **range** le vieux registre dans un attribut et **traduit** la lettre : `SCORES = {\"A\": 100, \"B\": 80, \"C\": 60, \"D\": 40, \"E\": 20}`, avec `score(nom)` et `est_fiable(nom)` (score ≥ 60).",
+          "`ReputationEnMemoire(scores)` a **les mêmes méthodes** : le reste du code peut utiliser l'un ou l'autre, ce qui est pratique pour tester.",
         ],
         code: `class RegistreRoyal:
     """Code de l'administration royale : NE PAS MODIFIER."""
@@ -589,8 +591,8 @@ def accepter_contrat(client, reputation):
         title: "8 · Decorator : les missions à options",
         learn: [
           "**Le problème** : une mission peut être **urgente** (prime × 1,5), **discrète** (prime + 30)… et les options se cumulent. Une sous-classe par combinaison ? Avec 3 options, il en faudrait 8. Non.",
-          "**Les étapes** : la `Mission` de base (`titre()`, `prime()`) ; le décorateur de base `OptionDeMission`, qui **A une mission et offre les MÊMES méthodes qu'elle** (par défaut : on délègue) ; les options `Urgente` et `Discrete`, qui ne redéfinissent que ce qui change. Chaque option demande la valeur à la couche du dessous, puis la modifie : les couches **s'empilent**.",
-          "**L'ordre des couches compte** : `Urgente(Discrete(escorte))` → (40 + 30) × 1,5 = 105.0 ; `Discrete(Urgente(escorte))` → 40 × 1,5 + 30 = 90.0.",
+          "**Les étapes** : la `Mission` de base (`titre()`, `prime()`) ; l'option de base `OptionDeMission`, qui **a une mission** et offre **les mêmes méthodes** (par défaut, elle passe la question à la mission) ; puis `Urgente` et `Discrete`, qui ne réécrivent que ce qu'elles changent. Les couches **s'empilent**.",
+          "**L'ordre compte** : `Urgente(Discrete(escorte))` → (40 + 30) × 1,5 = 105.0 ; `Discrete(Urgente(escorte))` → 40 × 1,5 + 30 = 90.0.",
         ],
         code: `${MISSION}
 escorte = Mission("Escorter le marchand", 40)
@@ -612,8 +614,8 @@ class Nocturne(OptionDeMission):
         id: "tpa-composite",
         title: "9 · Composite : escouades et compagnies",
         learn: [
-          "**Le problème** : on envoie en mission un aventurier seul, une escouade, ou une compagnie d'escouades. On veut calculer la puissance totale **sans jamais demander** « est-ce un groupe ? ».",
-          "**Les étapes** : retour dans `creation.py` : l'aventurier apprend à répondre (`puissance()` = sa force ; `cout_journalier()` = 2 + force // 4) ; un aventurier seul est une **feuille**. L'`Escouade` répond avec **les MÊMES méthodes** : `recruter(membre)` accepte un aventurier OU une escouade et renvoie `self` ; `puissance()` additionne celle de chaque membre (si un membre est une escouade, elle fait pareil, et ainsi de suite) ; `cout_journalier()` fait le même calcul en version courte avec `sum(...)`.",
+          "**Le problème** : on envoie en mission un aventurier seul, une escouade, ou une compagnie d'escouades. On veut leur puissance totale **sans jamais demander** « est-ce un groupe ? ».",
+          "**Les étapes** : l'aventurier apprend à répondre : `puissance()` = sa force, `cout_journalier()` = 2 + force // 4. C'est une **feuille**. L'`Escouade` répond **avec les mêmes méthodes** : `recruter(membre)` accepte un aventurier OU une escouade ; `puissance()` additionne celle de chaque membre (une escouade dans l'escouade fait pareil, et ainsi de suite).",
         ],
         code: `${AVENTURIER}
 
@@ -691,9 +693,9 @@ class Escouade:
         id: "tpa-proxy",
         title: "10 · Proxy : les archives lentes et secrètes",
         learn: [
-          "**Le problème** : les archives sont dans une crypte : chaque consultation est **lente**. Et certains dossiers sont **réservés** au rang or. On veut ajouter un cache et un contrôle d'accès **sans toucher aux archives**.",
-          "**Les étapes** : l'objet réel `ArchivesCrypte` (un compteur de classe `consultations` permet de vérifier combien de fois on descend vraiment). Proxy n° 1, `ArchivesEnCache` : **la MÊME méthode** `dossier(sujet)` ; on ne descend à la crypte que la **première** fois pour chaque sujet. Proxy n° 2, `ArchivesProtegees` : `SECRETS = [\"dragon noir\"]` ; si le lecteur n'est pas de rang or, `PermissionError(\"Rang or requis\")`, sinon on délègue.",
-          "Les proxys s'empilent : **protection → cache → crypte**. Même structure que Decorator, intention différente : un Proxy **contrôle l'accès** (cache, droits, journal…).",
+          "**Le problème** : les archives sont dans une crypte, chaque visite est **lente**. Et certains dossiers sont **réservés** au rang or. On veut un cache et un contrôle d'accès **sans toucher aux archives**.",
+          "**Les étapes** : l'objet réel `ArchivesCrypte` (son compteur `consultations` montre combien de fois on descend vraiment). Proxy n° 1, `ArchivesEnCache` : **même méthode** `dossier(sujet)`, mais on ne descend qu'**une fois** par sujet. Proxy n° 2, `ArchivesProtegees` : pour un secret (`\"dragon noir\"`), un lecteur qui n'est pas or reçoit `PermissionError(\"Rang or requis\")`.",
+          "Les proxys s'empilent : **protection → cache → crypte**. Même forme que le Decorator, mais l'intention est de **contrôler l'accès**.",
         ],
         code: `class ArchivesCrypte:
     consultations = 0                          # compteur, pour vérifier
@@ -765,9 +767,9 @@ class ArchivesJournalisees:
         id: "tpa-facade",
         title: "11 · Facade : le guichet de la guilde",
         learn: [
-          "**Le problème** : pour déposer une mission, il faut vérifier la réputation, rédiger le contrat, encaisser une caution, afficher la mission… Un client ne devrait pas avoir à connaître toute cette machinerie.",
-          "**Les étapes** : `Guichet(reputation)` (reçue en paramètre : facile à tester) et sa méthode `deposer_mission(client, texte, prime)` qui **orchestre** : **(1)** réputation (sinon `\"Refusé : réputation de <client> insuffisante\"`), **(2)** contrat avec le `ContratBuilder`, **(3)** caution de `prime // 10` encaissée par la `Tresorerie()`, **(4)** affichage d'une `Mission` sur le `tableau`. Puis `bilan()` : `\"<n> mission(s), caisse : <solde> po\"`.",
-          "Le guichet **coordonne** : il appelle les autres objets, il ne calcule rien lui-même. Le client n'appelle qu'une méthode. Une Facade offre une **interface simple** devant un sous-système compliqué ; elle orchestre, elle ne devient pas une classe dieu.",
+          "**Le problème** : pour déposer une mission, il faut vérifier la réputation, rédiger le contrat, encaisser une caution, afficher la mission… Un client ne devrait pas avoir à connaître tout ça.",
+          "**Les étapes** : `Guichet(reputation)` (reçue en paramètre, pour pouvoir tester) et `deposer_mission(client, texte, prime)` qui enchaîne : **(1)** la réputation (sinon « Refusé : réputation de … insuffisante ») ; **(2)** le contrat avec le `ContratBuilder` ; **(3)** une caution de `prime // 10` dans la `Tresorerie()` ; **(4)** la `Mission` affichée au tableau. Puis `bilan()`.",
+          "Le guichet **coordonne**, il ne calcule rien lui-même. Le client n'appelle qu'une seule méthode.",
         ],
         code: `${TRESORERIE}
 ${BUILDER}

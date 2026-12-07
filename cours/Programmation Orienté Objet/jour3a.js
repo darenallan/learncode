@@ -12,9 +12,10 @@ COURS.day("poo", {
       id: "j3a-legacy",
       title: "Le vieux moteur que personne n'ose toucher",
       learn: [
-        "Le studio a retrouvé `moteur/legacy.py` : une classe `Partie` de **200 lignes et 9 méthodes**. Son `__init__` enchaîne les `if classe == \"guerrier\"… elif classe == \"mage\"`, `combattre` crée le monstre, affiche avec `print`, tire au hasard avec `random`, et `sauvegarder` ouvre elle-même `sauvegarde.json`.",
-        "Le studio veut **3 nouvelles classes de héros, 20 nouveaux monstres, une sauvegarde en ligne, des succès… et zéro bug**. Questions à se poser : pour ajouter un monstre, combien d'endroits modifier ? Pour sauvegarder en ligne ? Comment tester le combat sans lire la console ?",
-        "Ce code **fonctionne**. Le problème n'est pas un bug : c'est qu'il résiste à chaque changement. La journée donne les outils pour le nettoyer : repérer les smells, appliquer SOLID, injecter les dépendances, puis refactoriser sous la protection des tests.",
+        "**Imagine une vieille maison** où tous les fils électriques passent dans le même mur. Elle tient debout… mais changer une prise risque de tout faire sauter.",
+        "Le studio a retrouvé `moteur/legacy.py` : une classe `Partie` de **200 lignes**. Elle fait tout : des `if classe == \"guerrier\"… elif …`, des `print`, du `random`, et elle ouvre elle-même `sauvegarde.json`.",
+        "Le studio veut 3 nouvelles classes de héros, 20 monstres, une sauvegarde en ligne, des succès… et zéro bug. Ce code **fonctionne** : le problème n'est pas un bug, c'est qu'**il résiste à chaque changement**.",
+        "La journée donne les outils pour le nettoyer : repérer les « mauvaises odeurs », appliquer SOLID, donner ses outils au code, puis le ranger sous la protection des tests.",
       ],
       code: `class Partie:                       # 200 lignes, 9 méthodes
     def __init__(self, nom, classe):
@@ -42,9 +43,10 @@ COURS.day("poo", {
       id: "j3a-smells",
       title: "Le catalogue des code smells",
       learn: [
-        "Un **code smell** (« mauvaise odeur », Kent Beck et Martin Fowler, *Refactoring*, 1999) est un **symptôme de mauvaise conception**, pas un bug : le code fonctionne, mais il sera difficile à faire évoluer.",
-        "Les huit du cours : **classe dieu** (500 lignes, 30 méthodes) ; **méthode trop longue** (plus de ~20 lignes, des commentaires « étape 1 », « étape 2 ») ; **if/elif sur un type** (le même test partout) ; **duplication** (un bug, plusieurs corrections) ; **nombres magiques** (`xp >= 100 * niveau` : d'où vient 100 ?) ; **couplage fort** (la classe crée elle-même `open(...)`, `print`) ; **obsession des primitives** (`m[\"pv\"]`, `m[2]` au lieu de vrais objets) ; **noms obscurs** (`l`, `t`, `r`, `tmp`, `faire_truc()`).",
-        "Chaque smell se combat par un refactoring précis : extraire une méthode ou une classe, remplacer un conditionnel par du polymorphisme, introduire une constante, injecter une dépendance…",
+        "**Pense à une odeur bizarre dans la cuisine** : rien n'est encore cassé, mais ça annonce un problème. Un **code smell** (« mauvaise odeur ») est pareil : le code marche, mais sa forme le rendra pénible à faire évoluer.",
+        "Les huit à connaître : **classe dieu** (une classe énorme qui fait tout) ; **méthode trop longue** ; **if/elif sur un type** (le même test partout) ; **duplication** (un bug, plusieurs corrections) ; **nombre magique** (`100` écrit sans nom : d'où vient-il ?).",
+        "Et aussi : **couplage fort** (la classe fabrique elle-même ses outils : `open(...)`, `print`) ; **obsession des primitives** (`m[\"pv\"]`, `m[2]` au lieu de vrais objets) ; **noms obscurs** (`l`, `t`, `tmp`, `faire_truc()`).",
+        "Chaque odeur a son remède : découper en méthodes ou en classes, remplacer un if par du polymorphisme, nommer une constante, donner l'outil au code.",
       ],
       retiens: "Un code smell est un symptôme de mauvaise conception : le code marche, mais il résistera au changement.",
       keys: [
@@ -64,8 +66,8 @@ COURS.day("poo", {
       id: "j3a-chasse",
       title: "Entraînement 1 · La chasse aux code smells",
       learn: [
-        "Entraînement ★☆☆ (`exercices/ex1_smells.py`). L'extrait `rapport_guilde(l)` cache **7 smells** : noms obscurs (`l`, `t`, `r`, `m`, `p`), obsession des primitives (`m[1]`, `m[2]`), if/elif sur un type (`\"guerrier\"`, `\"mage\"`, `\"archer\"`), nombres magiques (`10`, `50`, `30`, `40`, `300`), duplication (`m[2] * 10` trois fois), et une fonction qui calcule ET met en forme le texte.",
-        "Le remède : des noms qui parlent, des constantes nommées, une **table de données** à la place des if, et une petite fonction par responsabilité. Le support n'affiche que « Tous les tests passent ! » : l'exercice ci-dessous fixe une version vérifiable.",
+        "Entraînement ★☆☆ (`exercices/ex1_smells.py`). La fonction `rapport_guilde(l)` cache **7 odeurs** : noms obscurs (`l`, `t`, `r`, `m`, `p`), `m[1]` et `m[2]` au lieu d'objets, un if par classe de héros, des nombres magiques (`10`, `50`, `30`, `40`, `300`), `m[2] * 10` recopié trois fois, et une fonction qui calcule ET met en forme.",
+        "Le remède : des noms qui parlent, des constantes nommées, une **table de données** à la place des if, une petite fonction par travail. Le support n'affiche que « Tous les tests passent ! » : l'exercice fixe une version vérifiable.",
       ],
       code: `def rapport_guilde(l):
     t = 0
@@ -94,9 +96,10 @@ COURS.day("poo", {
       id: "j3a-srp",
       title: "S · Une seule raison de changer",
       learn: [
-        "**SOLID** (Robert C. Martin, « Uncle Bob », début des années 2000) : cinq guides, pas des lois. Astuce : **S et I** parlent de découpage, **O et L** d'extension, **D** de dépendances.",
-        "**S – Single Responsibility** : une classe ne doit avoir **qu'une seule raison de changer**. La `Partie` legacy combat, vend, vérifie les succès, sauvegarde et affiche : **5 raisons de changer**. Après : `Combat`, `Boutique`, `VerificateurDeSucces`, `StockageFichier`… une classe par responsabilité.",
-        "Test rapide : **décrivez la classe en une phrase sans « et »**. Si deux personnes différentes (le game designer, le responsable des sauvegardes) peuvent demander une modification de la même classe, elle en fait trop. Attention à l'excès inverse : une classe par méthode n'est pas le but, on regroupe **ce qui change ensemble**.",
+        "**SOLID**, ce sont cinq conseils (de Robert C. Martin), un par lettre. Ce ne sont pas des lois : on s'en sert quand le code commence à résister.",
+        "**S – Responsabilité unique** : une classe ne doit avoir **qu'une seule raison de changer**. Comme un cuisinier qui cuisine : il ne fait pas aussi la caisse et la livraison.",
+        "La `Partie` legacy combat, vend, vérifie les succès, sauvegarde et affiche : **5 raisons de changer**. On la découpe : `Combat`, `Boutique`, `VerificateurDeSucces`, `StockageFichier`…",
+        "Test rapide : **décris la classe en une phrase sans « et »**. Si tu dis « elle gère le combat ET la boutique », elle en fait trop. Mais pas d'excès inverse : on regroupe **ce qui change ensemble**, pas une classe par méthode.",
       ],
       code: `# avant : Partie fait tout (5 raisons de changer)
 class Partie:
@@ -132,9 +135,9 @@ class StockageFichier:        # format de sauvegarde
       id: "j3a-taverne",
       title: "Entraînement 2 · S · La taverne trop occupée",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex2_srp_taverne.py`). Une fonction de taverne faisait tout : noter la commande, calculer les prix, appliquer la remise, mettre en forme la note. On sépare **trois responsabilités** : `Commande` (ce qui est commandé), `Tarif` (les prix et la remise), `NoteFormatee` (la mise en forme). `servir(commande, tarif, note)` les assemble.",
-        "Pourquoi `Tarif` est-il `frozen` ? Parce qu'un tarif est **une valeur** : pour changer la remise, on en crée un nouveau.",
-        "Résultat attendu : `2 x ragoût : 16 po`, `1 x hydromel : 5 po`, `TOTAL : 18 po` avec une remise de 10 %. L'énoncé complet n'est pas dans le support : l'exercice fixe la carte (ragoût 8 po, hydromel 5 po) et la remise (sur le total, arrondie à l'entier inférieur : 21 × 90 // 100 = 18).",
+        "Entraînement ★★☆ (`exercices/ex2_srp_taverne.py`). Une fonction de taverne faisait tout : noter la commande, calculer les prix, la remise, et écrire la note. On sépare **trois métiers** : `Commande` (ce qui est commandé), `Tarif` (prix et remise), `NoteFormatee` (la mise en forme). `servir(commande, tarif, note)` les assemble.",
+        "`Tarif` est `frozen` (figé) parce qu'un tarif est **une valeur** : pour changer la remise, on en crée un nouveau.",
+        "Résultat attendu, avec 10 % de remise : `2 x ragoût : 16 po`, `1 x hydromel : 5 po`, `TOTAL : 18 po`. Règles fixées ici : ragoût 8 po, hydromel 5 po, remise arrondie en dessous (21 × 90 // 100 = 18).",
       ],
       code: `c = Commande()
 c.ajouter("ragoût", 2)
@@ -156,9 +159,10 @@ print(servir(c, Tarif(CARTE, remise_pourcent=10),
       id: "j3a-ocp",
       title: "O · Ouvert à l'extension, fermé à la modification",
       learn: [
-        "**O – Open/Closed** : on doit pouvoir **ajouter** un comportement **sans modifier** le code existant. Avant : chaque nouveau monstre rouvre `creer_monstre` pour un `elif` de plus. Après : un dictionnaire `BESTIAIRE` ; ajouter la liche = **une ligne de données**.",
-        "Deux façons d'être « ouvert » : **des données** (un dictionnaire, une liste de règles) ou **du polymorphisme** (une nouvelle classe fille, comme au jour 2). Dans les deux cas, le code existant et testé ne bouge pas : du code fermé à la modification, c'est du code qu'on n'a **pas besoin de retester**.",
-        "`replace(...)` (module `dataclasses`) renvoie une **copie** du modèle : chaque appel donne un monstre neuf, et le modèle du bestiaire reste intact. Strategy, Decorator et Observer (jours 5 et 6) sont d'autres applications de l'OCP.",
+        "**Pense à une multiprise** : pour brancher un appareil de plus, tu ne refais pas l'installation électrique ; tu ajoutes une prise.",
+        "**O – Ouvert/fermé** : on doit pouvoir **ajouter** sans **modifier** ce qui marche déjà. Avant, chaque nouveau monstre ajoutait un `elif` dans `creer_monstre`. Après : un dictionnaire `BESTIAIRE` ; ajouter la liche = **une ligne de données**.",
+        "Deux façons d'être « ouvert » : **des données** (un dictionnaire, une liste) ou **une nouvelle classe** (le polymorphisme du jour 2). Le code déjà testé ne bouge pas : pas besoin de le retester.",
+        "`replace(...)` (module `dataclasses`) renvoie une **copie** du modèle : chaque appel donne un monstre neuf, et le modèle reste intact.",
       ],
       code: `from dataclasses import dataclass, replace
 
@@ -196,9 +200,9 @@ print(m.pv, BESTIAIRE["liche"].pv)   # 50 90 : le modèle est intact`,
       id: "j3a-remises",
       title: "Entraînement 3 · O · Les remises du marchand",
       learn: [
-        "Entraînement ★☆☆ (`exercices/ex3_ocp_remises.py`). Au lieu d'un `if type_client == ...` dans le calcul du prix, chaque remise devient **une classe** avec la même méthode. `prix_final(prix, remise)` ne connaît que cette méthode : ajouter une remise = ajouter une classe.",
-        "Résultats attendus : `prix_final(100, RemiseMembre())` → `90.0`, `RemiseVip()` → `75.0`, `RemiseLegende()` → `50.0`, et `prix_final(3, RemiseVip())` → `0`. L'énoncé complet n'est pas dans le support ; ces sorties correspondent à : membre −10 %, VIP −25 po fixes, légende −50 %, et un prix final **jamais négatif** (`max(0, ...)`).",
-        "Note du prof : « Vous venez d'écrire votre premier pattern **Strategy** sans le savoir : on le nommera au jour 6. »",
+        "Entraînement ★☆☆ (`exercices/ex3_ocp_remises.py`). Au lieu d'un `if type_client == ...`, chaque remise devient **une classe** avec la même méthode. `prix_final(prix, remise)` ne connaît que cette méthode : une nouvelle remise = une nouvelle classe.",
+        "Résultats attendus : membre `90.0`, VIP `75.0`, légende `50.0`, et `prix_final(3, RemiseVip())` → `0`. Règles fixées ici : membre −10 %, VIP −25 po, légende −50 %, et un prix **jamais négatif** (`max(0, ...)`).",
+        "Le prof : « Vous venez d'écrire votre premier pattern **Strategy** sans le savoir. » On le nommera au jour 6.",
       ],
       code: `print(prix_final(100, RemiseMembre()))    # 90.0
 print(prix_final(100, RemiseVip()))       # 75.0
@@ -216,9 +220,10 @@ print(prix_final(3, RemiseVip()))         # 0`,
       id: "j3a-liskov",
       title: "L · Liskov : une fille ne doit pas surprendre",
       learn: [
-        "**L – Liskov Substitution** (Barbara Liskov, 1987) : partout où le code attend une `Potion`, on doit pouvoir passer **une sous-classe** sans changer le résultat attendu. `boire_tout` a été écrit pour des potions qui soignent ; une `PotionMaudite` qui lève `RuntimeError` le fait planter.",
-        "Signes d'une violation : une méthode redéfinie qui **lève `NotImplementedError`**, qui **ne fait rien**, ou qui **exige plus que la mère**. Pour les curieux : une fille ne doit pas renforcer les préconditions, ni affaiblir les postconditions, et doit respecter les invariants de la mère. Le carré et le rectangle du jour 2 étaient déjà une violation de Liskov.",
-        "Solution : **revoir la hiérarchie**. Une potion maudite n'est peut-être pas une `Potion`, mais un `Piege`.",
+        "**Imagine une prise de courant** : tu y branches n'importe quel chargeur et il charge. Si un chargeur faisait sauter les plombs, tu n'oserais plus rien brancher.",
+        "**L – Liskov** : partout où le code attend une `Potion`, une **fille** de `Potion` doit marcher **sans surprise**. Une `PotionMaudite` qui lève `RuntimeError` fait planter `boire_tout`, écrit pour des potions qui soignent.",
+        "Les signes du problème : une méthode redéfinie qui **lève** `NotImplementedError`, qui **ne fait rien**, ou qui **exige plus que la mère**. Le carré du jour 2 était déjà ce cas.",
+        "La solution : **revoir la famille**. Une potion maudite n'est peut-être pas une `Potion`, mais un `Piege`.",
       ],
       code: `class Hero:
     def __init__(self, pv):
@@ -252,9 +257,10 @@ boire_tout(aria, [Potion(), PotionMaudite()])   # plantage`,
       id: "j3a-isp",
       title: "I · Plusieurs petites interfaces plutôt qu'une grosse",
       learn: [
-        "**I – Interface Segregation** : aucune classe ne doit dépendre de méthodes qu'elle n'utilise pas. Avant : une `Creature(ABC)` impose `voler`, `nager` et `lancer_sort` ; le `Gobelin` doit écrire `voler` avec `raise NotImplementedError` : un **mensonge**.",
-        "Après : de petits `Protocol` (`Volant`, `Nageur`…). Chaque créature n'écrit que ce qu'elle sait faire ; `survol(creatures: list[Volant])` ne demande **que** `voler`. Une grosse interface force des implémentations vides ou mensongères… et viole donc souvent Liskov.",
-        "En Python, les `Protocol` rendent l'ISP très naturel : on décrit le minimum dont une fonction a besoin. Exemple de la bibliothèque standard : `collections.abc` sépare `Sized`, `Iterable`, `Container`… au lieu d'une seule interface « Collection ».",
+        "**Imagine un contrat de travail** qui t'oblige à savoir piloter un avion, nager et jongler, alors que tu es boulanger. Tu signerais en mentant.",
+        "**I – Petites interfaces** : aucune classe ne doit dépendre de méthodes qu'elle n'utilise pas. Avant, `Creature` imposait `voler`, `nager` et `lancer_sort` ; le `Gobelin` écrivait `voler` avec `raise NotImplementedError` : un **mensonge**.",
+        "Après : de petits `Protocol` (`Volant`, `Nageur`…). Chaque créature n'écrit que ce qu'elle sait faire ; `survol` ne demande **que** `voler`. Une grosse interface force des mensonges… et casse souvent Liskov.",
+        "La bibliothèque standard fait pareil : `collections.abc` sépare `Sized`, `Iterable`, `Container` au lieu d'une seule énorme interface.",
       ],
       code: `from typing import Protocol
 
@@ -290,9 +296,8 @@ print(survol([Dragon(), Griffon()]))`,
       id: "j3a-creatures",
       title: "Entraînement 4 · L et I · Les créatures",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex4_lsp_isp_creatures.py`). On remplace la grosse `Creature` par trois petits Protocol : `Volant` (`voler`), `Nageur` (`nager`), `Magicien` (`lancer_sort`). Le `Gobelin` ne sait rien faire de spécial : il n'implémente rien, et ne ment plus.",
-        "`survol(bestiaire)` ne garde que les créatures volantes ; `capacites(creature)` renvoie la liste des capacités dans l'ordre `vol`, `nage`, `magie`. Résultats attendus : `['Le griffon plane au-dessus du donjon', \"Le dragon s'envole\"]`, `['vol', 'nage', 'magie']` pour le dragon, `[]` pour le gobelin.",
-        "Les textes de la sirène et des sorts ne sont pas dans le support : l'exercice précise ce qu'il faut.",
+        "Entraînement ★★☆ (`exercices/ex4_lsp_isp_creatures.py`). On remplace la grosse `Creature` par trois petits Protocol : `Volant` (`voler`), `Nageur` (`nager`), `Magicien` (`lancer_sort`). Le `Gobelin` ne sait rien faire de spécial : il n'écrit rien, et ne ment plus.",
+        "`survol(bestiaire)` garde les créatures qui volent ; `capacites(creature)` donne la liste `vol`, `nage`, `magie`. Résultats attendus : `['Le griffon plane au-dessus du donjon', \"Le dragon s'envole\"]`, `['vol', 'nage', 'magie']` pour le dragon, `[]` pour le gobelin.",
       ],
       code: `bestiaire = [Gobelin(), Griffon(), Dragon(), Sirene()]
 print(survol(bestiaire))
@@ -312,9 +317,10 @@ print(capacites(Gobelin()))
       id: "j3a-dip",
       title: "D · Dépendre d'abstractions, pas de détails",
       learn: [
-        "**D – Dependency Inversion** : les modules de **haut niveau** (la `Partie`, les règles du jeu) ne dépendent pas des **détails** (fichier, console, réseau). Tous dépendent d'une **abstraction** (le Protocol `Stockage`).",
-        "Avant : `Partie.sauvegarder` ouvre `sauvegarde.json` et fait `print`. Sauvegarder en ligne ? Modifier `Partie`. Tester ? Écrire un vrai fichier et lire la console. Après : `Partie(stockage, affichage)` **reçoit** ses outils et appelle `self.stockage.ecrire(...)`.",
-        "La flèche est « inversée » : `Partie → Stockage ← StockageFichier, StockageMemoire, StockageEnLigne`. Les détails dépendent de l'abstraction ; on peut tester et changer de technologie sans toucher aux règles du jeu.",
+        "**Imagine une lampe avec une prise** plutôt qu'un fil soudé au mur : tu peux la brancher n'importe où, et la changer sans refaire l'électricité.",
+        "**D – Inversion des dépendances** : les règles du jeu (la `Partie`) ne doivent pas être « soudées » aux détails techniques (fichier, console, réseau). Elles dépendent d'une **prise standard** : le Protocol `Stockage`.",
+        "Avant : `Partie.sauvegarder` ouvrait elle-même `sauvegarde.json` et faisait `print`. Après : `Partie(stockage, affichage)` **reçoit** ses outils et appelle `self.stockage.ecrire(...)`.",
+        "On peut alors brancher un `StockageFichier`, un `StockageEnLigne`, ou un `StockageMemoire` pour les tests, sans toucher aux règles du jeu.",
       ],
       code: `from typing import Protocol
 
@@ -359,9 +365,9 @@ print(memoire.ecrits, ecran.messages)`,
       id: "j3a-corbeau",
       title: "Entraînement 5 · D · Le corbeau messager",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex5_dip_corbeau.py`). La `Messagerie` envoyait de vrais corbeaux : impossible de tester la logique de **nouvelle tentative**. On lui **injecte** un messager : en production un vrai corbeau, en test un `FauxMessager(echecs=1)` qui échoue la première fois et note chaque envoi.",
-        "Résultat attendu : `prevenir_guilde(\"Dragon en vue !\")` renvoie `True`, et le faux messager a reçu **2** envois (un échec, une réussite). Règles fixées ici (absentes du support) : `envoyer(message)` renvoie `True` ou `False` ; la messagerie essaie **au plus 3 fois**.",
-        "Note du prof : « Sans l'injection, tester la logique de nouvelle tentative obligerait à faire échouer un vrai corbeau… »",
+        "Entraînement ★★☆ (`exercices/ex5_dip_corbeau.py`). La `Messagerie` envoyait de vrais corbeaux : impossible de tester la règle « on réessaie si ça rate ». On lui **donne** un messager : un vrai corbeau en jeu, un `FauxMessager(echecs=1)` en test, qui rate la 1re fois et note chaque envoi.",
+        "Résultat attendu : `prevenir_guilde(\"Dragon en vue !\")` renvoie `True`, et le faux messager a reçu **2** envois. Règles fixées ici : `envoyer` renvoie `True` ou `False`, et on essaie **au plus 3 fois**.",
+        "Le prof : « Sans ça, il faudrait faire échouer un vrai corbeau pour tester… »",
       ],
       code: `faux = FauxMessager(echecs=1)
 messagerie = Messagerie(faux)
@@ -378,8 +384,9 @@ print(len(faux.envois))                                # 2`,
       id: "j3a-du-smell-au-principe",
       title: "Du smell au principe",
       learn: [
-        "La grille de lecture du jour : **classe dieu, méthode qui fait tout → S** (extraire des classes, des méthodes) ; **if/elif sur un type ou une chaîne → O** (polymorphisme ou table de données) ; **méthode redéfinie qui lève NotImplementedError → L** (revoir la hiérarchie) ; **grosse interface, implémentations vides → I** (découper en petits Protocol) ; **open(), print(), random dans la logique métier → D** (injecter des abstractions) ; **duplication → DRY** (extraire une fonction, une constante).",
-        "Ce ne sont pas des lois absolues mais des guides : on les applique **quand le code commence à résister aux changements**.",
+        "Chaque odeur pointe vers un conseil. **Classe dieu** → S (découper). **if/elif sur un type** → O (polymorphisme ou table de données). **Méthode qui lève NotImplementedError** → L (revoir la famille).",
+        "**Grosse interface** → I (petits Protocol). **open(), print(), random dans les règles du jeu** → D (donner les outils au code). **Code recopié** → DRY (une fonction ou une constante).",
+        "Ce sont des guides, pas des lois : on les applique **quand le code commence à résister aux changements**.",
       ],
       retiens: "Chaque smell pointe vers un principe : dieu → S, if sur les types → O, NotImplementedError → L, grosse interface → I, open/print/random → D, copie → DRY.",
       ex: [

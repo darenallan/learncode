@@ -12,9 +12,10 @@ COURS.day("poo", {
       id: "j2b-abc",
       title: "abc.ABC et @abstractmethod",
       learn: [
-        "Une **classe abstraite** est un **modèle incomplet** : elle hérite de `ABC` (module `abc`) et **ne peut pas être instanciée**. Elle sert uniquement de base à ses filles.",
-        "`@abstractmethod` marque une méthode que **chaque fille DOIT écrire**. La mère ne sait pas calculer les dégâts : elle impose seulement le nom. Pas besoin de corps : la docstring suffit.",
-        "L'erreur arrive **dès la création de l'objet** : `TypeError: Can't instantiate abstract class Personnage without an implementation for abstract method 'degats_de_base'`. C'est bien plus tôt qu'un `NotImplementedError` levé à l'appel.",
+        "**Imagine un formulaire avec des cases obligatoires** : tant qu'elles sont vides, on ne peut pas l'envoyer.",
+        "Une **classe abstraite** est un modèle incomplet : elle hérite de `ABC` (module `abc`) et **on ne peut pas créer d'objet avec elle**. Elle sert seulement de base à ses filles.",
+        "`@abstractmethod` marque une case obligatoire : une méthode que **chaque fille DOIT écrire**. La mère ne sait pas calculer les dégâts ; elle impose seulement le nom. Pas besoin de code dedans : une docstring suffit.",
+        "Si une fille oublie la méthode, l'erreur arrive **dès la création de l'objet** : `TypeError: Can't instantiate abstract class …`. C'est bien plus tôt qu'un `NotImplementedError`, qui n'arrive qu'à l'appel.",
       ],
       code: `from abc import ABC, abstractmethod
 
@@ -45,9 +46,9 @@ Personnage("Personne", 10)`,
       id: "j2b-abc-concrete",
       title: "Méthode abstraite + méthode concrète",
       learn: [
-        "Une classe abstraite peut aussi contenir du **code partagé**. `attaquer` est une **méthode concrète** : écrite une seule fois dans la mère, héritée par toutes les filles.",
-        "Elle appelle `self.degats_de_base()` : **la partie qui varie est fournie par chaque fille**. C'est le pattern **Template Method** (jour 6) : la mère fixe le déroulé, les filles remplissent les trous. `Slime` redéfinit `degats_de_base` : le contrat est rempli, Python accepte de créer l'objet.",
-        "En UML, une classe ou une méthode abstraite s'écrit en *italique* (ou avec `{abstract}`).",
+        "Une classe abstraite peut aussi contenir **du vrai code partagé**. `attaquer` est une **méthode concrète** (déjà écrite) : une seule fois dans la mère, utilisée par toutes les filles.",
+        "`attaquer` appelle `self.degats_de_base()` : **la partie qui change est fournie par chaque fille**. Comme une recette où l'étape « garniture » est laissée libre. On reverra ce modèle au jour 6 (Template Method).",
+        "`Slime` écrit `degats_de_base` : la case obligatoire est remplie, Python accepte de créer l'objet. En UML, ce qui est abstrait s'écrit en *italique* (ou avec `{abstract}`).",
       ],
       code: `from abc import ABC, abstractmethod
 
@@ -83,9 +84,9 @@ print(Slime("Slime", 20).attaquer(Slime("Autre", 20)))`,
       id: "j2b-grimoire",
       title: "Entraînement 2 · Le grimoire polymorphe",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex2_sorts.py`). Un stagiaire a écrit `lancer(sort, cible_pv)` avec un `if` par type de sort (dictionnaires) : feu = `pv - puissance * 2`, glace = `pv - puissance`, soin = `pv + puissance`.",
-        "À faire : une **classe abstraite** `Sort(nom, puissance)` avec la méthode abstraite `appliquer(pv) -> int`, et trois filles `SortDeFeu`, `SortDeGlace`, `SortDeSoin`. Puis `lancer_tous(sorts, pv)` applique chaque sort à la suite, **sans aucun `if` sur le type**. Enfin, ajoutez un 4e sort, `Poison` (`puissance // 2` dégâts, mais **au moins 1**), **sans modifier `lancer_tous`**.",
-        "Résultat attendu : le grimoire Flammèche (10), Givre (5), Lumière (8) sur 100 PV donne 100 − 20 − 5 + 8 = **83** ; `Poison(\"Venin\", 1)` sur 10 PV donne **9** (1 // 2 = 0, ramené à 1). Le support place cet entraînement avant la partie 03, mais l'énoncé utilise `ABC` : il vient donc ici.",
+        "Entraînement ★★☆ (`exercices/ex2_sorts.py`). Un stagiaire a écrit `lancer(sort, cible_pv)` avec un `if` par type de sort : feu = `pv - puissance * 2`, glace = `pv - puissance`, soin = `pv + puissance`.",
+        "À faire : une classe abstraite `Sort(nom, puissance)` avec la méthode abstraite `appliquer(pv)`, et trois filles `SortDeFeu`, `SortDeGlace`, `SortDeSoin`. Puis `lancer_tous(sorts, pv)` applique les sorts à la suite, **sans aucun** `if` **sur le type**. Enfin, ajoute `Poison` (`puissance // 2` dégâts, **au moins 1**) **sans toucher à** `lancer_tous`.",
+        "Résultat attendu : Flammèche (10), Givre (5), Lumière (8) sur 100 PV donnent 100 − 20 − 5 + 8 = **83** ; `Poison(\"Venin\", 1)` sur 10 PV donne **9** (1 // 2 = 0, ramené à 1).",
       ],
       code: `grimoire = [SortDeFeu("Flammèche", 10),
             SortDeGlace("Givre", 5),
@@ -104,9 +105,10 @@ print(lancer_tous([Poison("Venin", 1)], 10))   # 9`,
       id: "j2b-protocol",
       title: "typing.Protocol : un contrat sans héritage",
       learn: [
-        "Un **Protocol** décrit une **forme** : ici, un attribut `nom` de type `str` et une méthode `utiliser(cible)` qui renvoie un `str`. Les `...` : un Protocol ne contient **pas de code**, seulement des signatures.",
-        "**Typage structurel** : un objet respecte le Protocol **s'il possède ces membres**. Il n'a pas besoin d'en hériter, ni même de le connaître. `Potion` n'hérite de rien, mais elle a `nom` et `utiliser` : elle respecte `Consommable`. `Epee` a un `nom` mais pas de méthode `utiliser` : elle ne respecte pas le contrat.",
-        "C'est du **duck typing documenté** : la forme attendue est écrite noir sur blanc, et les outils (mypy, VS Code) peuvent la vérifier avant l'exécution.",
+        "**Pense à une prise électrique** : n'importe quel appareil peut s'y brancher, du moment qu'il a la bonne fiche. Peu importe sa marque.",
+        "Un **Protocol** décrit cette « fiche » : la **forme** attendue. Ici : un attribut `nom` (texte) et une méthode `utiliser(cible)`. Les `...` veulent dire qu'il n'y a **pas de code**, seulement la forme.",
+        "Un objet respecte le Protocol **s'il a ces éléments**, sans en hériter ni même le connaître. `Potion` n'hérite de rien mais a `nom` et `utiliser` : elle respecte `Consommable`. `Epee` a un `nom` mais pas `utiliser` : non.",
+        "C'est du duck typing **écrit noir sur blanc** : des outils comme mypy ou VS Code peuvent le vérifier avant même de lancer le programme.",
       ],
       code: `from typing import Protocol, runtime_checkable
 
@@ -142,9 +144,9 @@ print(hasattr(Epee(), "utiliser"))    # il manque utiliser`,
       id: "j2b-protocol-utiliser",
       title: "Utiliser un Protocol : annotation et isinstance",
       learn: [
-        "`objet: Consommable` est une **annotation de type** : la fonction accepte **tout objet qui respecte le contrat**, quelle que soit sa classe. mypy et VS Code signalent, **avant l'exécution**, un objet qui ne le respecte pas.",
-        "`@runtime_checkable` autorise `isinstance(objet, Consommable)` **à l'exécution**. Sans lui, `isinstance` lève une `TypeError`.",
-        "Attention : `isinstance` vérifie seulement la **présence** des membres, **pas leurs types**. Un objet avec un attribut `utiliser = 5` (un entier !) passerait le test.",
+        "`objet: Consommable` est une **annotation de type** : la fonction accepte **tout objet qui respecte le contrat**, quelle que soit sa classe. mypy et VS Code signalent un mauvais objet **avant l'exécution**.",
+        "`@runtime_checkable` permet en plus d'écrire `isinstance(objet, Consommable)` **pendant l'exécution**. Sans lui, `isinstance` lève une `TypeError`.",
+        "Attention : `isinstance` vérifie seulement que les éléments **existent**, pas leur type. Un objet avec `utiliser = 5` (un nombre !) passerait le test.",
       ],
       code: `from typing import Protocol, runtime_checkable
 
@@ -181,9 +183,9 @@ print(utiliser_objet(Potion("Potion", 20), "Aria"))`,
       id: "j2b-abc-ou-protocol",
       title: "ABC ou Protocol : lequel choisir ?",
       learn: [
-        "**Classe abstraite (ABC)** : héritage **nominal** (`class X(Base)`) ; **partage du code** (méthodes concrètes héritées) ; vérification **à la création de l'objet** (TypeError) ; impossible pour des classes externes sans les modifier. Idéal pour **une famille qui partage du code** (`Personnage`).",
-        "**Protocol** : relation **structurelle** (« a les bonnes méthodes ») ; **aucun code partagé**, seulement un contrat ; vérification par **mypy / l'IDE**, ou `isinstance` ; possible pour des **classes externes** : elles respectent déjà le contrat. Idéal pour **des objets sans lien qui offrent un service** (`Consommable`).",
-        "Règle simple : **du code à partager → ABC ; seulement un contrat à respecter → Protocol.**",
+        "**Classe abstraite (ABC)** : les filles **héritent** (`class X(Base)`) et **partagent du code** déjà écrit. Une méthode oubliée est détectée **à la création de l'objet**. Idéal pour **une famille qui partage du code** (`Personnage`).",
+        "**Protocol** : aucun héritage, **aucun code partagé**, seulement un contrat (« avoir les bonnes méthodes »). Marche même pour des classes qu'on ne peut pas modifier (une bibliothèque externe). Idéal pour **des objets sans lien qui rendent le même service** (`Consommable`).",
+        "La règle simple : **du code à partager → ABC ; seulement un contrat à respecter → Protocol.**",
       ],
       retiens: "Du code à partager → ABC ; seulement un contrat à respecter → Protocol.",
       ex: [
@@ -197,9 +199,9 @@ print(utiliser_objet(Potion("Potion", 20), "Aria"))`,
       id: "j2b-carre",
       title: "Entraînement 3 · Le piège du carré",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex3_carre_rectangle.py`). Pour la carte du donjon, une classe `Rectangle` a des propriétés `largeur` et `hauteur` **modifiables**. Un collègue écrit `class Carre(Rectangle)` : « un carré EST un rectangle, non ? ». Dans son carré, modifier la largeur modifie aussi la hauteur.",
-        "La fonction `agrandir_salle(rect)` double la largeur et vérifie que l'aire a doublé. Avec un `RectangleNaif(3, 4)` : 12 → 24, `True`. Avec un `CarreNaif(3)` : la hauteur double aussi, 9 → 36, l'aire est **multipliée par 4** : `False` ! Le code écrit pour un Rectangle **se comporte mal** avec un Carre.",
-        "C'est une violation du **principe de substitution de Liskov** (le L de SOLID) : **une fille doit pouvoir remplacer sa mère partout**. Correction : `Carre` et `Rectangle` deviennent **deux classes indépendantes** qui héritent d'une classe abstraite `Forme` (méthode `aire()`). Un carré n'a plus de largeur et de hauteur modifiables séparément.",
+        "Entraînement ★★☆ (`exercices/ex3_carre_rectangle.py`). Un `Rectangle` a une `largeur` et une `hauteur` qu'on peut changer. Un collègue écrit `class Carre(Rectangle)` (« un carré EST un rectangle, non ? ») : dans son carré, changer la largeur change aussi la hauteur.",
+        "`agrandir_salle(rect)` double la largeur et vérifie que l'aire double. Rectangle 3 × 4 : 12 → 24, `True`. Carré de 3 : la hauteur double aussi, 9 → 36, l'aire est **× 4** : `False` ! Le code prévu pour un Rectangle **se comporte mal** avec un Carre.",
+        "C'est le **principe de Liskov** (le L de SOLID) : **une fille doit pouvoir remplacer sa mère partout, sans surprise**. Correction : `Carre` et `Rectangle` deviennent deux classes séparées, filles d'une classe abstraite `Forme` (méthode `aire()`).",
       ],
       code: `def agrandir_salle(rect):
     """Double la largeur d'une salle : l'aire doit doubler."""
@@ -223,9 +225,9 @@ print(agrandir_salle(CarreNaif(3)))         # False !`,
       id: "j2b-sauvegarde",
       title: "Entraînement 4 · Tout sauvegarder avec un Protocol",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex4_sauvegarde.py`). On veut sauvegarder des objets très différents (un héros, un coffre, une quête) qui n'ont **aucune classe mère commune**.",
-        "1. Un Protocol `Sauvegardable` avec une méthode `vers_dict() -> dict`, décoré `@runtime_checkable` pour pouvoir utiliser `isinstance`. 2. `Hero`, `Coffre` et `Quete` (fournies **sans héritage**) implémentent `vers_dict()`. 3. `sauvegarder(objets)` renvoie la liste des dictionnaires, en **ignorant silencieusement** les objets qui ne sont pas `Sauvegardable` (le `Nuage`, un simple décor).",
-        "Le test vérifie que `Sauvegardable not in Hero.__mro__` : **aucune relation d'héritage**, seulement la bonne forme.",
+        "Entraînement ★★☆ (`exercices/ex4_sauvegarde.py`). On veut sauvegarder des objets très différents (un héros, un coffre, une quête) qui n'ont **aucune mère commune**.",
+        "**1.** Un Protocol `Sauvegardable` avec `vers_dict()`, décoré `@runtime_checkable`. **2.** `Hero`, `Coffre` et `Quete` (fournies **sans héritage**) écrivent `vers_dict()`. **3.** `sauvegarder(objets)` renvoie la liste des dictionnaires et **ignore** les objets non sauvegardables (le `Nuage`, un décor).",
+        "Le test vérifie que `Sauvegardable not in Hero.__mro__` : **aucun héritage**, seulement la bonne forme.",
       ],
       code: `monde = [Hero("Aria", 3), Nuage(),
          Coffre(["rubis"]), Quete("Le dragon", True)]
@@ -247,9 +249,9 @@ for d in sauvegarder(monde):
       id: "j2b-diamant",
       title: "Héritage multiple : le diamant et le MRO",
       learn: [
-        "Une classe peut hériter de **plusieurs mères** : `class Paladin(Guerrier, Mage)`. **Le diamant** : `Guerrier` et `Mage` héritent tous deux de `Personnage`, et les trois ont `se_presenter`. Laquelle est appelée pour un Paladin ?",
-        "Le **MRO** (*Method Resolution Order*) est l'ordre de recherche : **la classe, puis ses mères de gauche à droite, chacune une seule fois**, puis leurs mères communes. Ici : Paladin, Guerrier, Mage, Personnage, object → « Guerrier ». Avec `Paladin(Mage, Guerrier)`, la réponse serait « Mage ».",
-        "**`super()` suit le MRO, pas « la classe mère »** : dans `Guerrier`, il désigne `Mage` quand l'objet est un Paladin. Puissant, mais déroutant. (L'algorithme s'appelle C3.)",
+        "Une classe peut avoir **plusieurs mères** : `class Paladin(Guerrier, Mage)`. Problème du **diamant** : `Guerrier` et `Mage` héritent tous deux de `Personnage`, et les trois ont `se_presenter`. Laquelle gagne pour un Paladin ?",
+        "Python suit le **MRO** (*Method Resolution Order*, l'ordre de recherche) : **la classe, puis ses mères de gauche à droite, chacune une seule fois**, puis les mères communes. Ici : Paladin, Guerrier, Mage, Personnage, object → « Guerrier ». Avec `Paladin(Mage, Guerrier)`, ce serait « Mage ».",
+        "Piège : `super()` **suit le MRO, pas « la classe mère »**. Dans `Guerrier`, il désigne `Mage` quand l'objet est un Paladin. Puissant, mais déroutant.",
       ],
       code: `class Personnage:
     def se_presenter(self): return "Personnage"
@@ -283,9 +285,10 @@ print([k.__name__ for k in Paladin.__mro__])`,
       id: "j2b-mixins",
       title: "Les mixins : de petites capacités à ajouter",
       learn: [
-        "Un **mixin** est une **petite classe qui apporte une seule capacité**. Elle ne s'utilise jamais seule : on la **combine** avec une classe principale. `JournalisableMixin` ajoute `journaliser` ; il crée `_journal` au premier appel (test `hasattr`), ce qui lui évite d'avoir un `__init__`. `type(self).__name__` donne le nom de la classe **réelle** de l'objet : « Boss », pas « JournalisableMixin ».",
-        "`SerialisableMixin` : `vars(self)` renvoie le dictionnaire des attributs de l'objet, que `json.dumps` transforme en texte JSON. **Règles** : pas d'`__init__` (ou très simple), pas d'état complexe, une seule responsabilité.",
-        "`class Boss(JournalisableMixin, SerialisableMixin, Monstre): pass` : un Monstre avec deux capacités en plus. Convention : **suffixe `Mixin`, placé à gauche** de la classe principale. Le corps est vide : `__init__` vient de `Monstre`. Vous en croiserez : Django (`LoginRequiredMixin`), `socketserver.ThreadingMixIn`…",
+        "**Pense aux options d'une voiture** (toit ouvrant, GPS) : on les ajoute à un modèle de base. Une option seule ne roule pas.",
+        "Un **mixin** est une **petite classe qui apporte une seule capacité**, à combiner avec une classe principale. `JournalisableMixin` ajoute `journaliser` (il crée `_journal` au premier appel, ce qui lui évite un `__init__`). `type(self).__name__` donne le nom de la vraie classe de l'objet : « Boss ».",
+        "`SerialisableMixin` transforme l'objet en texte JSON : `vars(self)` donne ses attributs, `json.dumps` les écrit. Règles d'un mixin : pas d'`__init__` (ou très simple), une seule responsabilité.",
+        "`class Boss(JournalisableMixin, SerialisableMixin, Monstre): pass` : un Monstre avec deux options. Convention : le nom finit par `Mixin` et se place **à gauche** de la classe principale. On en trouve dans Django (`LoginRequiredMixin`).",
       ],
       code: `import json
 
@@ -318,16 +321,16 @@ print(SerialisableMixin.vers_json(Monstre("Slime", 20)))`,
         { t: "qcm", code: `import json\n\nclass SerialisableMixin:\n    def vers_json(self):\n        return json.dumps(vars(self), ensure_ascii=False)\n\nclass Potion(SerialisableMixin):\n    def __init__(self, nom, soin):\n        self.nom, self.soin = nom, soin\n\nprint(Potion("Élixir", 30).vers_json())`, q: "Prédis l'affichage.", o: ["`{\"nom\": \"Élixir\", \"soin\": 30}`", "`{'nom': 'Élixir', 'soin': 30}`", "`{\"nom\": \"Elixir\", \"soin\": \"30\"}`", "`Potion(nom='Élixir', soin=30)`"], a: 0, why: "vars(self) donne les attributs ; json.dumps écrit du JSON (guillemets doubles) ; ensure_ascii=False garde le É." },
         { t: "qcm", q: "Lequel de ces mixins ne respecte PAS les règles du cours ?", o: ["Un mixin qui ajoute seulement journaliser()", "Un mixin avec un gros __init__ qui crée 6 attributs et gère une connexion réseau", "Un mixin sans __init__ qui ajoute vers_json()", "Un mixin nommé SoinMixin"], a: 1, why: "Règles : pas d'__init__ (ou très simple), pas d'état complexe, une seule responsabilité." },
         { t: "fill", q: "Par convention, le nom d'un mixin se termine par ___.", a: ["Mixin"], why: "JournalisableMixin, SerialisableMixin, LoginRequiredMixin…" },
-        { t: "py", q: "Écris `SoinMixin` (sans `__init__`) : sa méthode `soigner(points)` ajoute des PV **sans dépasser `pv_max`** et renvoie les PV réellement rendus. Puis `class Paladin(SoinMixin, Hero): pass`.", start: `class Hero:\n    def __init__(self, nom, pv_max):\n        self.nom = nom\n        self.pv_max = pv_max\n        self.pv = pv_max\n\n\nclass SoinMixin:\n    pass\n`, sol: `class Hero:\n    def __init__(self, nom, pv_max):\n        self.nom = nom\n        self.pv_max = pv_max\n        self.pv = pv_max\n\n\nclass SoinMixin:\n    def soigner(self, points):\n        avant = self.pv\n        self.pv = min(self.pv_max, self.pv + points)\n        return self.pv - avant\n\n\nclass Paladin(SoinMixin, Hero):\n    pass`, tests: `p = Paladin("Arthur", 100)\np.pv = 70\nassert p.soigner(20) == 20 and p.pv == 90, "70 + 20 = 90, 20 PV rendus"\nassert p.soigner(50) == 10 and p.pv == 100, "plafonné à 100 : seulement 10 PV rendus"\nassert [k.__name__ for k in Paladin.__mro__] == ["Paladin", "SoinMixin", "Hero", "object"], "Paladin(SoinMixin, Hero) : le mixin à gauche"\nassert "__init__" not in vars(SoinMixin), "un mixin n'a pas d'__init__"\nassert not hasattr(Hero("Bob", 10), "soigner"), "Hero seul ne doit pas savoir soigner"`, need: ["class Paladin(SoinMixin, Hero)"], why: "Le mixin n'utilise que pv et pv_max, fournis par la classe principale." },
+        { t: "py", q: "Écris `SoinMixin` (sans `__init__`) : sa méthode `soigner(points)` ajoute des PV **sans dépasser** `pv_max` et renvoie les PV réellement rendus. Puis `class Paladin(SoinMixin, Hero): pass`.", start: `class Hero:\n    def __init__(self, nom, pv_max):\n        self.nom = nom\n        self.pv_max = pv_max\n        self.pv = pv_max\n\n\nclass SoinMixin:\n    pass\n`, sol: `class Hero:\n    def __init__(self, nom, pv_max):\n        self.nom = nom\n        self.pv_max = pv_max\n        self.pv = pv_max\n\n\nclass SoinMixin:\n    def soigner(self, points):\n        avant = self.pv\n        self.pv = min(self.pv_max, self.pv + points)\n        return self.pv - avant\n\n\nclass Paladin(SoinMixin, Hero):\n    pass`, tests: `p = Paladin("Arthur", 100)\np.pv = 70\nassert p.soigner(20) == 20 and p.pv == 90, "70 + 20 = 90, 20 PV rendus"\nassert p.soigner(50) == 10 and p.pv == 100, "plafonné à 100 : seulement 10 PV rendus"\nassert [k.__name__ for k in Paladin.__mro__] == ["Paladin", "SoinMixin", "Hero", "object"], "Paladin(SoinMixin, Hero) : le mixin à gauche"\nassert "__init__" not in vars(SoinMixin), "un mixin n'a pas d'__init__"\nassert not hasattr(Hero("Bob", 10), "soigner"), "Hero seul ne doit pas savoir soigner"`, need: ["class Paladin(SoinMixin, Hero)"], why: "Le mixin n'utilise que pv et pv_max, fournis par la classe principale." },
       ],
     },
     {
       id: "j2b-est-un",
       title: "« Est-un » ou « a-un » : héritage ou composition ?",
       learn: [
-        "La question à se poser avant chaque `class X(Y)`. **Est-un** → héritage : un Guerrier **est un** Héros, un Boss **est un** Monstre. **A-un** → **composition** : un Héros **a une** Arme, un Héros **a un** Inventaire. Un Héros est une Arme ? Absurde : composition. Le test : si « X est un Y » est vrai **dans tous les cas d'utilisation** (même comportement), l'héritage est possible. Sinon, X a un Y.",
-        "**Composition** : l'objet **range un autre objet dans un attribut** (`self.arme`, `self.inventaire`). Le héros **délègue** : il ne calcule pas les dégâts lui-même, il les demande à son arme. **Souplesse** : on remplace l'objet contenu en cours de partie (`aria.arme = Arme(\"Hache\", 18)`), alors qu'un objet ne peut pas changer de classe mère.",
-        "**Le piège de l'inventaire** : un Inventaire est une liste ? Non : il **a** une liste. Hériter de `list` exposerait `append`, `sort`, `clear`… et **contournerait la capacité maximale**. « **Préférez la composition à l'héritage** » (*Design Patterns*, Gang of Four, 1994).",
+        "La question à se poser avant chaque `class X(Y)`. **« Est-un »** → héritage : un Guerrier **est un** Héros. **« A-un »** → **composition** : un Héros **a une** Arme, **a un** Inventaire. Un Héros est une Arme ? Absurde : composition.",
+        "**Composition** : l'objet **range un autre objet dans un attribut** (`self.arme`). Le héros **délègue** : il demande les dégâts à son arme au lieu de les calculer. Et on peut changer d'arme en pleine partie (`aria.arme = Arme(\"Hache\", 18)`), alors qu'un objet ne peut jamais changer de classe mère.",
+        "**Le piège** : un Inventaire **est** une liste ? Non, il **a** une liste. Hériter de `list` donnerait `append`, `sort`, `clear`… qui **contournent la capacité maximale**. La devise du Gang of Four (1994) : « **Préférez la composition à l'héritage.** »",
       ],
       code: `class Arme:
     def __init__(self, nom, degats):
@@ -370,9 +373,9 @@ print(aria.attaquer())`,
       id: "j2b-explosion",
       title: "L'explosion combinatoire de l'héritage",
       learn: [
-        "Le studio veut des montures qui volent, nagent et/ou sprintent. Par héritage : `MontureVolante`, `MontureNageuse`, `MontureRapide`, `MontureVolanteNageuse`, `MontureVolanteRapide`, `MontureNageuseRapide`, `MontureVolanteNageuseRapide`… **3 capacités → 7 sous-classes** (8 classes avec `Monture`), **4 → 15** (16 avec `Monture`). C'est l'**explosion combinatoire**.",
-        "Autre limite : **la classe d'un objet est fixée à sa création**. Une monture ne peut pas apprendre à voler en cours de partie.",
-        "Par **composition** : **une seule classe `Monture`**, qui contient une **liste de capacités**. Une nouvelle capacité est **une valeur de plus, pas une classe de plus**. `capacites=()` puis `list(capacites)` : chaque monture reçoit **sa propre liste**, ce qui évite le piège de la liste partagée vu au jour 1. Ce raisonnement mène aux patterns **Strategy** et **Decorator**.",
+        "Le studio veut des montures qui volent, nagent et/ou sprintent. Par héritage : `MontureVolante`, `MontureNageuse`, `MontureVolanteNageuse`… **3 capacités → 7 sous-classes**, **4 → 15**. On appelle ça l'**explosion combinatoire** : chaque combinaison devient une classe.",
+        "Autre souci : **la classe d'un objet est fixée à sa création**. Une monture ne peut pas apprendre à voler en cours de partie.",
+        "Par **composition** : **une seule classe** `Monture`, avec **une liste de capacités**. Une nouvelle capacité = **une valeur de plus, pas une classe de plus**. (`list(capacites)` donne à chaque monture sa propre liste.) Cette idée mène aux patterns Strategy et Decorator.",
       ],
       code: `class Monture:
     def __init__(self, nom, capacites=()):
@@ -398,9 +401,9 @@ print(Monture("A").capacites is Monture("B").capacites)`,
       id: "j2b-montures",
       title: "Entraînement 5 · L'écurie : de l'héritage à la composition",
       learn: [
-        "Entraînement ★★★ (`exercices/ex5_montures.py`). Un développeur a commencé par l'héritage : Monture, MontureVolante, MontureNageuse, MontureVolanteNageuse… **2^3 = 8 classes** pour 3 capacités, 16 pour 4. Refaites la conception par composition.",
-        "Fournie : une dataclass figée `Capacite(nom, bonus_vitesse=0)` et trois constantes `VOL = Capacite(\"voler\", 20)`, `NAGE = Capacite(\"nager\", 5)`, `SPRINT = Capacite(\"sprinter\", 15)`. À écrire : **une seule classe** `Monture(nom, vitesse_de_base, capacites=())` qui **a** des capacités ; `vitesse()` = vitesse de base + somme des bonus ; `peut(nom_capacite) -> bool` ; `ajouter_capacite(capacite)` : une monture apprend en cours de jeu.",
-        "Résultat attendu : `Monture(\"Griffon\", 30, [VOL, SPRINT])` a une vitesse de 30 + 20 + 15 = **65**, peut voler mais pas nager. Un `Poney` de vitesse 10 qui apprend `VOL` **deux fois** a une vitesse de **30**, pas 50 : une capacité déjà connue n'est pas ajoutée une seconde fois.",
+        "Entraînement ★★★ (`exercices/ex5_montures.py`). Un développeur a tout fait par héritage : **2³ = 8 classes** pour 3 capacités. Refais-le par composition.",
+        "Fourni : une dataclass figée `Capacite(nom, bonus_vitesse=0)` et `VOL = Capacite(\"voler\", 20)`, `NAGE = Capacite(\"nager\", 5)`, `SPRINT = Capacite(\"sprinter\", 15)`. À écrire : **une seule classe** `Monture(nom, vitesse_de_base, capacites=())` avec `vitesse()` (base + bonus), `peut(nom_capacite)` et `ajouter_capacite(capacite)`.",
+        "Résultat attendu : `Monture(\"Griffon\", 30, [VOL, SPRINT])` va à 30 + 20 + 15 = **65**, peut voler mais pas nager. Un `Poney` (10) qui apprend `VOL` **deux fois** va à **30**, pas 50 : une capacité connue n'est pas ajoutée deux fois.",
       ],
       code: `griffon = Monture("Griffon", 30, [VOL, SPRINT])
 print(griffon.vitesse(), griffon.peut("nager"))  # 65 False
@@ -420,9 +423,9 @@ print(poney.peut("voler"), poney.vitesse())     # True 30`,
       id: "j2b-uml-relations",
       title: "Les relations entre classes en UML",
       learn: [
-        "Six relations à connaître. **Association** `Hero → Monstre` : « connaît », « utilise » (attaque). **Agrégation** `Equipe ◇— Hero` : un tout et des parties **qui vivent sans lui**. **Composition** `Hero ◆— Inventaire` : les parties **naissent et meurent avec le tout**.",
-        "**Héritage** `Guerrier —▷ Hero` : « est-un », trait plein, pointe triangulaire creuse vers la mère. **Réalisation** `Potion - - ▷ Consommable` : implémente une interface / un Protocol (pointillés). **Dépendance** `combat - - > Hero` : utilise **temporairement** (un paramètre).",
-        "**Multiplicités** : combien d'objets de chaque côté du lien. `1` exactement un ; `0..1` zéro ou un ; `*` (ou `0..*`) zéro ou plusieurs ; `1..*` au moins un ; `2..5` entre deux et cinq.",
+        "En UML, chaque flèche raconte un lien. **Association** `Hero → Monstre` : « connaît, utilise ». **Agrégation** `Equipe ◇— Hero` : un tout et des parties **qui vivent sans lui** (un joueur existe sans son équipe). **Composition** `Hero ◆— Inventaire` : les parties **naissent et meurent avec le tout**.",
+        "**Héritage** `Guerrier —▷ Hero` : « est-un », trait plein, pointe creuse vers la mère. **Réalisation** `Potion - - ▷ Consommable` : respecte un Protocol (pointillés). **Dépendance** `combat - - > Hero` : utilise **un instant** (un paramètre).",
+        "Les **multiplicités** disent combien d'objets : `1` exactement un ; `0..1` zéro ou un ; `*` zéro ou plusieurs ; `1..*` au moins un ; `2..5` entre deux et cinq.",
       ],
       code: `Association    Hero ───────> Monstre       « connaît / utilise »
 Agrégation     Equipe ◇────── Hero         parties indépendantes
@@ -452,9 +455,9 @@ Multiplicités : 1 · 0..1 · * (0..*) · 1..* · 2..5`,
       id: "j2b-uml-code",
       title: "Les relations UML, en code",
       learn: [
-        "**Composition ◆** : la partie est **créée par le tout**, dans son `__init__` (`self.inventaire = Inventaire()`), et disparaît avec lui. **Agrégation ◇** : la partie **existe sans le tout** et peut être partagée : elle est **reçue** en paramètre (`self.heros = heros`).",
-        "**Association** : un lien sans possession, par exemple une méthode `attaquer(self, monstre)`. **En cas de doute, une association simple suffit.** **Dépendance** : usage temporaire, par exemple les paramètres d'une fonction `combat(hero, monstre)`.",
-        "**Héritage ▷** (trait plein vers une classe mère) : `class Guerrier(Hero)`. **Réalisation - - ▷** (pointillé vers une interface ou un Protocol) : une classe qui respecte un Protocol.",
+        "**Composition ◆** : la partie est **créée par le tout**, dans son `__init__` (`self.inventaire = Inventaire()`). **Agrégation ◇** : la partie existe déjà et est **reçue** en paramètre (`self.heros = heros`).",
+        "**Association** : un simple lien, par exemple `attaquer(self, monstre)`. En cas de doute, une association suffit. **Dépendance** : un usage d'un instant, par exemple les paramètres de `combat(hero, monstre)`.",
+        "**Héritage ▷** : `class Guerrier(Hero)`. **Réalisation - - ▷** : une classe qui respecte un Protocol.",
       ],
       code: `class Inventaire:
     pass
@@ -491,9 +494,9 @@ print(aria.nom, type(aria.inventaire).__name__)   # ...Aria et son inventaire re
       id: "j2b-quete",
       title: "Quête 2 · Les classes de héros",
       learn: [
-        "PyQuest v0.2 : le studio veut trois classes de héros et des boss qui s'énervent. **Interdiction de copier-coller** : tout le code commun doit vivre dans une classe abstraite. **1.** `Personnage` (abstraite) : `pv`, `est_vivant`, `recevoir_degats`, `attaquer`, `__str__` ; méthode abstraite `degats_de_base()`. **2.** `Hero(Personnage)` : niveau, XP, arme, inventaire ; attribut `PV_DE_DEPART` ; méthode abstraite `capacite_speciale()`.",
-        "**3.** `Guerrier`, `Mage`, `Archer` : Coup puissant (×2), Boule de feu (mana), Double tir (+25 % de critique avec `super()`). **4.** `Monstre(Personnage)` et `Boss(Monstre)` : le boss fait +50 % de dégâts sous la moitié de ses PV. **5.** Protocol `Consommable` : `Potion`, `PotionDeMana`, `Parchemin` ; `Hero.utiliser(objet, cible)`. **6.** `combat()` : capacité spéciale tous les 3 tours.",
-        "Le support ne donne pas toutes les règles chiffrées (mana, critique, hasard). Les exercices ci-dessous **fixent des règles précises** pour pouvoir être notés ; ils couvrent les étapes 1, 3, 4 et 6. Bonus du prof : un `Voleur` sans modifier les autres classes, un `JournalisableMixin` pour le Boss, le diagramme Mermaid, et le Dragon (« héritage ou composition ? »).",
+        "PyQuest v0.2 : trois classes de héros et des boss qui s'énervent. **Interdiction de copier-coller** : le code commun vit dans une classe abstraite. **1.** `Personnage` (abstraite) : `pv`, `est_vivant`, `recevoir_degats`, `attaquer`, `__str__`, et la méthode abstraite `degats_de_base()`. **2.** `Hero(Personnage)` : niveau, XP, arme, inventaire, `PV_DE_DEPART`, et la méthode abstraite `capacite_speciale()`.",
+        "**3.** `Guerrier`, `Mage`, `Archer` : coup puissant (×2), boule de feu (mana), double tir. **4.** `Monstre` et `Boss` (+50 % de dégâts sous la moitié de ses PV). **5.** Protocol `Consommable`. **6.** `combat()` : capacité spéciale tous les 3 tours.",
+        "Le support ne donne pas tous les chiffres : les exercices ci-dessous **fixent des règles précises** pour être notés. Bonus du prof : un `Voleur` sans toucher aux autres classes, un `JournalisableMixin` pour le Boss, le diagramme Mermaid, et le Dragon (« héritage ou composition ? »).",
       ],
       code: `«abstract» Personnage
   + nom: str

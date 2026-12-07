@@ -12,9 +12,10 @@ COURS.day("poo", {
       id: "j4b-abstract-factory",
       title: "Abstract Factory",
       learn: [
-        "**Le problème** : un biome est un ensemble cohérent ; en forêt, le monstre, le trésor ET le décor doivent être « forêt ». Avec des fonctions de création séparées, rien n'empêche un loup gardant une potion de lave. **L'idée** : regrouper la création de **toute la famille** dans UN objet fabrique, une fabrique par biome. Le client reçoit une fabrique et lui demande tout : il ne peut plus rien mélanger.",
-        "Analogie : un magasin de meubles par style (« Scandinave ») : la chaise, la table et le canapé sont forcément assortis. Changer de style = changer de magasin. **Le client est universel** : `generer_rencontre` ne connaît que l'interface `FabriqueDeBiome` ; changer de biome = **changer d'argument** (l'injection du jour 3, appliquée à la création).",
-        "**Le point faible (à retenir)** : ajouter un NOUVEAU **produit** (un piège) oblige à modifier TOUTES les fabriques. **Fort en nouvelles familles, faible en nouveaux produits.**",
+        "**Imagine un magasin de meubles par style** (« Scandinave ») : la chaise, la table et le canapé sont forcément assortis. Changer de style = changer de magasin.",
+        "En forêt, le monstre, le trésor ET le décor doivent être « forêt ». Avec des fonctions séparées, rien n'empêche un loup qui garde une potion de lave. **Abstract Factory** : **une fabrique par biome**, qui crée **toute la famille**. Le jeu reçoit une fabrique et lui demande tout : impossible de mélanger.",
+        "`generer_rencontre` ne connaît que l'interface `FabriqueDeBiome`. Changer de biome = **passer une autre fabrique en argument** (l'injection du jour 3).",
+        "**Le point faible** : ajouter un **nouveau produit** (un piège) oblige à modifier **toutes** les fabriques. Facile d'ajouter une famille, difficile d'ajouter un produit.",
       ],
       code: `from abc import ABC, abstractmethod
 
@@ -61,9 +62,9 @@ print(generer_rencontre(FabriqueVolcan(), 2))`,
       id: "j4b-fm-ou-af",
       title: "Factory Method ou Abstract Factory ?",
       learn: [
-        "**Factory Method** crée **UN produit** (le monstre d'une salle) ; mécanisme : **l'héritage** (on sous-classe le créateur : `Salle` → `SalleDuTrone`) ; qui choisit la variante ? **la sous-classe** dans laquelle on se trouve ; on la reconnaît à **une méthode abstraite `creer_x()` appelée par un algorithme de la mère**.",
-        "**Abstract Factory** crée **une FAMILLE** de produits (monstre + trésor + décor) ; mécanisme : **la composition** (on passe un objet fabrique au client) ; qui choisit ? **celui qui injecte la fabrique** (le jeu, le test…) ; on la reconnaît à **une interface avec PLUSIEURS `creer_x()`**, implémentée par une classe par famille.",
-        "Moyen mnémotechnique : **Factory Method = une MÉTHODE à redéfinir ; Abstract Factory = un OBJET fabrique à passer.** Et les deux coopèrent : la méthode fabrique d'une salle peut appeler la fabrique du biome. C'est LA question piège classique.",
+        "**Factory Method** crée **UN** objet (le monstre d'une salle), par **héritage** : c'est **la sous-classe** qui choisit. On la reconnaît à une méthode `creer_x()` appelée par le déroulé de la mère.",
+        "**Abstract Factory** crée **une FAMILLE** d'objets (monstre + trésor + décor), par **composition** : on **passe un objet fabrique** au client, et c'est celui qui le passe qui choisit. On la reconnaît à une interface avec **plusieurs** `creer_x()`.",
+        "Moyen de s'en souvenir : **Factory Method = une MÉTHODE à redéfinir ; Abstract Factory = un OBJET à passer.** Les deux peuvent travailler ensemble. C'est LA question piège du contrôle.",
       ],
       retiens: "Factory Method = une méthode à redéfinir (héritage, un produit) ; Abstract Factory = un objet fabrique à passer (composition, une famille).",
       ex: [
@@ -78,8 +79,8 @@ print(generer_rencontre(FabriqueVolcan(), 2))`,
       title: "Entraînement 3 · Abstract Factory : les thèmes",
       learn: [
         "Entraînement ★★☆ (`exercices/ex3_abstract_factory_themes.py`). `FabriqueTheme` (abstraite) : `creer_bouton(texte)` et `creer_cadre(titre)`. `ThemeClair` : `\"[ Jouer ]\"` et `\"+-- Menu --+\"` ; `ThemeSombre` : `\"▐ Jouer ▌\"` et `\"█▀▀ Menu ▀▀█\"`.",
-        "`dessiner_menu(fabrique)` renvoie `[cadre « Menu », bouton « Jouer », bouton « Quitter »]`, **sans aucun if**. Puis ajoutez `ThemeRetro` (`\"<Jouer>\"`, `\"== Menu ==\"`) **sans modifier** `dessiner_menu`.",
-        "Résultat attendu (en joignant par des espaces) : `+-- Menu --+ [ Jouer ] [ Quitter ]`, `█▀▀ Menu ▀▀█ ▐ Jouer ▌ ▐ Quitter ▌`, `== Menu == <Jouer> <Quitter>`.",
+        "`dessiner_menu(fabrique)` renvoie `[cadre « Menu », bouton « Jouer », bouton « Quitter »]`, **sans aucun if**. Puis ajoute `ThemeRetro` (`\"<Jouer>\"`, `\"== Menu ==\"`) **sans toucher** à `dessiner_menu`.",
+        "Résultat attendu : `+-- Menu --+ [ Jouer ] [ Quitter ]`, `█▀▀ Menu ▀▀█ ▐ Jouer ▌ ▐ Quitter ▌`, `== Menu == <Jouer> <Quitter>`.",
       ],
       code: `for theme in (ThemeClair(), ThemeSombre(), ThemeRetro()):
     print(" ".join(dessiner_menu(theme)))
@@ -97,9 +98,10 @@ print(generer_rencontre(FabriqueVolcan(), 2))`,
       id: "j4b-builder",
       title: "Builder : construire pas à pas",
       learn: [
-        "**Le problème** : `Hero(\"Lyra\", \"mage\", None, [potion], 3, …)` : au sixième argument, plus personne ne sait lire l'appel. Certaines options sont facultatives, d'autres doivent être validées ensemble. **L'idée** : construire l'objet pas à pas dans un objet intermédiaire, **le builder**, qui mémorise les choix ; à la fin, `construire()` **valide le tout** et livre l'objet complet, d'un coup (comme un sandwich sur mesure).",
-        "**`return self`** dans chaque méthode : elle règle UN aspect puis rend le builder, donc les appels s'enchaînent comme une phrase : c'est **l'interface fluide**. Les parenthèses autour de l'expression permettent d'enchaîner sur plusieurs lignes sans backslash.",
-        "**Toute la validation vit dans `construire()`** : un héros sans nom ne peut pas exister, l'erreur part AVANT la création ; pas d'objet à moitié fini. Un **directeur** facultatif (`hero_de_depart()`) connaît une recette standard. En Python, des paramètres nommés suffisent souvent ; le Builder s'impose quand il y a des étapes, des règles de validation, des variantes. Vous en utilisez déjà : `select(…).where(…).order_by(…)` en SQLAlchemy, les chaînages pandas.",
+        "**Imagine que tu commandes un sandwich sur mesure** : pain, garniture, sauce… tu annonces tes choix un par un, et le cuisinier n'assemble qu'à la fin.",
+        "Le problème : `Hero(\"Lyra\", \"mage\", None, [potion], 3, …)` devient illisible au sixième argument. Le **Builder** est un objet intermédiaire qui **mémorise tes choix** ; à la fin, `construire()` **vérifie tout** et livre le héros complet.",
+        "Chaque méthode fait `return self` : elle règle un détail puis rend le builder, donc on peut enchaîner, comme une phrase : `HeroBuilder().nomme(\"Lyra\").de_classe(\"mage\").construire()`. C'est **l'interface fluide**.",
+        "Avant `construire()`, le héros n'existe pas : **pas d'objet à moitié fini**. Un **directeur** facultatif (`hero_de_depart()`) connaît une recette standard. Tu en utilises déjà : `select(…).where(…)` en SQLAlchemy.",
       ],
       code: `class Hero:
     def __init__(self, nom, classe, arme, objets):
@@ -142,8 +144,8 @@ print(lyra.nom, lyra.classe, lyra.objets)`,
       id: "j4b-forge",
       title: "Entraînement 4 · Builder : la forge sur mesure",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex4_builder_forge.py`). `ForgeBuilder` construit une `Epee` (dataclass gelée : `lame`, `garde`, `enchantements` en tuple, `degats`) avec une interface fluide : `.lame(...)`, `.garde(...)`, `.enchanter(...)` (cumulable), et `.forger()` qui valide et livre l'épée. Le directeur `epee_du_chevalier()` connaît une recette standard.",
-        "Résultat attendu : `Epee(lame='acier', garde='dorée', enchantements=('feu', 'givre'), degats=18)` et `epee_du_chevalier().degats` → `15`. Les règles de calcul ne sont pas dans le support ; on fixe : dégâts de lame **fer 7, acier 10, mithril 13**, **+4 par enchantement** ; `forger()` sans lame lève `ValueError` ; la garde vaut `\"simple\"` par défaut ; le chevalier a une lame de fer enchantée « feu » et « lumière » (7 + 8 = 15).",
+        "Entraînement ★★☆ (`exercices/ex4_builder_forge.py`). `ForgeBuilder` fabrique une `Epee` (dataclass figée : `lame`, `garde`, `enchantements`, `degats`) avec `.lame(...)`, `.garde(...)`, `.enchanter(...)` (cumulable), puis `.forger()` qui vérifie et livre. Le directeur `epee_du_chevalier()` connaît une recette.",
+        "Résultat attendu : `Epee(lame='acier', garde='dorée', enchantements=('feu', 'givre'), degats=18)` et `epee_du_chevalier().degats` → `15`. Règles fixées ici : lame **fer 7, acier 10, mithril 13**, **+4 par enchantement** ; sans lame, `ValueError` ; garde `\"simple\"` par défaut ; le chevalier : fer + « feu » + « lumière » (7 + 8 = 15).",
       ],
       code: `e = (ForgeBuilder().lame("acier").garde("dorée")
      .enchanter("feu").enchanter("givre")
@@ -163,9 +165,9 @@ print(epee_du_chevalier().degats)
       id: "j4b-prototype",
       title: "Prototype : cloner un modèle",
       learn: [
-        "**Le problème** : le studio veut des variantes d'élite : « comme le gobelin, mais 2× plus de PV et une couronne ». Reconfigurer chaque variante de zéro est long, répétitif et fragile. **L'idée** : garder des **exemplaires modèles** (les prototypes) dans un registre, et créer chaque nouvel objet en **CLONANT** un modèle, puis en ne modifiant que ce qui change.",
-        "Analogie : un document « modèle » qu'on duplique ; on ne change que le titre. Le cœur de `cloner(cle, **modifs)` : `copy.deepcopy` du modèle, puis `setattr(clone, attribut, valeur)` pour chaque modification.",
-        "En Python, le module `copy` fait tout le travail : `copy.copy` (superficielle) et `copy.deepcopy` (profonde), personnalisables avec `__copy__` / `__deepcopy__`.",
+        "**Pense à un document modèle** qu'on duplique : on repart d'une copie déjà mise en forme, et on ne change que le titre.",
+        "Le studio veut des variantes d'élite : « comme le gobelin, mais 2× plus de PV et une couronne ». **Prototype** : on garde des **monstres modèles** dans un registre, et on crée chaque variante en **clonant** un modèle, puis en changeant seulement ce qui diffère.",
+        "Le cœur de `cloner(cle, **modifs)` : `copy.deepcopy` du modèle, puis `setattr(clone, attribut, valeur)` pour chaque changement (`pv=70`, `nom=...`).",
       ],
       code: `import copy
 
@@ -202,9 +204,9 @@ print(registre.cloner("gobelin").butin)    # le modèle est intact`,
       id: "j4b-copies",
       title: "Le piège : copie superficielle ou profonde ?",
       learn: [
-        "`copy.copy` recrée l'objet… **mais PAS ce qu'il contient** : les attributs pointent vers les MÊMES listes, dicts et objets. `gobelin.butin` et `surface.butin` sont une seule et même liste : le clone pollue l'original.",
-        "`copy.deepcopy` recopie tout, **récursivement** : chaque clone a SA liste de butin. C'est presque toujours lui qu'il faut pour un Prototype.",
-        "Déjà vu au jour 1 : c'est le même piège que la liste en attribut de classe, **deux noms, une seule liste**.",
+        "**Imagine deux photocopies d'un classeur** : la première recopie la couverture mais garde **les mêmes feuilles** à l'intérieur ; la seconde recopie **tout**, feuille par feuille.",
+        "`copy.copy` (copie **superficielle**) recrée l'objet, **mais pas ce qu'il contient** : le clone et l'original partagent les mêmes listes. Ajouter un rubis au butin du clone l'ajoute aussi à l'original.",
+        "`copy.deepcopy` (copie **profonde**) recopie tout, jusqu'au bout : chaque clone a **sa propre** liste. Pour un Prototype, c'est presque toujours lui qu'il faut. C'est le même piège que la liste partagée du jour 1.",
       ],
       code: `import copy
 
@@ -237,9 +239,10 @@ print(profond.butin)`,
       id: "j4b-singleton",
       title: "Singleton : une seule instance",
       learn: [
-        "**Le problème** : la difficulté est choisie UNE fois au menu. Si chaque module fait `Configuration()` de son côté, chacun obtient SA configuration : le combat joue en facile pendant que la boutique joue en difficile. **L'idée** : faire en sorte que `Configuration()` renvoie **toujours LE MÊME objet** (comme le tableau d'affichage de la gare, que tout le monde consulte).",
-        "Le cœur : **intercepter `__new__`**. `__new__` **crée** l'objet, `__init__` l'**initialise**. Dans `__new__`, si `cls._instance` est `None`, on crée l'instance et on l'initialise ; ensuite on renvoie toujours la même.",
-        "**Piège** : un `__init__` défini serait **rappelé à CHAQUE `Configuration()`** et réinitialiserait l'état. D'où l'initialisation dans `__new__`.",
+        "**Pense au tableau d'affichage d'une gare** : tout le monde consulte le même. Si chacun avait le sien, aucun ne serait à jour.",
+        "La difficulté est choisie une fois au menu. Si chaque partie du jeu fait `Configuration()` de son côté, le combat peut jouer en facile pendant que la boutique joue en difficile. Le **Singleton** garantit que `Configuration()` renvoie **toujours le même objet**.",
+        "Comment ? On intercepte `__new__`, la méthode qui **fabrique** l'objet (`__init__`, lui, le remplit). Au premier appel, on crée l'objet et on le range dans `cls._instance` ; ensuite, on renvoie toujours celui-là.",
+        "**Piège** : un `__init__` serait rappelé à **chaque** `Configuration()` et remettrait tout à zéro. D'où le réglage de départ dans `__new__`.",
       ],
       code: `class Configuration:
     _instance = None                       # attribut de classe
@@ -268,9 +271,9 @@ print(Configuration() is Configuration())      # True`,
       id: "j4b-mefiance",
       title: "Pourquoi se méfier du Singleton",
       learn: [
-        "Avant : `creer_monstre` lit `Configuration().multiplicateur` en cachette. **Rien dans la signature n'annonce cette dépendance**, et en test il faut penser à réinitialiser le Singleton entre chaque test (le `conftest.py` de la quête le fait… c'est exactement le problème).",
-        "Après : la configuration est **injectée** : `creer_monstre(type_monstre, niveau=1, config=CONFIG_PAR_DEFAUT)`. La dépendance se lit dans la signature ; en test, on passe la config qu'on veut : `creer_monstre(\"gobelin\", 1, Config(\"facile\"))`.",
-        "**Le Singleton est un état global déguisé** : dépendances invisibles, tests qui s'influencent, couplage fort (souvent qualifié d'anti-pattern). En Python, préférez un **objet de module** (`CONFIG = Configuration()`) et surtout **l'injection**. Gardez le Singleton pour une ressource vraiment unique : journal, connexion.",
+        "Le Singleton a un gros défaut : c'est une **variable globale déguisée**. `creer_monstre` lit `Configuration().multiplicateur` en cachette : rien dans ses paramètres ne l'annonce, et les tests doivent penser à tout remettre à zéro entre eux.",
+        "Mieux : **passer la configuration en paramètre** : `creer_monstre(\"gobelin\", 1, config)`. On voit la dépendance, et en test on donne la config qu'on veut.",
+        "Le conseil : en Python, préfère un simple objet créé une fois dans un module (`CONFIG = Configuration()`) et, surtout, **l'injection**. Garde le Singleton pour une ressource vraiment unique : un journal, une connexion.",
       ],
       code: `class Config:
     MULTIPLICATEURS = {"facile": 0.75, "normal": 1.0, "difficile": 1.5}
@@ -296,8 +299,8 @@ print(creer_gobelin(1), creer_gobelin(1, Config("facile")))`,
       id: "j4b-journal",
       title: "Entraînement 5 · Prototype et Singleton",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex5_prototype_singleton.py`). Partie Singleton : `JournalDeJeu` est une ressource vraiment unique, comme le cours le permet. Chaque `JournalDeJeu()` renvoie le même journal, et `ecrire(message)` ajoute à la liste `entrees`.",
-        "Résultat attendu : après `JournalDeJeu().ecrire(\"Début de la partie\")` et `JournalDeJeu().ecrire(\"Un gobelin apparaît\")`, `JournalDeJeu() is JournalDeJeu()` vaut `True` et `JournalDeJeu().entrees` vaut `['Début de la partie', 'Un gobelin apparaît']`.",
+        "Entraînement ★★☆ (`exercices/ex5_prototype_singleton.py`). `JournalDeJeu` est une ressource vraiment unique : un cas où le Singleton se défend. Chaque `JournalDeJeu()` renvoie le même journal ; `ecrire(message)` ajoute à la liste `entrees`.",
+        "Résultat attendu : après deux `ecrire`, `JournalDeJeu() is JournalDeJeu()` vaut `True` et `entrees` vaut `['Début de la partie', 'Un gobelin apparaît']`.",
       ],
       code: `JournalDeJeu().ecrire("Début de la partie")
 JournalDeJeu().ecrire("Un gobelin apparaît")
@@ -315,9 +318,9 @@ print(JournalDeJeu().entrees)
       id: "j4b-choisir",
       title: "Choisir son pattern de création",
       learn: [
-        "« Je crée le même objet à dix endroits » → **Fabrique simple** (une fonction unique + un registre). « L'algorithme est commun, seule la création change » → **Factory Method** (une sous-classe par variante redéfinit `creer_x()`). « Ces objets doivent toujours aller ensemble » → **Abstract Factory** (une fabrique par famille, injectée).",
-        "« Trop d'options, et des règles à vérifier » → **Builder** (pas à pas, validation dans `construire()`). « Des variantes d'un modèle déjà réglé » → **Prototype** (deepcopy, puis modifier la copie). « Il n'en faut qu'un pour tout le programme » → **Singleton** (`__new__`… ou mieux, un objet injecté).",
-        "En cas de doute : commencez par **la solution la plus simple** (fonction, dictionnaire, paramètres nommés). Un pattern se mérite. Cette grille sert aussi pour le projet : la justification de chaque pattern doit ressembler à une ligne de ce tableau.",
+        "« Je crée le même objet à dix endroits » → **fabrique simple** (une fonction + un registre). « Le déroulé est commun, seule la création change » → **Factory Method**. « Ces objets vont toujours ensemble » → **Abstract Factory**.",
+        "« Trop d'options et des règles à vérifier » → **Builder**. « Des variantes d'un modèle déjà réglé » → **Prototype** (deepcopy). « Il n'en faut qu'un pour tout le programme » → **Singleton** (ou mieux, un objet passé en paramètre).",
+        "En cas de doute, commence par **le plus simple** (une fonction, un dictionnaire). Pour le projet, chaque pattern doit se justifier comme une ligne de ce tableau.",
       ],
       retiens: "Dix endroits → fabrique ; création qui varie → Factory Method ; famille → Abstract Factory ; options → Builder ; variantes → Prototype ; un seul → Singleton (ou injection).",
       ex: [
@@ -331,9 +334,9 @@ print(JournalDeJeu().entrees)
       id: "j4b-quete",
       title: "Quête 4 et projet noté",
       learn: [
-        "**Quête 4 · Les fabriques du donjon** (PyQuest v0.4, on repart du corrigé de la quête 2) : **1.** Singleton `Configuration` (facile / normal / difficile, multiplicateur) +10 XP ; **2.** fabrique simple `creer_monstre(type, niveau)` avec le registre `@enregistrer` +20 ; **3.** Abstract Factory `FabriqueDeBiome`, `FabriqueForet`, `FabriqueVolcan`, `generer_rencontre()` +20 ; **4.** Factory Method `Salle`, `SalleOrdinaire`, `SalleDuTrone` +15 ; **5.** Builder `HeroBuilder` et le directeur `hero_de_depart()` +20 ; **6.** Prototype `RegistreDePrototypes.cloner(cle, **modifications)` +15. Le diagramme de séquence de `SalleDuTrone(2).entrer(hero)` montre que `jeu.main` ne connaît **aucune classe concrète** et que la difficulté s'applique en un seul point.",
-        "**Projet noté (60 % de la note du module)** : en binôme, un petit jeu en Python ; **ce qui est évalué, c'est la conception**. Exigences : **au moins 4 design patterns**, dont au moins **1 de création, 1 de structure, 1 de comportement**, chacun justifié ; un **diagramme de classes** (Mermaid) et **au moins un diagramme de séquence** ; un code propre (SOLID, pas de classe dieu, dépendances injectées) ; des **tests pytest sur la logique** (pas l'affichage).",
-        "Grille sur 20 : patterns pertinents et justifiés **6**, qualité du code **4**, diagrammes UML **3**, tests **3**, rapport et README **2**, jeu jouable **2**. Le rapport (3 à 5 pages) : pour chaque pattern, le problème rencontré, pourquoi ce pattern, ce qu'il a coûté. **Un pattern non justifié ne rapporte aucun point.** À éviter : les projets trop gros (un MMORPG) et ceux sans place pour les patterns (un simple quiz).",
+        "**Quête 4 · Les fabriques du donjon** : **1.** Singleton `Configuration` (facile / normal / difficile, multiplicateur) ; **2.** fabrique simple avec le registre `@enregistrer` ; **3.** Abstract Factory des biomes et `generer_rencontre()` ; **4.** Factory Method des salles ; **5.** Builder `HeroBuilder` et son directeur `hero_de_depart()` ; **6.** Prototype `RegistreDePrototypes.cloner(cle, **modifications)`. Le jeu ne connaît plus **aucune classe concrète**, et la difficulté s'applique en un seul endroit.",
+        "**Projet noté (60 % du module)**, en binôme : un petit jeu en Python, où **c'est la conception qui est notée**. Il faut **au moins 4 patterns** (au moins 1 de création, 1 de structure, 1 de comportement), chacun justifié ; un diagramme de classes et au moins un diagramme de séquence (Mermaid) ; un code propre ; des **tests pytest sur la logique**.",
+        "Grille sur 20 : patterns justifiés **6**, qualité du code **4**, UML **3**, tests **3**, rapport et README **2**, jeu jouable **2**. Pour chaque pattern : le problème, pourquoi lui, ce qu'il a coûté. **Un pattern non justifié ne rapporte rien.** À éviter : un jeu trop gros, ou sans place pour les patterns (un simple quiz).",
       ],
       retiens: "Projet : au moins 4 patterns (un par famille), chacun justifié par son problème et son coût ; UML, SOLID et tests sur la logique.",
       ex: [

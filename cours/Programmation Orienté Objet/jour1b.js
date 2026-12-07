@@ -11,9 +11,10 @@ COURS.day("poo", {
       id: "j1b-classmethod",
       title: "@classmethod : les constructeurs alternatifs",
       learn: [
-        "Le problème : une classe n'a qu'un seul `__init__`, donc une seule façon « officielle » de créer un objet. La solution : une `@classmethod` reçoit **la classe** (`cls`) et **renvoie un nouvel objet**, créé depuis un dictionnaire, un fichier, au hasard…",
-        "On l'appelle **sur la classe**, pas sur un objet, puisque l'objet n'existe pas encore : `Hero.depuis_dict({...})`.",
-        "Pourquoi `cls` et pas `Hero` ? Avec `cls(...)`, `Mage.depuis_dict(...)` crée un **Mage**. Avec `Hero(...)`, on obtiendrait un simple Hero, même depuis une classe fille.",
+        "**Imagine une boulangerie** : on peut commander un gâteau au comptoir, mais aussi par téléphone ou en ligne. Le gâteau est le même ; seule la façon de commander change.",
+        "Une classe n'a qu'un `__init__` : une seule façon « officielle » de créer un objet. Une `@classmethod` ajoute d'autres façons : depuis un dictionnaire, un fichier, au hasard…",
+        "Elle reçoit **la classe** (nommée `cls`) au lieu d'un objet, et **renvoie un nouvel objet**. On l'appelle sur la classe, car l'objet n'existe pas encore : `Hero.depuis_dict({...})`.",
+        "Pourquoi écrire `cls(...)` et pas `Hero(...)` ? Parce qu'avec `cls`, `Mage.depuis_dict(...)` crée bien un **Mage**. Avec `Hero(...)`, on obtiendrait un simple Hero.",
       ],
       code: `class Hero:
     def __init__(self, nom, pv_max=100):
@@ -46,8 +47,8 @@ print(type(h).__name__, type(m).__name__)`,
       id: "j1b-staticmethod",
       title: "@staticmethod et comment choisir",
       learn: [
-        "`@staticmethod` ne reçoit **rien** : ni `self` ni `cls`. C'est une fonction ordinaire, **rangée dans la classe** parce qu'elle lui est liée. Lancer un dé n'a besoin ni d'un héros ni de la classe.",
-        "Comment choisir : **méthode normale** (reçoit `self`) pour lire ou modifier les données de l'objet ; **@classmethod** (reçoit `cls`) pour créer des objets autrement ; **@staticmethod** (ne reçoit rien) pour une fonction utilitaire liée à la classe.",
+        "`@staticmethod` ne reçoit **rien** : ni `self`, ni `cls`. C'est une fonction ordinaire, **rangée dans la classe** parce qu'elle lui est liée. Lancer un dé n'a besoin ni d'un héros, ni de la classe.",
+        "**Comment choisir ?** Une méthode normale (reçoit `self`) pour lire ou changer **les données de l'objet**. Une `@classmethod` (reçoit `cls`) pour **créer des objets** autrement. Une `@staticmethod` (ne reçoit rien) pour **un petit outil** lié à la classe.",
       ],
       code: `import random
 
@@ -69,9 +70,10 @@ print(1 <= Hero.lancer_de() <= 20)`,
       id: "j1b-str",
       title: "__str__ : l'affichage pour le joueur",
       learn: [
-        "Les **méthodes spéciales** (« dunder », double underscore) sont déclenchées par Python, presque jamais appelées directement : `__init__` par `Hero(\"Aria\")`, `__str__` par `print(h)`, `__repr__` par `repr(h)`, `__eq__` par `==`, `__lt__` par `<` et `sorted()`, `__add__` par `+`, `__len__` par `len()`, `__contains__` par `in`, `__iter__` par `for`.",
-        "Sans rien définir, `print(slime)` affiche la classe et l'adresse mémoire : `<__main__.Monstre object at 0x7f...>`, illisible. `__str__` est appelée par `print(objet)` et `str(objet)`.",
-        "Elle **renvoie** une chaîne avec `return` ; elle ne fait **pas** de `print`. Son public : **le joueur** ; un texte joli et lisible pour l'interface du jeu.",
+        "**Imagine l'étiquette** sur un bocal : au lieu de lire la recette chimique, on lit « Confiture de fraise ».",
+        "Sans rien faire, `print(slime)` affiche quelque chose d'illisible : `<__main__.Monstre object at 0x7f...>`. La méthode `__str__` est l'étiquette : Python l'appelle tout seul pour `print(objet)` et `str(objet)`.",
+        "Elle **renvoie** une chaîne avec `return` ; elle ne fait **pas** de `print`. Elle s'adresse **au joueur** : un texte joli.",
+        "Les **méthodes spéciales** (on dit *dunder*, pour « double underscore ») sont toutes déclenchées par Python : `__init__` par `Hero(...)`, `__str__` par `print`, `__eq__` par `==`, `__lt__` par `<` et `sorted()`, `__add__` par `+`, `__len__` par `len()`, `__contains__` par `in`, `__iter__` par `for`.",
       ],
       code: `class Monstre:
     def __init__(self, nom, pv):
@@ -98,9 +100,10 @@ print(slime)`,
       id: "j1b-repr",
       title: "__repr__ et qui appelle quoi",
       learn: [
-        "`__repr__` est appelée par `repr(objet)`, la console interactive et le débogueur. Son public : **le développeur**. Un texte précis et sans ambiguïté, idéalement **du code Python qui recrée l'objet**. Le `!r` dans `{self.nom!r}` demande le repr de la valeur : pour une chaîne, il ajoute les guillemets (`'Slime'`), ce qui permet de repérer un nom vide `''` ou un espace en trop `'Slime '`.",
-        "**Qui appelle quoi ?** `print(slime)` appelle `__str__` ; `print([slime])` appelle `__repr__`, car une liste (comme un tuple ou un dictionnaire) affiche ses éléments avec repr ; `f\"{slime!r}\"` force le repr (sans `!r`, la f-string utilise `__str__`).",
-        "**Si vous n'en écrivez qu'une, écrivez `__repr__`** : quand `__str__` manque, Python utilise `__repr__`. L'inverse n'est pas vrai.",
+        "`__str__` parle au joueur ; `__repr__` **parle au développeur**. Elle est appelée par `repr(objet)`, la console et le débogueur. On veut un texte précis, idéalement **du code Python qui recrée l'objet** : `Monstre('Slime', 20)`.",
+        "Le `!r` dans `{self.nom!r}` ajoute les guillemets autour d'une chaîne (`'Slime'`). Pratique pour repérer un nom vide `''` ou un espace en trop `'Slime '`.",
+        "**Qui appelle quoi ?** `print(slime)` → `__str__`. `print([slime])` → `__repr__`, car une liste affiche ses éléments avec repr. `f\"{slime!r}\"` force le repr.",
+        "**Si tu n'en écris qu'une, écris** `__repr__` : quand `__str__` manque, Python utilise `__repr__`. L'inverse n'est pas vrai.",
       ],
       code: `class Monstre:
     def __init__(self, nom, pv):
@@ -131,9 +134,10 @@ print(f"{slime!r}")`,
       id: "j1b-inventaire",
       title: "len, in, for : l'Inventaire",
       learn: [
-        "`Inventaire(capacite=5)` stocke ses objets dans `self._objets` (interne). `ajouter` est **la seule porte d'entrée**, et elle vérifie la règle avant d'ajouter : `if len(self) >= self.capacite: raise ValueError(\"Inventaire plein\")`. `raise` arrête la méthode : `append` n'est jamais exécuté si l'inventaire est plein. `len(self)` appelle notre propre `__len__`.",
-        "Trois méthodes spéciales : `__len__` (pour `len(sac)`), `__contains__` (pour `\"clé\" in sac`), `__iter__` (pour `for o in sac` et `list(sac)`). Chacune **délègue à la liste interne**. `iter(self._objets)` renvoie un **itérateur**, l'objet qui donne les éléments un par un. Sans `__len__`, `len(sac)` provoquerait une `TypeError`.",
-        "C'est de l'encapsulation : `_objets` reste cachée ; `sac._objets.append(...)` contournerait la capacité. **Pourquoi ne pas hériter de `list` ?** On hériterait aussi de `append`, `extend`, `insert`… qui ignorent tous la capacité : ici, on n'expose que ce qui a du sens. Bonus : `__getitem__` permet `sac[0]` ; sans `__bool__`, Python utilise `__len__` : un sac vide vaut `False`.",
+        "**Imagine un sac à dos avec 5 poches.** On ne peut pas y fourrer un 6e objet, et on veut pouvoir compter, chercher et vider les objets.",
+        "`Inventaire(capacite=5)` garde ses objets dans `self._objets` (interne). `ajouter` est **la seule porte d'entrée**, et elle vérifie d'abord : `if len(self) >= self.capacite: raise ValueError(\"Inventaire plein\")`. Le `raise` arrête tout : l'objet n'est pas ajouté.",
+        "Trois méthodes spéciales branchent le sac sur Python : `__len__` pour `len(sac)`, `__contains__` pour `\"clé\" in sac`, `__iter__` pour `for o in sac`. Chacune **passe le travail à la liste interne**. Sans `__len__`, `len(sac)` donnerait une `TypeError`.",
+        "**Pourquoi ne pas hériter de** `list` **?** On hériterait aussi de `append`, `extend`, `insert`… qui ignorent la capacité. On n'expose que ce qui a du sens. Bonus : `__getitem__` permet `sac[0]` ; et un sac vide vaut `False` grâce à `__len__`.",
       ],
       code: `class Inventaire:
     def __init__(self, capacite=5):
@@ -174,8 +178,9 @@ print(len(sac), "clé" in sac, list(sac))`,
       id: "j1b-duree",
       title: "Entraînement 3 · La durée des sorts",
       learn: [
-        "Troisième entraînement (★★☆) : une classe `Duree(minutes, secondes=0)`. Sortie attendue du support : `Duree(1, 75)` s'affiche `2 min 15 s` et son repr est `Duree(2, 15)` (les secondes en trop sont reportées) ; `Duree.depuis_secondes(135) == d` vaut `True` ; `Duree(0, 50) + Duree(0, 20)` donne `1 min 10 s` ; `sorted()` trie une liste de durées.",
-        "Ce qu'il faut combiner : `__str__`, `__repr__`, une `@classmethod`, `__eq__`, `__add__` (qui **renvoie une nouvelle** durée) et `__lt__` (utilisé par `sorted`). Astuce du prof : `divmod(total, 60)` donne `(minutes, secondes)`. L'énoncé exige aussi `Duree(2, 0) >= Duree(1, 59)` : Python ne déduit pas `>=` de `<` ; le décorateur `@functools.total_ordering` génère `<=`, `>` et `>=` à partir de `__eq__` et `__lt__`. Une durée négative lève `ValueError`. Pour les rapides : `__mul__` (une durée × 2) et `__bool__`.",
+        "Entraînement ★★☆ : une classe `Duree(minutes, secondes=0)`. Résultat attendu : `Duree(1, 75)` s'affiche `2 min 15 s` et son repr est `Duree(2, 15)` (les secondes en trop passent en minutes) ; `Duree.depuis_secondes(135) == d` vaut `True` ; `Duree(0, 50) + Duree(0, 20)` donne `1 min 10 s` ; `sorted()` trie des durées.",
+        "Il faut : `__str__`, `__repr__`, une `@classmethod`, `__eq__`, `__add__` (qui **renvoie une nouvelle** durée) et `__lt__` (utilisé par `sorted`). Astuce : `divmod(total, 60)` donne `(minutes, secondes)` d'un coup.",
+        "L'énoncé exige aussi `Duree(2, 0) >= Duree(1, 59)`. Python ne devine pas `>=` à partir de `<` : le décorateur `@functools.total_ordering` le fabrique pour toi. Une durée négative lève `ValueError`. Pour les rapides : `__mul__` et `__bool__`.",
       ],
       code: `d = Duree(1, 75)
 print(d, repr(d))                         # 2 min 15 s Duree(2, 15)
@@ -196,9 +201,10 @@ print(sorted(sorts))`,
       id: "j1b-dataclass",
       title: "@dataclass : le même résultat en 4 lignes",
       learn: [
-        "Une classe `Arme` classique demande un `__init__`, un `__repr__` et un `__eq__` répétitifs. `@dataclass` (module `dataclasses`) **génère `__init__`, `__repr__` et `__eq__`** à partir des **annotations de type**. Idéal pour les objets qui transportent surtout des données : armes, potions, coordonnées, messages…",
-        "Les annotations (`nom: str`) **déclarent les champs** : sans annotation, la dataclass ne voit pas l'attribut. `Arme(\"Épée\", 8)` remplit `nom` et `degats` ; `critique` prend sa valeur par défaut. Deux armes sont égales si tous leurs champs sont égaux (sans `__eq__`, `==` ne reconnaît que le même objet).",
-        "Les champs avec valeur par défaut viennent **en dernier**, comme les paramètres d'une fonction. Python **ne vérifie pas les types** à l'exécution : c'est le rôle d'outils comme mypy. Les dataclasses existent depuis Python 3.7.",
+        "**Imagine un formulaire pré-rempli** : tu indiques seulement les champs, et le formulaire se fabrique tout seul.",
+        "`@dataclass` fait ça pour les classes qui transportent surtout des données (armes, potions, coordonnées). Il **écrit pour toi** `__init__`, `__repr__` et `__eq__`.",
+        "Il lit les **annotations de type** : `nom: str` déclare un champ. Sans annotation, le champ n'existe pas pour la dataclass. Deux armes avec les mêmes champs sont **égales** avec `==`.",
+        "Les champs avec une valeur par défaut viennent **en dernier**. Et Python **ne vérifie pas les types** à l'exécution : `str` est une indication (des outils comme mypy, eux, vérifient).",
       ],
       code: `from dataclasses import dataclass
 
@@ -227,9 +233,10 @@ print(epee == Arme("Épée", 8))`,
       id: "j1b-frozen-order",
       title: "frozen=True et order=True",
       learn: [
-        "`frozen=True` rend l'objet **immuable** : une fois créé, on ne peut plus modifier ses attributs (`FrozenInstanceError: cannot assign to field 'degats'`). Parfait pour une arme qui ne change pas. Un objet figé est aussi **hashable** : il peut servir de clé de dictionnaire ou être rangé dans un set.",
-        "`order=True` génère `<`, `<=`, `>` et `>=` : Python compare les champs **un par un, dans l'ordre où ils sont déclarés**.",
-        "D'où `degats` en **premier** : 8 < 12, donc l'Épée est « plus petite » que la Hache, et `min(armes)` la renvoie. L'ordre des champs compte pour le tri.",
+        "`frozen=True` rend l'objet **figé**, comme une pièce de monnaie gravée : une fois créé, on ne peut plus changer ses champs (`FrozenInstanceError: cannot assign to field 'degats'`).",
+        "Bonus : un objet figé peut servir de **clé de dictionnaire** ou entrer dans un **set** (on dit qu'il est *hashable*).",
+        "`order=True` fabrique `<`, `<=`, `>`, `>=`. Python compare les champs **un par un, dans l'ordre où ils sont écrits**, comme on trie des mots lettre par lettre.",
+        "D'où l'idée de mettre `degats` en **premier** : 8 < 12, donc l'Épée est « plus petite » que la Hache, et `min(armes)` la renvoie.",
       ],
       code: `from dataclasses import dataclass
 
@@ -257,9 +264,9 @@ print(sorted(armes)[-1].nom)`,
       id: "j1b-field",
       title: "field() : régler chaque champ",
       learn: [
-        "`field(...)` règle un champ en détail. `default=\"commune\"` donne la valeur par défaut. `compare=False` **exclut le champ des comparaisons** : `rarete` est ignorée par `==`, par `<` et par le tri ; deux épées identiques sauf la rareté sont égales.",
+        "`field(...)` règle un champ en détail. `default=\"commune\"` donne une valeur par défaut. `compare=False` **sort le champ des comparaisons** : deux épées identiques sauf la rareté sont égales.",
         "`default_factory=list` : Python appelle `list()` **à chaque création**. Chaque coffre a donc **sa propre liste**.",
-        "Python **refuse** `objets: list = []` dans une dataclass : la classe ne se définit même pas (`ValueError: mutable default`). Il protège contre le piège de la liste partagée vu le matin.",
+        "D'ailleurs, Python **refuse** `objets: list = []` dans une dataclass (`ValueError: mutable default`) : il te protège du piège de la liste partagée vu ce matin.",
       ],
       code: `from dataclasses import dataclass, field
 
@@ -295,9 +302,10 @@ print(c1.objets, c2.objets)`,
       id: "j1b-post-init",
       title: "__post_init__ : valider les données",
       learn: [
-        "Le problème : la dataclass écrit `__init__` à notre place ; on ne peut donc pas y ajouter nos vérifications. La solution : si la classe définit `__post_init__`, le `__init__` généré **l'appelle automatiquement à la fin**.",
-        "À ce moment, les attributs existent déjà : on peut lire `self.degats` et vérifier sa valeur. Si la donnée est invalide, on lève une erreur avec `raise` : la création échoue et **aucun objet invalide n'existe**.",
-        "Compatible avec `frozen=True` : on **lit** les attributs sans les modifier.",
+        "**Imagine un contrôle qualité en fin de chaîne** : l'objet est fabriqué, puis vérifié avant de sortir de l'usine.",
+        "La dataclass écrit `__init__` à ta place : impossible d'y ajouter tes vérifications. Solution : si tu écris `__post_init__`, le `__init__` généré l'appelle **tout seul à la fin**.",
+        "À ce moment, les attributs existent déjà : tu peux lire `self.degats` et vérifier. Si c'est invalide, tu lèves une erreur avec `raise` : la création échoue, et **aucun objet invalide n'existe**.",
+        "Ça marche aussi avec `frozen=True` : on **lit** les champs, on ne les modifie pas.",
       ],
       code: `from dataclasses import dataclass
 
@@ -327,9 +335,9 @@ except ValueError as e:
       id: "j1b-armurerie",
       title: "Entraînement 4 · L'armurerie",
       learn: [
-        "Quatrième entraînement (★★☆) : une `Armurerie` qui range des `Arme` (dataclass figée, ordonnée par dégâts, rareté exclue des comparaisons). Sortie attendue du support : avec Excalibur (25, légendaire), Hache (12, rare) et Arc (10, rare), `plus_puissante().nom` donne `Excalibur`, et `[a.nom for a in forge.par_rarete(\"rare\")]` donne `['Arc', 'Hache']`.",
-        "Astuce du prof : `max()` fonctionne directement sur des armes ordonnables, avec `default=None` pour une liste vide. Et `sorted()` les trie par dégâts, ce qui explique l'ordre Arc (10) puis Hache (12).",
-        "L'énoncé (`exercices/ex4_armurerie.py`) précise : `Arme` valide ses champs dans `__post_init__` (dégâts `<= 0` ou rareté hors de `RARETES` → `ValueError`), et `Armurerie` est elle aussi une dataclass, dont le champ `armes` utilise `field(default_factory=list)` pour éviter le piège de la liste par défaut. L'ordre des champs (`degats` avant `nom`) décide de l'ordre de tri.",
+        "Entraînement ★★☆ : une `Armurerie` qui range des `Arme` (dataclass figée, triée par dégâts, rareté exclue des comparaisons). Résultat attendu : avec Excalibur (25, légendaire), Hache (12, rare) et Arc (10, rare), `plus_puissante().nom` donne `Excalibur`, et les armes rares sont `['Arc', 'Hache']`.",
+        "Astuce : `max()` marche directement sur des armes ordonnables (avec `default=None` pour une liste vide), et `sorted()` les trie par dégâts : d'où Arc (10) avant Hache (12).",
+        "L'énoncé précise : `Arme` vérifie ses champs dans `__post_init__` (dégâts `<= 0` ou rareté inconnue → `ValueError`), et l'`Armurerie` est aussi une dataclass, avec `field(default_factory=list)` pour son champ `armes`.",
       ],
       code: `forge = Armurerie("La Forge du Nain")
 forge.ajouter(Arme(25, "Excalibur", "légendaire"))
@@ -351,9 +359,9 @@ print([a.nom for a in forge.par_rarete("rare")])
       id: "j1b-uml-lire",
       title: "Lire une classe UML",
       learn: [
-        "**UML** (Unified Modeling Language) est un langage graphique standard pour dessiner avant de coder et parler la même langue que toute l'équipe. Le module utilise deux diagrammes : le **diagramme de classes** (aujourd'hui) et le diagramme de séquence (jour 4).",
-        "Une classe UML est un **rectangle en 3 cases** : **1.** le nom (en italique si elle est abstraite) ; **2.** les attributs : `visibilité nom: type = valeur par défaut` ; **3.** les méthodes : `visibilité nom(paramètres): type de retour`. Un attribut de classe se **souligne** ; on n'écrit pas `self`, ni les méthodes spéciales évidentes comme `__init__`. Une propriété se note `«property»`.",
-        "**Visibilité** : `+` public (`nom`, tout le monde y accède), `#` protégé (`_pv`, la classe et ses filles, par convention), `-` privé (`__code`, la classe seule, name mangling), `~` paquet (pas d'équivalent en Python). Aujourd'hui, une seule relation : l'**association** simple « utilise / connaît ».",
+        "**UML**, c'est le plan dessiné du code, comme un plan de maison avant les travaux. Toute l'équipe le lit de la même façon. On verra deux dessins : le **diagramme de classes** (aujourd'hui) et le diagramme de séquence (jour 4).",
+        "Une classe UML est un **rectangle en 3 cases** : **1.** le nom (en italique si elle est abstraite) ; **2.** les attributs, `nom: type = défaut` ; **3.** les méthodes, `nom(paramètres): type de retour`. On n'écrit ni `self`, ni `__init__`. Un attribut de classe est **souligné** ; une propriété se note `«property»`.",
+        "Le signe devant chaque ligne dit qui peut y toucher : `+` public (`nom`), `#` protégé (`_pv`), `-` privé (`__code`), `~` paquet (pas d'équivalent en Python). Aujourd'hui, une seule flèche : l'**association** (« utilise » ou « connaît »).",
       ],
       code: `Hero
 -------------------------------
@@ -387,9 +395,9 @@ print([a.nom for a in forge.par_rarete("rare")])
       id: "j1b-uml-code",
       title: "Du diagramme au code, et Mermaid",
       learn: [
-        "Une classe UML devient une `class` : le nom, puis les attributs, puis les méthodes. `+ nom: str` est public (`self.nom`) ; `- _pv: int` est interne (`self._pv`). `+ boire(p: Potion): int` est une méthode qui reçoit une Potion et renvoie un int ; `self` ne figure pas dans le diagramme.",
-        "La flèche « boit » de `Hero` vers `Potion` est une **association** : Hero utilise Potion ; dans le code, c'est le paramètre `p: Potion`. `Potion` ne porte que des données : une dataclass suffit. `boire` renvoie les PV **réellement** gagnés : la différence entre avant et après.",
-        "**Mermaid** décrit un diagramme **en texte** (`classDiagram`, `class Hero { … }`, `Hero --> Potion : boit`) : il se versionne avec le code dans Git, et s'affiche automatiquement dans GitHub, GitLab et VS Code (extension « Markdown Preview Mermaid Support ») ; mermaid.live permet de tester sans rien installer. **Pour le projet : le diagramme de classes est attendu en Mermaid dans le README.**",
+        "Passer du dessin au code : le nom devient la `class`, puis on écrit les attributs, puis les méthodes. `+ nom: str` devient `self.nom` ; `- _pv: int` devient `self._pv`. `+ boire(p: Potion): int` est une méthode qui reçoit une potion et renvoie un nombre.",
+        "La flèche « boit » de `Hero` vers `Potion` est une **association** : dans le code, c'est simplement le paramètre `p: Potion`. `Potion` ne porte que des données : une dataclass suffit. `boire` renvoie les PV **vraiment** gagnés (après − avant).",
+        "**Mermaid** permet d'écrire le diagramme **en texte** (`classDiagram`, `Hero --> Potion : boit`). Il se range dans Git avec le code, et GitHub, GitLab et VS Code l'affichent en dessin. **Pour le projet, le diagramme de classes est attendu en Mermaid dans le README.**",
       ],
       code: `classDiagram
     class Hero {
@@ -420,8 +428,8 @@ print([a.nom for a in forge.par_rarete("rare")])
       id: "j1b-coffre",
       title: "Entraînement 5 · Du diagramme au code",
       learn: [
-        "Cinquième entraînement (★☆☆), format fréquent au contrôle : traduire ce diagramme. `Coffre` : `- _verrouille: bool`, `- _contenu: list`, `+ code: str {lecture seule}`, `+ ouvrir(code: str): bool`, `+ fermer(): None`, `+ prendre_tout(): list`, `+ est_verrouille: bool «property»`.",
-        "Les deux pièges signalés par le prof : `{lecture seule}` doit devenir **une propriété sans setter** ; `«property»` devient **une propriété calculée** (sans parenthèses à l'usage). Le constructeur n'apparaît pas dans le diagramme (pas de `__init__` en UML) : on choisit `Coffre(code, contenu=None)`.",
+        "Entraînement ★☆☆, un format fréquent au contrôle : traduire un diagramme en code. `Coffre` : `- _verrouille: bool`, `- _contenu: list`, `+ code: str {lecture seule}`, `+ ouvrir(code: str): bool`, `+ fermer(): None`, `+ prendre_tout(): list`, `+ est_verrouille: bool «property»`.",
+        "Deux pièges : `{lecture seule}` devient **une propriété sans setter** ; `«property»` devient **une propriété calculée** (sans parenthèses à l'usage). Le constructeur n'est pas dessiné en UML : on choisit `Coffre(code, contenu=None)`.",
       ],
       code: `Coffre
 ------------------------------
@@ -447,9 +455,9 @@ Un Coffre contient 0..* objets (des chaînes).`,
       id: "j1b-pytest",
       title: "Tester avec pytest",
       learn: [
-        "Un **test** est une fonction `test_…` dans un fichier `test_….py`. **pytest** les trouve et les lance tout seul (`python -m pytest -q`). `assert` vérifie qu'une condition est vraie ; sinon, le test échoue et pytest affiche les valeurs comparées.",
-        "**Un test par comportement** : on **prépare** (un héros à 50 PV max), on **agit** (`h.pv = 999`), on **vérifie** (`h.pv == 50`).",
-        "`pytest.raises(ValueError)` vérifie qu'une erreur est bien levée : `with pytest.raises(ValueError): Hero(\"Aria\").recevoir_degats(-5)`. Sans erreur, le test échoue. (Ici, pytest n'est pas installé : les exercices utilisent `assert` et `try/except`, ce qui revient au même.)",
+        "Un **test** est une petite fonction qui vérifie ton code à ta place. Elle s'appelle `test_…` et vit dans un fichier `test_….py`. **pytest** les trouve et les lance tous : `python -m pytest -q`.",
+        "Un test suit 3 temps : on **prépare** (un héros à 50 PV max), on **agit** (`h.pv = 999`), on **vérifie** avec `assert` (`h.pv == 50`). Si l'`assert` est faux, le test échoue et pytest montre les valeurs. **Un test = un comportement.**",
+        "`with pytest.raises(ValueError):` vérifie qu'une erreur est bien levée ; sinon, le test échoue. (Ici, pytest n'est pas installé : les exercices utilisent `assert` et `try/except`. Le jour 7 reprend tout ça en détail.)",
       ],
       code: `# tests/test_pyquest.py
 import pytest
@@ -481,9 +489,10 @@ def test_degats_negatifs_refuses():
       id: "j1b-faux-de",
       title: "Tester le hasard : le faux dé",
       learn: [
-        "Le hasard se teste mal : un tirage au sort donnerait un résultat différent à chaque lancement. La solution : `attaquer(cible, rng)` **reçoit son générateur de hasard en paramètre**, au lieu d'appeler `random` lui-même.",
-        "En jeu, on lui passe un vrai générateur ; en test, un **`FauxDe`** : il lui suffit d'avoir une méthode `random()`. `FauxDe(0.9)` : le tirage vaut toujours 0.9 ; le résultat devient prévisible, et le test peut attendre exactement 2 dégâts (attaque sans arme du support).",
-        "C'est une première **injection de dépendance** : l'objet reçoit de l'extérieur ce dont il dépend. Autre option : `random.Random(42)`, un vrai générateur à **graine fixe**, qui donne toujours la même suite.",
+        "**Imagine un dé truqué**, qui tombe toujours sur 6. Pour tester une règle de jeu, c'est parfait : tu sais d'avance ce qui va se passer.",
+        "Le hasard se teste mal : chaque lancement donne un résultat différent. Solution : `attaquer(cible, rng)` **reçoit son dé en paramètre** au lieu d'appeler `random` lui-même.",
+        "En jeu, on lui donne un vrai générateur. En test, un `FauxDe` : il suffit qu'il ait une méthode `random()`. Avec `FauxDe(0.9)`, le tirage vaut toujours 0.9 : le test peut attendre exactement 2 dégâts.",
+        "Donner à un objet ce dont il dépend s'appelle **l'injection de dépendance**. Autre option : `random.Random(42)`, un vrai générateur à **graine fixe**, qui donne toujours la même suite.",
       ],
       code: `class FauxDe:                      # un dé truqué pour les tests
     def __init__(self, valeur):
@@ -510,9 +519,9 @@ def test_attaque_sans_arme():
       id: "j1b-quete",
       title: "Quête 1 · Le noyau de PyQuest",
       learn: [
-        "Le studio veut une première version jouable : un héros qui combat des monstres, avec des armes, des potions et un sac. Étapes : **1.** `objets.py` : la dataclass immuable `Potion(nom, soin)`, sur le modèle de l'Arme ; **2.** `inventaire.py` : `Inventaire` avec capacité, ajouter / retirer, len, in, for et `__str__` ; **3.** `personnages.py` : `Hero` (propriété pv bornée, est_vivant, attaquer avec coups critiques, boire, gagner_xp) ; **4.** `Monstre(nom, pv, degats, xp_donnee)` avec les mêmes règles de PV ; **5.** `combat.py` : `combat(hero, monstre, rng, journal)` au tour par tour ; **6.** tous les tests au vert.",
-        "Le diagramme cible : `Hero` (nom, pv_max, _pv, niveau, xp, nb_heros, pv «property», est_vivant «property», attaquer(cible, rng), recevoir_degats, boire, gagner_xp) a 0..1 `Arme` et attaque des `Monstre` ; `Inventaire` contient des objets ; `Arme` et `Potion` sont des «dataclass». **Remarque du prof** : Hero et Monstre se ressemblent énormément (pv, est_vivant, recevoir_degats…). Que se passera-t-il quand le studio voudra des mages, des archers, des boss ? Réponse au jour 2 : l'héritage.",
-        "Pour le jour 2 : terminer la quête, relire le diagramme cible et **repérer le code dupliqué entre Hero et Monstre**. Défis bonus : butin, potion de force, barre de vie `Aria ❤ ███████░░░ 70/100`, arène.",
+        "Le studio veut une première version jouable. **1.** `objets.py` : la dataclass figée `Potion(nom, soin)`. **2.** `inventaire.py` : `Inventaire` avec capacité, ajouter / retirer, len, in, for et `__str__`. **3.** `personnages.py` : `Hero` (pv bornés, est_vivant, attaquer avec critiques, boire, gagner_xp). **4.** `Monstre(nom, pv, degats, xp_donnee)`. **5.** `combat.py` : `combat(hero, monstre, rng, journal)` au tour par tour. **6.** Tous les tests au vert.",
+        "Dans le diagramme cible, `Hero` a 0 ou 1 `Arme` et attaque des `Monstre` ; `Inventaire` contient des objets ; `Arme` et `Potion` sont des dataclasses.",
+        "**Remarque du prof** : Hero et Monstre se ressemblent énormément (pv, est_vivant, recevoir_degats…). Que se passera-t-il avec des mages, des archers, des boss ? Réponse au jour 2 : **l'héritage**. Défis bonus : butin, potion de force, barre de vie, arène.",
       ],
       code: `$ python -m pyquest.jeu
 Aria (niv. 1) — PV 100/100

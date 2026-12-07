@@ -11,9 +11,9 @@ COURS.day("python", {
       id: "j5-dict",
       title: "Créer et lire un dictionnaire",
       learn: [
-        "Un **dictionnaire** (`dict`) associe des **clés** à des **valeurs** : `ages = {\"Ana\": 19, \"Léo\": 22}`. On lit une valeur par sa clé, pas par une position : `ages[\"Ana\"]` donne `19`.",
-        "Une clé absente lève une `KeyError`. On teste la présence d'une **clé** avec `\"Ana\" in ages` (le `in` porte sur les clés, pas sur les valeurs).",
-        "Les clés sont uniques (une clé répétée écrase la précédente) et doivent être **immuables** : chaînes, nombres, tuples. Une liste ne peut pas servir de clé. Depuis Python 3.7, le dictionnaire garde l'ordre d'insertion.",
+        "**Pense à un vrai dictionnaire** : on cherche un mot (la **clé**) pour trouver sa définition (la **valeur**). En Python : `ages = {\"Ana\": 19, \"Léo\": 22}`, et `ages[\"Ana\"]` donne `19`. On cherche par nom, pas par position.",
+        "Une clé absente donne une `KeyError`. Pour vérifier avant : `\"Ana\" in ages` (le `in` regarde les **clés**, pas les valeurs).",
+        "Chaque clé est **unique** (la répéter écrase l'ancienne valeur) et ne doit pas pouvoir changer : texte, nombre, tuple. Une liste ne peut pas être une clé. Le dictionnaire garde l'ordre dans lequel on a ajouté les clés.",
       ],
       code: `ages = {"Ana": 19, "Léo": 22, "Zoé": 17}
 print(ages["Léo"])
@@ -39,9 +39,9 @@ print(vide, type(vide))`,
       id: "j5-modifier",
       title: "Ajouter, modifier, supprimer ; get",
       learn: [
-        "`d[cle] = valeur` **ajoute** la clé si elle est absente, ou **remplace** sa valeur si elle existe. `del d[cle]` supprime ; `d.pop(cle)` supprime et renvoie la valeur.",
-        "`d.get(cle)` lit **sans risque** : renvoie `None` si la clé est absente. `d.get(cle, defaut)` renvoie `defaut` à la place. C'est le moyen le plus simple d'éviter les `KeyError`.",
-        "`d.update(autre)` ajoute/remplace toutes les paires d'un autre dictionnaire.",
+        "`d[cle] = valeur` **ajoute** la clé si elle n'existe pas, ou **remplace** sa valeur sinon. `del d[cle]` supprime ; `d.pop(cle)` supprime et te rend la valeur.",
+        "`d.get(cle)` lit **sans risque** : il renvoie `None` si la clé n'existe pas, au lieu d'une erreur. `d.get(cle, defaut)` renvoie `defaut` à la place.",
+        "`d.update(autre)` ajoute ou remplace toutes les paires d'un autre dictionnaire.",
       ],
       code: `stock = {"pommes": 10, "poires": 4}
 stock["kiwis"] = 7
@@ -64,9 +64,9 @@ print(stock)`,
       id: "j5-parcourir",
       title: "Parcourir un dictionnaire",
       learn: [
-        "`for cle in d:` parcourt les **clés**. `d.keys()`, `d.values()` et `d.items()` donnent respectivement les clés, les valeurs et les **paires** `(cle, valeur)`.",
-        "La forme la plus utile : `for cle, valeur in d.items():` qui déballe chaque paire.",
-        "Pour trier l'affichage : `sorted(d)` donne les clés triées ; `sorted(d.items(), key=lambda p: p[1])` trie par valeur (les `lambda` sont expliquées au jour 6).",
+        "`for cle in d:` parcourt les **clés**. `d.keys()`, `d.values()` et `d.items()` donnent les clés, les valeurs, ou les **paires** `(cle, valeur)`.",
+        "La forme la plus utile : `for cle, valeur in d.items():`, qui déballe chaque paire.",
+        "Pour trier l'affichage : `sorted(d)` donne les clés triées ; `sorted(d.items(), key=lambda p: p[1])` trie par valeur (`lambda` est expliqué au jour 6).",
       ],
       code: `notes = {"Ana": 14, "Léo": 11, "Zoé": 17}
 for nom in notes:
@@ -88,9 +88,9 @@ print(list(notes.values()), sum(notes.values()))`,
       id: "j5-compter",
       title: "Compter avec un dictionnaire",
       learn: [
-        "Le dictionnaire est l'outil idéal pour **compter des occurrences** : chaque élément rencontré est une clé, sa valeur est son compte. Schéma : `compte[x] = compte.get(x, 0) + 1`.",
-        "Ça marche pour les lettres d'un texte, les mots d'une phrase, les votes, les catégories…",
-        "La bibliothèque standard propose aussi `collections.Counter`, qui fait la même chose en une ligne (`Counter(liste)`) et ajoute `most_common()`. Mais il faut savoir l'écrire à la main.",
+        "**Pense à un tableau de votes** : chaque candidat a sa case, et on ajoute un bâton à chaque voix. Le dictionnaire fait pareil : chaque élément est une clé, sa valeur est son nombre d'apparitions.",
+        "La formule à retenir : `compte[x] = compte.get(x, 0) + 1`. Elle marche pour les lettres d'un texte, les mots, les votes, les catégories…",
+        "Python propose aussi `collections.Counter`, qui fait tout en une ligne (avec `most_common()` pour le classement). Mais il faut savoir l'écrire à la main.",
       ],
       code: `votes = ["oui", "non", "oui", "blanc", "oui", "non"]
 compte = {}
@@ -112,9 +112,9 @@ print(Counter(votes).most_common(1))`,
       id: "j5-imbrication",
       title: "Données imbriquées",
       learn: [
-        "Les vraies données mélangent les structures : une **liste de dictionnaires** (une ligne par élève, comme un tableau ou un fichier JSON), un **dictionnaire de listes** (les notes de chaque élève)…",
-        "On accède en enchaînant les crochets : `eleves[0][\"nom\"]` (premier élève, son nom), `notes[\"Ana\"][-1]` (dernière note d'Ana).",
-        "Pour s'y retrouver : se demander à chaque niveau « est-ce une liste (index) ou un dictionnaire (clé) ? ».",
+        "Les vraies données mélangent les structures : une **liste de dictionnaires** (une fiche par élève, comme un tableau ou un fichier JSON), un **dictionnaire de listes** (les notes de chaque élève)…",
+        "On y accède en enchaînant les crochets : `eleves[0][\"nom\"]` (le 1er élève, son nom), `notes[\"Ana\"][-1]` (la dernière note d'Ana).",
+        "Pour ne pas se perdre, demande-toi à chaque étage : « c'est une liste (on utilise une **position**) ou un dictionnaire (on utilise une **clé**) ? »",
       ],
       code: `eleves = [
     {"nom": "Ana", "notes": [14, 16]},
@@ -136,9 +136,9 @@ for e in eleves:
       id: "j5-comprehension-dict",
       title: "Les compréhensions de dictionnaire",
       learn: [
-        "Comme pour les listes : `{cle: valeur for x in sequence}` construit un dictionnaire en une ligne. `{x: x ** 2 for x in range(4)}` donne `{0: 0, 1: 1, 2: 4, 3: 9}`.",
-        "Avec un filtre : `{k: v for k, v in d.items() if v >= 10}`. Pour **inverser** un dictionnaire : `{v: k for k, v in d.items()}` (si les valeurs sont uniques).",
-        "`dict(zip(cles, valeurs))` construit aussi un dictionnaire à partir de deux listes.",
+        "Comme pour les listes, on peut fabriquer un dictionnaire en une ligne : `{cle: valeur for x in sequence}`. `{x: x ** 2 for x in range(4)}` → `{0: 0, 1: 1, 2: 4, 3: 9}`.",
+        "Avec un filtre : `{k: v for k, v in d.items() if v >= 10}`. Pour **inverser** clés et valeurs : `{v: k for k, v in d.items()}` (si les valeurs sont toutes différentes).",
+        "`dict(zip(cles, valeurs))` fabrique aussi un dictionnaire à partir de deux listes.",
       ],
       code: `carres = {x: x ** 2 for x in range(1, 5)}
 print(carres)
@@ -157,9 +157,9 @@ print(dict(zip(["a", "b"], [1, 2])))`,
       id: "j5-set",
       title: "Les ensembles (set)",
       learn: [
-        "Un **ensemble** (`set`) est une collection **sans doublons** et **sans ordre** : `{1, 2, 3}`. `set(liste)` supprime instantanément les doublons d'une liste.",
-        "`x in s` est **très rapide**, même sur un grand ensemble (plus rapide que sur une liste). On ajoute avec `s.add(x)`, on retire avec `s.discard(x)` (sans erreur si absent) ou `s.remove(x)`.",
-        "Attention : `{}` est un **dictionnaire** vide ; l'ensemble vide s'écrit `set()`. Un ensemble n'a pas d'index (`s[0]` est une `TypeError`).",
+        "**Pense à une collection d'autocollants** : chaque modèle n'y est qu'une fois, et l'ordre n'a pas d'importance. Un **ensemble** (`set`) est ça : `{1, 2, 3}`, **sans doublons**, **sans ordre**.",
+        "`set(liste)` supprime d'un coup les doublons d'une liste. Et `x in s` est **très rapide**, même sur un énorme ensemble. On ajoute avec `s.add(x)`, on retire avec `s.discard(x)` (pas d'erreur si absent).",
+        "Pièges : `{}` est un **dictionnaire** vide ; l'ensemble vide s'écrit `set()`. Et un ensemble n'a pas de positions : `s[0]` donne une `TypeError`.",
       ],
       code: `l = [3, 1, 3, 2, 1, 3]
 s = set(l)
@@ -185,9 +185,9 @@ print(sorted(set("abracadabra")))`,
       id: "j5-ensembles-operations",
       title: "Opérations sur les ensembles",
       learn: [
-        "Les ensembles font les opérations des mathématiques : **union** `a | b` (dans l'un ou l'autre), **intersection** `a & b` (dans les deux), **différence** `a - b` (dans a mais pas dans b), **différence symétrique** `a ^ b` (dans un seul des deux).",
-        "`a <= b` teste si `a` est **inclus** dans `b` (sous-ensemble).",
-        "Usage typique : trouver les éléments communs à deux listes, ceux qui manquent, comparer deux groupes.",
+        "Les ensembles font les opérations des maths, comme les cercles qui se chevauchent : **union** `a | b` (dans l'un ou l'autre), **intersection** `a & b` (dans les deux), **différence** `a - b` (dans a, pas dans b), **différence symétrique** `a ^ b` (dans un seul des deux).",
+        "`a <= b` répond à « a est-il entièrement dans b ? ».",
+        "Usage typique : trouver ce que deux listes ont en commun, ce qui manque, comparer deux groupes.",
       ],
       code: `info = {"Ana", "Léo", "Zoé", "Tom"}
 maths = {"Léo", "Tom", "Inès"}
@@ -213,9 +213,9 @@ print({"Léo"} <= maths)`,
       id: "j5-choisir",
       title: "Choisir la bonne structure",
       learn: [
-        "**Liste** : une séquence **ordonnée**, avec doublons possibles, qu'on modifie (une file d'attente, des notes). **Tuple** : une séquence **fixe** (coordonnées, une ligne de données qui ne doit pas changer). **Dict** : un **accès par clé** (un annuaire, un stock, des compteurs). **Set** : de l'**unicité** et des tests d'appartenance rapides.",
-        "Mutables : `list`, `dict`, `set`. Immuables : `str`, `int`, `float`, `bool`, `tuple`. Seuls des objets immuables peuvent être **clés de dict** ou **éléments de set** (on dit qu'ils sont *hashables*).",
-        "Question à se poser : « Je retrouve une donnée par sa **position** ou par un **nom** ? Les doublons ont-ils un sens ? Doit-elle changer ? »",
+        "**Liste** : une suite **ordonnée**, avec doublons, qu'on modifie (une file d'attente, des notes). **Tuple** : une suite **figée** (des coordonnées). **Dictionnaire** : on retrouve par **nom** (un annuaire, un stock, des compteurs). **Ensemble** : chaque élément **une seule fois**, et des tests « est-il dedans ? » rapides.",
+        "Modifiables : `list`, `dict`, `set`. Figés : `str`, `int`, `float`, `bool`, `tuple`. Seuls les objets figés peuvent être **clés de dictionnaire** ou **éléments d'un ensemble**.",
+        "Les bonnes questions : « je retrouve une donnée par sa **position** ou par un **nom** ? Les doublons ont-ils un sens ? Doit-elle changer ? »",
       ],
       code: `coord = (48.85, 2.35)              # tuple : fixe
 courses = ["pain", "lait", "pain"]    # liste : ordre, doublons

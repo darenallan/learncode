@@ -6,6 +6,9 @@
    - Jour 5 - Patterns structurels.pptx → j5a et j5b.
    - Jour 6 - Patterns comportementauxx.pptx → j6a et j6b.
    - TP guidé - La Guilde des Aventuriers.pdf → tpa et tpb.
+   - Jour 7 - Tester avec pytestt).pptx → j7a et j7b.
+   Les explications (learn) sont écrites en style simplifié : une image concrète, des phrases
+   courtes, chaque mot technique expliqué.
    Fil rouge du prof : PyQuest, un jeu de rôle en ligne de commande. Les exemples reprennent
    ses classes (Hero, Monstre, Arme, Potion, Inventaire) et ses entraînements. */
 COURS.add({
@@ -16,5 +19,5 @@ COURS.add({
   summary:
     "Concevoir avec des objets : classes, encapsulation, méthodes spéciales, dataclasses et diagrammes UML, puis héritage, SOLID et design patterns, en faisant évoluer le jeu PyQuest.",
   note:
-    "Les 6 journées du module sont couvertes, plus le TP guidé « La Guilde des Aventuriers ». Les entraînements reprennent les sorties attendues des diapositives ; quand l'énoncé complet n'était pas dans le support (fichiers exercices/), les règles manquantes sont précisées dans l'exercice.",
+    "Les 7 journées du module sont couvertes, plus le TP guidé « La Guilde des Aventuriers ». Les entraînements reprennent les sorties attendues des diapositives ; quand l'énoncé complet n'était pas dans le support (fichiers exercices/), les règles manquantes sont précisées dans l'exercice.",
 });

@@ -11,9 +11,10 @@ COURS.day("python", {
       id: "j7-try",
       title: "Rattraper une erreur : try / except",
       learn: [
-        "Une erreur à l'exécution est une **exception**. Sans traitement, elle arrête le programme. Avec `try:` … `except TypeErreur:`, on **rattrape** l'erreur : si une exception de ce type se produit dans le bloc `try`, Python saute au bloc `except` au lieu de planter.",
-        "On attrape une erreur **précise** (`except ValueError:`), jamais toutes les erreurs à l'aveugle avec un `except:` nu, qui cacherait aussi tes vrais bugs.",
-        "`except ValueError as e:` donne accès à l'objet exception : `print(e)` affiche son message.",
+        "**Pense à un filet de trapéziste** : si l'acrobate tombe, le filet le rattrape et le spectacle continue.",
+        "Une erreur pendant l'exécution s'appelle une **exception**. Sans filet, elle arrête le programme. Avec `try:` … `except TypeDErreur:`, on la **rattrape** : si l'erreur arrive dans le `try`, Python saute dans le `except` au lieu de planter.",
+        "On rattrape une erreur **précise** (`except ValueError:`). Jamais un `except:` tout seul, qui cacherait aussi tes vrais bugs.",
+        "`except ValueError as e:` te donne l'erreur elle-même : `print(e)` affiche son message.",
       ],
       code: `for texte in ["42", "douze", "7"]:
     try:
@@ -37,9 +38,9 @@ COURS.day("python", {
       id: "j7-else-finally",
       title: "Plusieurs except, else et finally",
       learn: [
-        "Un `try` peut avoir **plusieurs `except`**, un par type d'erreur, ou un seul pour plusieurs types : `except (ValueError, ZeroDivisionError):`.",
-        "`else:` s'exécute **seulement si aucune exception** n'a eu lieu dans le `try`. On y met la suite « normale », pour garder le `try` le plus court possible.",
-        "`finally:` s'exécute **dans tous les cas**, erreur ou pas : c'est là qu'on libère une ressource (fermer un fichier, une connexion).",
+        "Un `try` peut avoir **plusieurs** `except`, un par type d'erreur, ou un seul pour plusieurs : `except (ValueError, ZeroDivisionError):`.",
+        "`else:` s'exécute **seulement si tout s'est bien passé** dans le `try`. On y met la suite normale, pour garder le `try` court.",
+        "`finally:` s'exécute **dans tous les cas**, erreur ou pas. C'est là qu'on range derrière soi (fermer un fichier, une connexion).",
       ],
       code: `def diviser(a, b):
     try:
@@ -73,9 +74,9 @@ print(diviser(1, 0))`,
       id: "j7-raise",
       title: "Lever ses propres erreurs : raise",
       learn: [
-        "`raise ValueError(\"message\")` **lève** une exception volontairement. On s'en sert quand une fonction reçoit une donnée **inacceptable** : mieux vaut s'arrêter tôt avec un message clair que renvoyer un résultat faux.",
+        "`raise ValueError(\"message\")` **déclenche** une erreur exprès. On s'en sert quand une fonction reçoit une donnée **inacceptable** : mieux vaut s'arrêter tout de suite avec un message clair que donner un résultat faux.",
         "Choisis le type le plus parlant : `ValueError` (mauvaise valeur), `TypeError` (mauvais type), `KeyError`… Le message dit **ce qui ne va pas** et ce qui était attendu.",
-        "`assert condition, \"message\"` lève une `AssertionError` si la condition est fausse. C'est un outil de **vérification pendant le développement** (et de tests : c'est ce que fait ce cours pour noter ton code), pas de validation des saisies.",
+        "`assert condition, \"message\"` lève une `AssertionError` si la condition est fausse. C'est un outil de vérification pendant le développement et les tests (ce cours s'en sert pour noter ton code), pas pour vérifier les saisies.",
       ],
       code: `def retirer(solde, montant):
     if montant <= 0:
@@ -105,9 +106,9 @@ except ValueError as e:
       id: "j7-import",
       title: "Importer des modules",
       learn: [
-        "Un **module** est un fichier Python qui contient des fonctions et des valeurs réutilisables. `import math` charge le module ; on utilise ensuite `math.sqrt(16)`, `math.pi`.",
-        "`from math import sqrt, pi` importe seulement certains noms, utilisables sans préfixe. `import math as m` donne un alias. Évite `from module import *`, qui mélange tous les noms et rend le code obscur.",
-        "La **bibliothèque standard** est très riche : `math` (calcul), `random` (hasard), `datetime` (dates), `os` et `pathlib` (fichiers), `json`, `csv`, `collections`, `statistics`… Les bibliothèques externes s'installent avec `pip`.",
+        "**Pense à une boîte à outils** qu'on ouvre quand on en a besoin. Un **module** est un fichier Python plein de fonctions prêtes à l'emploi. `import math` l'ouvre ; ensuite : `math.sqrt(16)`, `math.pi`.",
+        "`from math import sqrt, pi` prend seulement certains outils, utilisables sans `math.` devant. `import math as m` donne un surnom. Évite `from module import *`, qui mélange tous les noms.",
+        "Python est livré avec beaucoup de modules : `math`, `random` (hasard), `datetime` (dates), `pathlib` (fichiers), `json`, `csv`, `collections`… Les autres s'installent avec `pip`.",
       ],
       code: `import math
 print(math.sqrt(16), math.floor(3.7), math.ceil(3.2))
@@ -136,9 +137,9 @@ print(random.randint(1, 6), random.choice(["pile", "face"]))`,
       id: "j7-main",
       title: "Organiser un programme : main",
       learn: [
-        "Quand un programme grandit, on le découpe en **fonctions** et on regroupe le code principal dans une fonction `main()`. Le programme se lit alors du haut vers le bas : les outils d'abord, l'enchaînement à la fin.",
-        "Chaque fichier a une variable `__name__`. Elle vaut `\"__main__\"` quand le fichier est **exécuté directement**, et le nom du module quand il est **importé**. D'où l'idiome `if __name__ == \"__main__\": main()` : le programme se lance s'il est exécuté, mais pas s'il est importé par un autre fichier.",
-        "Ainsi, un même fichier sert à la fois de **programme** et de **module** réutilisable.",
+        "Quand un programme grandit, on le découpe en **fonctions**, et on met l'enchaînement principal dans une fonction `main()`. On lit alors le fichier comme un livre : les outils d'abord, l'histoire à la fin.",
+        "Chaque fichier a une variable `__name__`. Elle vaut `\"__main__\"` quand on **lance** ce fichier, et le nom du fichier quand on l'**importe** depuis un autre.",
+        "D'où la formule `if __name__ == \"__main__\": main()` : le programme démarre si on le lance, mais pas si on l'importe. Un même fichier sert ainsi de **programme** et de **boîte à outils**.",
       ],
       code: `def lire_notes():
     return [12, 15, 9, 18]
@@ -165,9 +166,9 @@ if __name__ == "__main__":
       id: "j7-fichiers",
       title: "Lire et écrire un fichier",
       learn: [
-        "`open(chemin, mode)` ouvre un fichier : `\"r\"` lecture (par défaut), `\"w\"` écriture (**écrase** le fichier), `\"a\"` ajout à la fin. Précise toujours `encoding=\"utf-8\"` pour les accents.",
-        "On l'utilise avec `with` : `with open(...) as f:` **ferme automatiquement** le fichier à la sortie du bloc, même en cas d'erreur. `f.write(texte)` écrit (sans ajouter de retour à la ligne) ; `f.read()` lit tout le contenu d'un coup.",
-        "Lire un fichier absent lève `FileNotFoundError`. Ici, les fichiers sont créés dans un système de fichiers virtuel, dans ton navigateur.",
+        "`open(chemin, mode)` ouvre un fichier : `\"r\"` pour lire (par défaut), `\"w\"` pour écrire (**efface** l'ancien contenu), `\"a\"` pour ajouter à la fin. Ajoute toujours `encoding=\"utf-8\"` pour les accents.",
+        "On l'utilise avec `with` : `with open(...) as f:` **referme le fichier tout seul** à la fin du bloc, même en cas d'erreur. Comme une porte qui se ferme automatiquement.",
+        "`f.write(texte)` écrit (sans retour à la ligne automatique) ; `f.read()` lit tout. Lire un fichier qui n'existe pas donne une `FileNotFoundError`. Ici, les fichiers vivent dans un faux disque, dans ton navigateur.",
       ],
       code: `with open("notes.txt", "w", encoding="utf-8") as f:
     f.write("Ana;14\\n")
@@ -197,9 +198,9 @@ print(len(contenu.splitlines()), "lignes")`,
       id: "j7-csv",
       title: "Traiter un fichier ligne par ligne (CSV)",
       learn: [
-        "`for ligne in f:` parcourt un fichier **ligne par ligne**, sans tout charger en mémoire. Chaque ligne se termine par `\\n` : on la nettoie avec `ligne.strip()`.",
-        "Un **CSV** est un tableau en texte : une ligne par enregistrement, des champs séparés par `,` ou `;`. Schéma : `strip()`, puis `split(\";\")`, puis convertir les champs numériques.",
-        "Pour les vrais CSV (guillemets, virgules dans les champs), le module `csv` fait ce travail proprement : `csv.reader(f, delimiter=\";\")` ou `csv.DictReader(f)`.",
+        "`for ligne in f:` lit un fichier **ligne par ligne**, sans tout charger d'un coup. Chaque ligne finit par `\\n` : on la nettoie avec `ligne.strip()`.",
+        "Un **CSV** est un tableau écrit en texte : une ligne par fiche, des cases séparées par `,` ou `;`. La recette : `strip()`, puis `split(\";\")`, puis convertir les nombres.",
+        "Pour les vrais CSV (avec des guillemets ou des virgules dans les cases), le module `csv` fait le travail proprement : `csv.reader(f, delimiter=\";\")` ou `csv.DictReader(f)`.",
       ],
       code: `with open("ventes.csv", "w", encoding="utf-8") as f:
     f.write("produit;quantite;prix\\n")
@@ -225,9 +226,9 @@ print(f"Chiffre d'affaires : {total:.2f} €")`,
       id: "j7-generateurs",
       title: "any, all et expressions génératrices",
       learn: [
-        "Une **expression génératrice** ressemble à une compréhension, mais **entre parenthèses** : `(x ** 2 for x in l)`. Elle ne construit pas de liste : elle produit les valeurs **une par une**, à la demande. Idéal à l'intérieur de `sum`, `min`, `max` : `sum(x ** 2 for x in l)`.",
-        "`any(...)` vaut `True` si **au moins un** élément est vrai ; `all(...)` si **tous** le sont. Avec un générateur : `any(n < 0 for n in l)`, `all(note >= 10 for note in notes)`. Ils s'arrêtent dès que la réponse est connue.",
-        "Une fonction qui utilise `yield` au lieu de `return` est un **générateur** : elle produit une suite de valeurs, reprise là où elle s'était arrêtée.",
+        "Une **expression génératrice** ressemble à une compréhension, mais **entre parenthèses** : `(x ** 2 for x in l)`. Elle ne fabrique pas de liste : elle donne les valeurs **une par une**, à la demande, comme un robinet. Parfait dans `sum`, `min`, `max` : `sum(x ** 2 for x in l)`.",
+        "`any(...)` vaut `True` si **au moins un** élément est vrai ; `all(...)` si **tous** le sont : `any(n < 0 for n in l)`, `all(note >= 10 for note in notes)`. Ils s'arrêtent dès qu'ils connaissent la réponse.",
+        "Une fonction qui utilise `yield` au lieu de `return` est un **générateur** : elle donne une suite de valeurs et reprend là où elle s'était arrêtée.",
       ],
       code: `notes = [12, 15, 9, 18]
 print(sum(n * 2 for n in notes))
@@ -255,8 +256,8 @@ print(list(compte_a_rebours(4)))`,
       id: "j7-synthese",
       title: "Synthèse : un carnet de notes robuste",
       learn: [
-        "Un vrai programme combine tout : des **fonctions** courtes, une **validation** des données avec `raise`, une **gestion des erreurs** avec `try/except` là où elles peuvent arriver (saisie, fichier), et un `main()` qui enchaîne.",
-        "Le principe : **valider aux frontières** (ce qui vient de l'utilisateur ou d'un fichier) et faire confiance aux données une fois validées, à l'intérieur.",
+        "Un vrai programme assemble tout : des **fonctions** courtes, des **vérifications** avec `raise`, des **filets** `try/except` là où ça peut rater (saisie, fichier), et un `main()` qui enchaîne.",
+        "Le principe : **vérifier à l'entrée** (ce qui vient de l'utilisateur ou d'un fichier), comme un contrôle à la porte, puis faire confiance aux données une fois à l'intérieur.",
       ],
       code: `def lire_note(texte):
     note = float(texte)                 # peut lever ValueError

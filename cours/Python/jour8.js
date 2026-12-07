@@ -11,9 +11,9 @@ COURS.day("python", {
       id: "j8-pourquoi",
       title: "Classes et objets : l'idée",
       learn: [
-        "La **programmation orientée objet** (POO) regroupe dans une même entité des **données** (les **attributs**) et les **actions** sur ces données (les **méthodes**). Un compte bancaire a un solde (donnée) et sait déposer ou retirer (actions).",
-        "Une **classe** est un **plan** (le modèle « Compte ») ; un **objet**, ou **instance**, est une réalisation concrète de ce plan (le compte d'Ana, celui de Léo). Une classe, beaucoup d'objets, chacun avec ses propres valeurs.",
-        "Tu utilises déjà des objets : `\"abc\"` est une instance de la classe `str`, et `upper()` est une de ses méthodes ; `[1, 2]` est une instance de `list`, qui a `append()`. La POO te permet de **créer tes propres types**.",
+        "**Pense à un compte en banque** : il a un solde (une donnée) et il sait faire des choses : déposer, retirer (des actions). La **programmation orientée objet** (POO) range ensemble les **données** (les **attributs**) et les **actions** (les **méthodes**).",
+        "Une **classe** est un **plan** (le modèle « Compte ») ; un **objet**, ou **instance**, est une chose réelle construite avec ce plan (le compte d'Ana, celui de Léo). Un plan, beaucoup d'objets, chacun avec ses valeurs.",
+        "Tu utilises déjà des objets : `\"abc\"` est un objet de la classe `str`, et `upper()` est une de ses méthodes. La POO te permet de **créer tes propres types**.",
       ],
       code: `s = "bonjour"
 l = [3, 1, 2]
@@ -41,9 +41,9 @@ print(isinstance(s, str), isinstance(l, str))`,
       id: "j8-init",
       title: "Créer une classe : __init__ et self",
       learn: [
-        "On définit une classe avec `class Nom:` (nom en **CamelCase** : `CompteBancaire`). La méthode spéciale `__init__` (le **constructeur**) s'exécute **à la création** de chaque objet : on y donne leurs valeurs initiales aux attributs.",
-        "Le premier paramètre de chaque méthode est **`self`** : l'objet en cours. `self.nom = nom` crée l'attribut `nom` **sur cet objet**. On ne passe pas `self` à l'appel : Python le fait.",
-        "On crée un objet en **appelant la classe** comme une fonction : `a = Personne(\"Ana\", 19)`. Python crée l'objet, appelle `__init__(objet, \"Ana\", 19)`, puis le renvoie. On lit ses attributs avec un point : `a.nom`.",
+        "On écrit une classe avec `class Nom:` (nom en **CamelCase** : `CompteBancaire`). La méthode `__init__` s'exécute **à la naissance** de chaque objet : elle lui donne ses valeurs de départ, comme une fiche d'inscription.",
+        "Le premier paramètre de chaque méthode est `self` : « l'objet en question ». `self.nom = nom` range le nom **dans cet objet-là**. On ne donne pas `self` à l'appel : Python s'en charge.",
+        "On crée un objet en **appelant la classe** : `a = Personne(\"Ana\", 19)`. On lit ensuite ses attributs avec un point : `a.nom`.",
       ],
       code: `class Personne:
     def __init__(self, nom, age):
@@ -73,9 +73,9 @@ print(b.age)`,
       id: "j8-methodes",
       title: "Les méthodes",
       learn: [
-        "Une **méthode** est une fonction définie **dans** la classe, avec `self` en premier paramètre. Elle a accès aux attributs de l'objet via `self` : `self.largeur * self.hauteur`.",
-        "On l'appelle sur un objet : `r.aire()`. Python traduit en `Rectangle.aire(r)` : c'est pour ça que `self` reçoit l'objet.",
-        "Une méthode peut en appeler une autre de la même classe avec `self.autre_methode()`. Les méthodes peuvent renvoyer une valeur ou modifier l'objet.",
+        "Une **méthode** est une fonction écrite **dans** la classe, avec `self` en premier. Grâce à `self`, elle voit les attributs de l'objet : `self.largeur * self.hauteur`.",
+        "On l'appelle sur un objet : `r.aire()`. Python le traduit en `Rectangle.aire(r)` : c'est pour ça que `self` reçoit l'objet.",
+        "Une méthode peut en appeler une autre avec `self.autre_methode()`, renvoyer une valeur, ou modifier l'objet.",
       ],
       code: `class Rectangle:
     def __init__(self, largeur, hauteur):
@@ -109,9 +109,9 @@ print(r.decrire())`,
       id: "j8-etat",
       title: "L'état d'un objet",
       learn: [
-        "Les attributs forment l'**état** de l'objet. Une méthode peut le **modifier** : `self.solde += montant`. Le changement persiste : l'objet « se souvient ».",
-        "Chaque instance a **son propre état**, indépendant des autres : déposer sur le compte d'Ana ne change pas celui de Léo.",
-        "Une bonne classe garde son état **cohérent** : c'est la méthode `retirer` qui vérifie que le solde suffit, plutôt que de laisser chacun modifier `solde` n'importe comment.",
+        "Les attributs forment l'**état** de l'objet, comme la mémoire d'un personnage de jeu. Une méthode peut le **changer** : `self.solde += montant`. L'objet **s'en souvient**.",
+        "Chaque objet a **son propre état** : déposer sur le compte d'Ana ne change rien à celui de Léo.",
+        "Une bonne classe garde son état **cohérent** : c'est `retirer` qui vérifie qu'il y a assez d'argent, au lieu de laisser n'importe qui modifier `solde` n'importe comment.",
       ],
       code: `class Compte:
     def __init__(self, titulaire, solde=0):
@@ -145,9 +145,9 @@ print(ana.solde, leo.solde)`,
       id: "j8-attributs-classe",
       title: "Attributs de classe et d'instance",
       learn: [
-        "Un **attribut d'instance** (`self.x = …` dans `__init__`) est propre à chaque objet. Un **attribut de classe** est défini **directement dans la classe**, hors des méthodes : il est **partagé** par toutes les instances.",
-        "On s'en sert pour les constantes communes (`taux_tva = 0.2`) ou un compteur d'objets créés (`Classe.nombre += 1` dans `__init__`).",
-        "Piège : `self.attribut = …` sur un attribut de classe crée un **nouvel attribut d'instance** qui masque celui de la classe, pour cet objet seulement. Pour modifier l'attribut partagé, on passe par la classe : `Produit.taux_tva = …`.",
+        "**Pense à une classe d'école** : chaque élève a sa propre trousse, mais le tableau au mur est commun.",
+        "Un **attribut d'objet** (`self.x = …` dans `__init__`) est la trousse : propre à chaque objet. Un **attribut de classe**, écrit directement dans la classe, est le tableau : **partagé** par tous. On s'en sert pour une constante (`taux_tva = 0.2`) ou un compteur (`Classe.nombre += 1`).",
+        "Piège : `self.attribut = …` sur un attribut de classe crée une copie **dans cet objet seulement**. Pour changer la valeur partagée, on passe par la classe : `Produit.taux_tva = …`.",
       ],
       code: `class Produit:
     taux_tva = 0.2          # attribut de classe
@@ -181,9 +181,9 @@ print(a.prix_ttc(), b.prix_ttc(), Produit.taux_tva)`,
       id: "j8-str-repr",
       title: "Afficher un objet : __str__ et __repr__",
       learn: [
-        "Par défaut, `print(objet)` affiche quelque chose comme `<__main__.Point object at 0x…>` : peu utile. Les **méthodes spéciales** (entourées de doubles soulignés, *dunder*) permettent de personnaliser le comportement de l'objet.",
-        "`__str__(self)` renvoie le texte **pour l'utilisateur**, utilisé par `print()` et `str()`. `__repr__(self)` renvoie le texte **pour le développeur**, idéalement du code qui recrée l'objet : `Point(1, 2)`. Il est utilisé dans la console et à l'intérieur des listes.",
-        "Si seul `__repr__` est défini, `print` l'utilise aussi. Commence donc par `__repr__`, et ajoute `__str__` si un affichage plus convivial est utile.",
+        "Par défaut, `print(objet)` affiche un charabia comme `<__main__.Point object at 0x…>`. Les **méthodes spéciales** (entourées de `__`) permettent de changer ça.",
+        "`__str__(self)` renvoie le texte **pour l'utilisateur** : c'est lui que `print()` utilise. `__repr__(self)` renvoie le texte **pour le développeur**, idéalement du code qui recrée l'objet : `Point(1, 2)`. C'est lui qu'on voit dans la console et dans les listes.",
+        "Si seul `__repr__` existe, `print` s'en sert aussi. Commence donc par `__repr__`.",
       ],
       code: `class Point:
     def __init__(self, x, y):
@@ -217,9 +217,10 @@ print([p, Point(0, 5)])`,
       id: "j8-encapsulation",
       title: "Encapsulation et property",
       learn: [
-        "L'**encapsulation**, c'est **protéger l'état** d'un objet : ne laisser le modifier que par des méthodes qui gardent les données valides. Python n'interdit rien, il repose sur des **conventions** : un nom qui commence par `_` (`self._solde`) signifie « interne, ne pas toucher de l'extérieur ».",
-        "Un double souligné (`self.__secret`) déclenche un renommage automatique (`_Classe__secret`) qui rend l'accès accidentel difficile. On l'utilise rarement.",
-        "Le décorateur `@property` transforme une méthode en **attribut en lecture** : `c.solde` au lieu de `c.solde()`. Avec `@solde.setter`, on contrôle aussi l'écriture : `c.solde = -5` peut alors lever une erreur.",
+        "**Pense à un distributeur de boissons** : tu ne mets pas la main dedans, tu passes par les boutons, qui vérifient ce que tu fais.",
+        "L'**encapsulation**, c'est **protéger** les données d'un objet : on ne les change que par des méthodes qui gardent tout valide. Python n'interdit rien ; il utilise des **conventions** : un nom qui commence par `_` (`self._solde`) veut dire « interne, n'y touche pas ».",
+        "Le décorateur `@property` transforme une méthode en **attribut qu'on lit** : `c.solde` au lieu de `c.solde()`. Avec `@solde.setter`, on contrôle aussi l'écriture : `c.solde = -5` peut alors être refusé.",
+        "Un double `__` (`self.__secret`) renomme l'attribut tout seul (`_Classe__secret`), ce qui évite les accès par erreur. On s'en sert rarement.",
       ],
       code: `class Thermostat:
     def __init__(self, temperature):
@@ -259,9 +260,9 @@ except ValueError as e:
       id: "j8-composition",
       title: "Composition : des objets dans des objets",
       learn: [
-        "Un objet peut contenir d'autres objets dans ses attributs : un `Panier` contient une **liste** d'`Article`, une `Classe` contient des `Eleve`. C'est la **composition** : on construit des objets complexes en assemblant des objets simples.",
-        "Chaque classe garde **sa** responsabilité : l'article connaît son prix, le panier sait additionner les prix de ses articles (`sum(a.prix for a in self.articles)`).",
-        "On dit qu'un panier **« a des »** articles (composition), alors qu'un livre numérique **« est un »** livre (héritage, jour 9).",
+        "**Pense à une voiture** : elle est faite d'un moteur, de roues, d'un volant. Chaque pièce fait son travail.",
+        "Un objet peut **contenir d'autres objets** : un `Panier` contient une liste d'`Article`, une `Classe` contient des `Eleve`. C'est la **composition** : on assemble des objets simples pour en faire un plus grand.",
+        "Chaque classe garde **son** travail : l'article connaît son prix, le panier additionne (`sum(a.prix for a in self.articles)`). On dit qu'un panier **« a des »** articles ; un livre numérique, lui, **« est un »** livre (l'héritage, jour 9).",
       ],
       code: `class Article:
     def __init__(self, nom, prix, quantite=1):
@@ -298,9 +299,9 @@ print(len(p.articles), round(p.total(), 2))`,
       id: "j8-egalite",
       title: "Identité, égalité et __eq__",
       learn: [
-        "`a is b` teste l'**identité** : est-ce **le même objet** en mémoire ? `a == b` teste l'**égalité** : ont-ils la **même valeur** ? Pour tes classes, `==` compare par défaut… l'identité : deux `Point(1, 2)` créés séparément ne sont pas égaux.",
-        "On définit l'égalité avec `__eq__(self, autre)` : `return isinstance(autre, Point) and (self.x, self.y) == (autre.x, autre.y)`. Le test `isinstance` évite une erreur quand on compare à autre chose.",
-        "Rappel : `is` sert surtout pour `None` (`if x is None:`). Pour comparer des valeurs, utilise `==`.",
+        "**Deux billets de 10 €** ont la même valeur, mais ce ne sont pas le même billet. En Python : `a is b` répond à « est-ce **le même objet** ? » ; `a == b` répond à « ont-ils **la même valeur** ? ».",
+        "Pour tes classes, `==` compare d'abord… l'identité : deux `Point(1, 2)` créés séparément ne sont pas égaux. On définit l'égalité avec `__eq__(self, autre)` : `return isinstance(autre, Point) and (self.x, self.y) == (autre.x, autre.y)`.",
+        "`is` sert surtout pour `None` (`if x is None:`). Pour comparer des valeurs, utilise `==`.",
       ],
       code: `class Point:
     def __init__(self, x, y):
@@ -331,8 +332,8 @@ print(Point(0, 0) in [Point(1, 1), Point(0, 0)])`,
       id: "j8-synthese",
       title: "Synthèse : une petite bibliothèque",
       learn: [
-        "Modéliser un problème en objets, c'est se demander : **quels sont les objets** (les noms du problème : livre, adhérent, bibliothèque), **que savent-ils** (attributs), **que savent-ils faire** (méthodes) et **qui contient qui** (composition).",
-        "Chaque règle métier vit dans la classe concernée : c'est le livre qui sait s'il est disponible, la bibliothèque qui sait chercher parmi ses livres. Les erreurs (emprunter un livre déjà pris) lèvent une exception claire.",
+        "Pour transformer un problème en objets, pose quatre questions : **quels objets ?** (les noms du problème : livre, adhérent, bibliothèque) ; **que savent-ils ?** (attributs) ; **que savent-ils faire ?** (méthodes) ; **qui contient qui ?** (composition).",
+        "Chaque règle vit dans la bonne classe : le livre sait s'il est disponible, la bibliothèque sait chercher. Une action impossible (emprunter un livre déjà pris) lève une erreur claire.",
       ],
       code: `class Livre:
     def __init__(self, titre, auteur):

@@ -12,9 +12,9 @@ COURS.day("poo", {
       id: "j4a-studio",
       title: "Message du studio : cinq demandes, cinq patterns",
       learn: [
-        "« Les joueurs s'ennuient : on veut des **monstres adaptés au niveau** du héros et à la difficulté, des **biomes différents**, une **création de héros en quelques clics** et des **variantes d'élite** de chaque monstre. »",
-        "Chaque demande correspond à un pattern du jour : des monstres selon le niveau → **fabriques** ; des biomes cohérents (jamais de salamandre au milieu des chênes) → **Abstract Factory** ; un créateur de héros à 5 options dont certaines facultatives → **Builder** ; une difficulté identique partout dans le jeu → **Singleton** ; les variantes d'élite → **Prototype**.",
-        "Fil rouge : jours 1-2, écrire des classes ; jour 3, juger une conception (SOLID) ; jour 4, des **solutions toutes prêtes, nommées**, que les développeurs se transmettent depuis 30 ans.",
+        "Le studio écrit : « Les joueurs s'ennuient. On veut des **monstres adaptés au niveau**, des **biomes différents**, une **création de héros en quelques clics** et des **variantes d'élite** des monstres. »",
+        "Chaque demande a sa solution du jour : monstres selon le niveau → **fabriques** ; biomes cohérents (jamais de salamandre dans la forêt) → **Abstract Factory** ; héros à 5 options dont certaines facultatives → **Builder** ; une seule difficulté partout dans le jeu → **Singleton** ; variantes d'élite → **Prototype**.",
+        "Jours 1-2 : écrire des classes. Jour 3 : juger si elles sont bien conçues. Jour 4 : des **solutions toutes prêtes, avec un nom**, que les développeurs se transmettent depuis 30 ans.",
       ],
       retiens: "Chaque besoin du studio a son pattern de création : fabriques, Abstract Factory, Builder, Singleton, Prototype.",
       ex: [
@@ -27,9 +27,10 @@ COURS.day("poo", {
       id: "j4a-pattern",
       title: "Qu'est-ce qu'un design pattern ?",
       learn: [
-        "Depuis 30 ans, tous les développeurs butent sur les mêmes problèmes : « mon code dépend de classes concrètes », « cet objet a trop d'options », « il me faut une seule instance ». Plutôt que de réinventer la réponse, on a **donné un nom aux meilleures solutions**.",
-        "Un pattern, c'est : **une solution qui a fait ses preuves** (pièges et bénéfices connus) ; **un plan, pas du code à copier** (comme un plan d'architecte : on l'adapte à son terrain, on ne « l'importe » pas comme une bibliothèque) ; **un mot du métier** (« mets une Factory ici » remplace dix minutes d'explication).",
-        "Le premier bénéfice des patterns : **parler le même langage**.",
+        "**Pense aux recettes de cuisine classiques** : la pâte à crêpes, la vinaigrette. Personne ne les réinvente ; on les connaît par leur nom, et on les adapte.",
+        "Un **design pattern**, c'est pareil pour le code : une **solution qui a fait ses preuves** pour un problème qui revient sans cesse (« mon objet a trop d'options », « il me faut une seule instance »).",
+        "C'est **un plan, pas du code à copier** : on ne l'installe pas comme une bibliothèque, on l'adapte à son jeu.",
+        "Son premier atout : **un vocabulaire commun**. « Mets une Factory ici » remplace dix minutes d'explication.",
       ],
       retiens: "Un pattern est une solution nommée et éprouvée à un problème récurrent : un plan à adapter, pas une bibliothèque à importer.",
       keys: [["Design pattern", "Solution nommée et documentée à un problème de conception récurrent ; un plan à adapter, pas du code à copier."]],
@@ -43,9 +44,9 @@ COURS.day("poo", {
       id: "j4a-fiche",
       title: "La fiche d'identité d'un pattern",
       learn: [
-        "L'idée vient de l'architecte **Christopher Alexander** (1977) : « Chaque patron décrit un problème qui se présente encore et encore, puis le cœur de la solution… ». En **1994**, le livre *Design Patterns* d'Erich Gamma, Richard Helm, Ralph Johnson et John Vlissides, le **« Gang of Four » (GoF)**, l'adapte au logiciel : **23 patterns, classés en 3 familles**.",
-        "Un pattern = **4 éléments**, toujours : **1. un nom** (« Factory Method ») ; **2. un problème** (la situation où il s'applique, et donc celles où il ne s'applique pas) ; **3. une solution** (un schéma de classes et de responsabilités, à adapter) ; **4. des conséquences** (ce qu'on gagne et ce que ça coûte : classes et indirection en plus).",
-        "Au contrôle comme dans le rapport de projet : **nommer le pattern ne suffit pas**, il faut le problème ET les conséquences.",
+        "L'idée vient d'un architecte, **Christopher Alexander** (1977). En **1994**, quatre auteurs (Gamma, Helm, Johnson, Vlissides), surnommés le **« Gang of Four » (GoF)**, l'appliquent au code : **23 patterns, rangés en 3 familles**.",
+        "Un pattern se décrit toujours avec **4 éléments** : **1. un nom** (« Factory Method ») ; **2. un problème** (quand l'utiliser, et donc quand ne pas l'utiliser) ; **3. une solution** (une organisation de classes, à adapter) ; **4. des conséquences** (ce qu'on gagne, et ce que ça coûte).",
+        "Au contrôle comme dans le rapport de projet : **donner le nom ne suffit pas**. Il faut le problème ET les conséquences.",
       ],
       retiens: "Un pattern = nom + problème + solution + conséquences. 23 patterns GoF (1994), 3 familles.",
       keys: [["Gang of Four (GoF)", "Gamma, Helm, Johnson et Vlissides, auteurs du livre Design Patterns (1994) : 23 patterns en 3 familles."]],
@@ -60,9 +61,9 @@ COURS.day("poo", {
       id: "j4a-familles",
       title: "Les trois familles du Gang of Four",
       learn: [
-        "**Création** (jour 4) : « **Qui fabrique les objets, et comment ?** » Le reste du code ne crée plus les objets lui-même : il demande à une fabrique, un builder, un registre… Factory Method, Abstract Factory, Builder, Prototype, Singleton.",
-        "**Structure** (jour 5) : « **Comment brancher des classes entre elles ?** » Assembler ou envelopper des objets existants, sans les réécrire. Adapter, Decorator, Facade, Composite, Proxy, Bridge…",
-        "**Comportement** (jour 6) : « **Qui fait quoi, et qui prévient qui ?** » Répartir les responsabilités et organiser la communication entre objets. Strategy, Observer, Command, State, Template Method… On voit 17 des 23 patterns pendant le module.",
+        "**Création** (jour 4) : « **qui fabrique les objets, et comment ?** » Le jeu ne crée plus ses objets lui-même : il les demande à une fabrique, un builder… (Factory Method, Abstract Factory, Builder, Prototype, Singleton).",
+        "**Structure** (jour 5) : « **comment brancher des objets entre eux ?** » On assemble ou on enveloppe des objets existants, sans les réécrire (Adapter, Decorator, Facade, Composite, Proxy, Bridge).",
+        "**Comportement** (jour 6) : « **qui fait quoi, et qui prévient qui ?** » On répartit le travail entre objets (Strategy, Observer, Command, State, Template Method…). Le module en voit 17 sur 23.",
       ],
       retiens: "Création : qui fabrique ? Structure : comment assembler ? Comportement : qui fait quoi, qui prévient qui ?",
       ex: [
@@ -76,9 +77,9 @@ COURS.day("poo", {
       id: "j4a-outil",
       title: "Un outil, pas un objectif",
       learn: [
-        "Utilisez un pattern quand vous reconnaissez **le problème qu'il résout**, et que ce problème est **réel aujourd'hui**, pas « peut-être un jour ». Un pattern posé « au cas où », c'est du **YAGNI**.",
-        "**Le marteau doré** : « Quand on a un marteau, tout ressemble à un clou. » Après ce module, vous verrez des patterns partout : résistez. **Chaque pattern a un coût** : des classes et de l'indirection en plus. Pour 3 types de monstres qui ne changeront jamais, un simple dictionnaire suffit (KISS).",
-        "**Python a déjà beaucoup de choses** : fonctions de première classe, décorateurs, modules. Une Strategy peut être une simple fonction, un Singleton un module, un Iterator un générateur. On apprend quand même le raisonnement : il vaut pour tous les langages (les patterns GoF ont été écrits pour C++ et Smalltalk).",
+        "Utilise un pattern quand tu reconnais **le problème qu'il résout**, et que ce problème existe **aujourd'hui**. Un pattern posé « au cas où », c'est du **YAGNI**.",
+        "**Le marteau doré** : « quand on a un marteau, tout ressemble à un clou ». Après ce module, tu verras des patterns partout : résiste. Chaque pattern **ajoute des classes**. Pour 3 types de monstres qui ne changeront jamais, un dictionnaire suffit (KISS).",
+        "Python simplifie beaucoup de patterns : une Strategy peut être une simple fonction, un Singleton un module, un Iterator un générateur. On apprend quand même le raisonnement : il sert dans tous les langages.",
       ],
       retiens: "Un pattern se mérite : il doit résoudre un problème réel aujourd'hui ; sinon, la solution la plus simple gagne.",
       keys: [["Marteau doré", "Travers qui consiste à appliquer partout l'outil qu'on vient d'apprendre (« tout ressemble à un clou »)."]],
@@ -92,9 +93,9 @@ COURS.day("poo", {
       id: "j4a-sequence",
       title: "UML : le diagramme de séquence",
       learn: [
-        "Le **diagramme de classes** montre la **structure** (qui connaît qui) ; le **diagramme de séquence** raconte **UN scénario** : qui appelle qui, dans quel ordre.",
-        "**Le temps descend** : on lit de haut en bas, comme un script de théâtre. **Une colonne = un objet** ; sa « ligne de vie » en pointillés descend sous lui tant qu'il existe. **Flèche pleine = appel**, **flèche pointillée = valeur de retour**. Une flèche qui revient sur sa propre colonne : l'objet appelle une de SES méthodes. `«create»` marque la création d'un objet.",
-        "En Mermaid (pour la quête et le projet), on écrit `sequenceDiagram`. Exemple ci-dessous : le joueur entre dans la salle du trône, qui appelle sa propre méthode `creer_monstre()`, qui demande le roi gobelin aux fabriques.",
+        "Le **diagramme de classes** montre **qui connaît qui**, comme le plan d'une maison. Le **diagramme de séquence** raconte **une histoire** : qui appelle qui, et dans quel ordre, comme une bande dessinée.",
+        "**Le temps descend** : on lit de haut en bas. **Une colonne = un objet**. **Flèche pleine = un appel**, **flèche pointillée = la réponse** qui revient. Une flèche qui revient sur sa propre colonne : l'objet appelle une de **ses** méthodes. `«create»` marque la naissance d'un objet.",
+        "On l'écrit en Mermaid avec `sequenceDiagram`. Dans l'exemple : le joueur entre dans la salle du trône, qui appelle sa méthode `creer_monstre()`, qui demande le roi gobelin aux fabriques.",
       ],
       code: `sequenceDiagram
     participant J as Joueur
@@ -121,9 +122,9 @@ COURS.day("poo", {
       id: "j4a-eparpillee",
       title: "Le problème : la création éparpillée",
       learn: [
-        "`Monstre(\"Gobelin\", 35, 6, 25)` est écrit dans `combat.py`, dans `boutique.py`… et `Monstre(\"Gobelin\", 40, 6, 25)` dans `quetes.py`, avec une coquille. **Les recettes sont recopiées** : le gobelin a 35 PV ici, 40 là-bas, et personne ne sait quelle version est la bonne.",
-        "**Un changement = une chasse au trésor** : « +50 % de PV en difficile » oblige à retrouver et modifier CHAQUE ligne (le contraire d'ouvert/fermé). **Couplage fort** : le code du combat connaît tous les détails de fabrication d'un monstre, ce n'est pas son travail (SRP).",
-        "L'idée de toute la journée : **une seule porte d'entrée pour créer chaque type d'objet**. Les 5 patterns du jour sont 5 variations de cette idée ; ils répondent aux smells du jour 3 (nombres magiques, duplication, OCP).",
+        "`Monstre(\"Gobelin\", 35, 6, 25)` est écrit dans `combat.py`, dans `boutique.py`… et `Monstre(\"Gobelin\", 40, 6, 25)` dans `quetes.py`, avec une coquille. Le gobelin a 35 PV ici, 40 là-bas : **qui a raison ?**",
+        "Un changement devient une **chasse au trésor** : « +50 % de PV en difficile » oblige à retrouver chaque ligne. Et le code du combat connaît tous les détails de fabrication d'un monstre : ce n'est pas son travail.",
+        "L'idée de toute la journée : **une seule porte d'entrée pour créer chaque type d'objet**. Les 5 patterns du jour sont 5 variantes de cette idée.",
       ],
       retiens: "Création recopiée partout = incohérences et chasse au trésor ; la réponse : une seule porte d'entrée pour créer.",
       ex: [
@@ -136,9 +137,10 @@ COURS.day("poo", {
       id: "j4a-fabrique-simple",
       title: "Premier réflexe : la fabrique simple",
       learn: [
-        "Une **fabrique simple** : une **fonction unique** par laquelle passe TOUTE création de monstre. Le reste du jeu ne connaît plus ni les classes, ni les chiffres : `monstre = creer_monstre(\"gobelin\", niveau=3)`, c'est tout.",
-        "**Toutes les recettes au même endroit** : 35 PV ou 40 ? La réponse est ici, et nulle part ailleurs. **Un seul point de passage**, donc un seul endroit où appliquer plus tard la difficulté, pour TOUS les monstres d'un coup.",
-        "**La limite** : chaque nouveau monstre ajoute un `if` dans la fonction. « Simple Factory » n'est pas un des 23 patterns GoF, mais c'est le point de départ de tous les autres.",
+        "**Imagine un guichet unique** : pour obtenir un monstre, tout le jeu passe par le même comptoir.",
+        "Une **fabrique simple** est une **fonction unique** qui crée tous les monstres : `monstre = creer_monstre(\"gobelin\", niveau=3)`. Le reste du jeu ne connaît plus ni les classes, ni les chiffres.",
+        "Toutes les recettes sont **au même endroit** : plus de doute entre 35 et 40 PV. Et un seul endroit où appliquer plus tard la difficulté, pour **tous** les monstres.",
+        "Sa limite : chaque nouveau monstre ajoute un `if`. (« Simple Factory » ne fait pas partie des 23 du GoF, mais tous les autres partent de là.)",
       ],
       code: `from dataclasses import dataclass
 
@@ -171,9 +173,10 @@ print(creer_monstre("gobelin", niveau=3))`,
       id: "j4a-registre",
       title: "La fabrique simple, version pro : le registre",
       learn: [
-        "Le **registre** remplace les if : `_RECETTES` associe un nom (`\"slime\"`) à la **fonction** qui sait construire ce monstre. `creer_monstre` cherche la recette dans le dictionnaire et l'appelle.",
-        "`@enregistrer(\"slime\")` ajoute la recette au dictionnaire **dès le chargement du module**. Détail : `@enregistrer(\"slime\")` appelle `enregistrer(\"slime\")`, qui renvoie `decorer`, appliqué à `_slime`. C'est exactement le mécanisme de `@app.get(\"/\")` en FastAPI.",
-        "**Ouvert/fermé, pour de vrai** : ajouter un monstre = écrire UNE fonction décorée ; on ne touche plus jamais à `creer_monstre`. C'est l'idiome Python le plus répandu, et l'étape 2 de la quête.",
+        "**Pense à un carnet de recettes** : chaque page porte un nom (« slime ») et la recette qui va avec. Pour cuisiner, on ouvre la bonne page.",
+        "Le **registre** remplace les if : `_RECETTES` associe un nom à **la fonction** qui sait fabriquer ce monstre. `creer_monstre` cherche la recette et l'appelle.",
+        "`@enregistrer(\"slime\")` range la recette dans le carnet **dès le chargement du fichier**. En détail : `enregistrer(\"slime\")` renvoie `decorer`, qui range `_slime`. C'est le même mécanisme que `@app.get(\"/\")` en FastAPI.",
+        "Ajouter un monstre = écrire **une fonction décorée**. On ne touche plus jamais à `creer_monstre` : ouvert/fermé, pour de vrai.",
       ],
       code: `_RECETTES = {}
 
@@ -209,9 +212,10 @@ print(sorted(_RECETTES), creer_monstre("slime", 2))`,
       id: "j4a-factory-method",
       title: "Factory Method",
       learn: [
-        "**Le problème** : toutes les salles du donjon fonctionnent pareil (on entre, un texte s'affiche, un monstre apparaît), sauf UN détail : **quel monstre apparaît**. **L'idée** : la classe mère écrit **l'algorithme complet** (`entrer`) mais laisse un trou, une **méthode de création** (`creer_monstre`, abstraite) ; chaque sous-classe remplit le trou en choisissant quoi créer.",
-        "Analogie : une **franchise de restaurants** : le déroulé (accueil, commande, service) est imposé partout, mais chaque pays choisit la recette de son burger local. `entrer()` appelle `self.creer_monstre()` sans savoir ce qu'il recevra. Ajouter la Crypte : une sous-classe de plus, zéro ligne modifiée ailleurs.",
-        "Différence avec la fabrique simple : on utilise **l'héritage** ; c'est du polymorphisme appliqué à la création, et un cas particulier de **Template Method** (jour 6). La méthode fabrique peut déléguer au registre. On la croise partout : `setUp()` des tests, `get_queryset()` dans Django…",
+        "**Imagine une chaîne de restaurants** : le déroulé est le même partout (accueil, commande, service), mais chaque pays choisit son burger local.",
+        "**Factory Method** : la classe mère écrit **tout le déroulé** (`entrer` dans une salle) mais laisse **un trou** : la méthode qui crée le monstre (`creer_monstre`, abstraite). Chaque sous-classe remplit le trou : la salle ordinaire crée un slime ou un gobelin, la salle du trône crée le roi.",
+        "`entrer()` appelle `self.creer_monstre()` sans savoir ce qu'il recevra. Ajouter la Crypte : une sous-classe de plus, zéro ligne modifiée ailleurs.",
+        "Différence avec la fabrique simple : ici on passe par **l'héritage**. C'est un cas particulier de Template Method (jour 6). On la croise partout : `setUp()` des tests, `get_queryset()` dans Django.",
       ],
       code: `from abc import ABC, abstractmethod
 
@@ -254,8 +258,8 @@ print(SalleDuTrone(2).entrer("Aria"))`,
       id: "j4a-projectiles",
       title: "Entraînement 1 · La fabrique de projectiles",
       learn: [
-        "Entraînement ★☆☆ (`exercices/ex1_fabrique_projectiles.py`). Une fabrique simple à registre, mais cette fois les recettes sont des **classes** enregistrées par un **décorateur de classe** : « un décorateur de classe fonctionne comme un décorateur de fonction : il reçoit la classe et la renvoie. »",
-        "Résultat attendu : `creer_projectile(\"arc\")` → `Flèche(10 dégâts, vitesse 30)`, `\"canon\"` → `Boulet(40 dégâts, vitesse 10)`, `\"catapulte\"` → `Bombe(60 dégâts, vitesse 5)`, et `\"lance-pierre\"` → `ValueError: Arme inconnue : lance-pierre`.",
+        "Entraînement ★☆☆ (`exercices/ex1_fabrique_projectiles.py`). Une fabrique à registre, mais les recettes sont des **classes**, inscrites par un **décorateur de classe**. Il marche comme un décorateur de fonction : il reçoit la classe, la range, et la renvoie.",
+        "Résultat attendu : `\"arc\"` → `Flèche(10 dégâts, vitesse 30)`, `\"canon\"` → `Boulet(40 dégâts, vitesse 10)`, `\"catapulte\"` → `Bombe(60 dégâts, vitesse 5)`, `\"lance-pierre\"` → `ValueError: Arme inconnue : lance-pierre`.",
       ],
       code: `print(creer_projectile("arc"))
 print(creer_projectile("canon"))
@@ -276,8 +280,9 @@ creer_projectile("lance-pierre")
       id: "j4a-niveaux",
       title: "Entraînement 2 · Factory Method : les niveaux",
       learn: [
-        "Entraînement ★★☆ (`exercices/ex2_factory_method_niveaux.py`). Tous les niveaux se génèrent de la même façon ; seul l'**obstacle** change : buisson `b` en prairie, douve `~` au château, glace `v`. Résultats attendus : `NiveauPrairie().generer(9)` → `__b__b__b`, `NiveauChateau().generer(7)` → `__~__~_`, `NiveauGlace().generer(6)` → `__v__v`.",
-        "Règle déduite des sorties : une case sur trois est un obstacle (positions 2, 5, 8…), les autres sont du sol `_`. `generer(longueur)` est écrit **une seule fois** dans la mère `Niveau` ; la méthode fabrique `creer_obstacle()` est abstraite.",
+        "Entraînement ★★☆ (`exercices/ex2_factory_method_niveaux.py`). Tous les niveaux se fabriquent pareil ; seul l'**obstacle** change : buisson `b` en prairie, douve `~` au château, glace `v`.",
+        "Résultats attendus : `NiveauPrairie().generer(9)` → `__b__b__b`, `NiveauChateau().generer(7)` → `__~__~_`, `NiveauGlace().generer(6)` → `__v__v`. Une case sur trois est un obstacle (positions 2, 5, 8…).",
+        "`generer` est écrit **une seule fois**, dans la mère `Niveau` ; la méthode fabrique `creer_obstacle()` est le trou à remplir.",
       ],
       code: `print(NiveauPrairie().generer(9))   # __b__b__b
 print(NiveauChateau().generer(7))   # __~__~_
